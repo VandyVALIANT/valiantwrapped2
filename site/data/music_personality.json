@@ -110,76 +110,88 @@
         "number": 1,
         "title": "Leave the Light On",
         "keyword": "Diffusion MRI",
-        "papers": 14
+        "papers": 14,
+        "plays": 8
       },
       {
         "number": 2,
         "title": "Porch Song",
         "keyword": "MRI",
-        "papers": 14
+        "papers": 14,
+        "plays": 27
       },
       {
         "number": 3,
         "title": "Open Door Waltz",
         "keyword": "Artificial Intelligence",
-        "papers": 13
+        "papers": 13,
+        "plays": 20
       },
       {
         "number": 4,
         "title": "Free to Everyone",
         "keyword": "Tractography",
-        "papers": 12
+        "papers": 12,
+        "plays": 9
       },
       {
         "number": 5,
         "title": "Lanterns in the Field",
         "keyword": "Aging",
-        "papers": 10
+        "papers": 10,
+        "plays": 4
       },
       {
         "number": 6,
         "title": "Ten Voices, One Chorus",
         "keyword": "Deep Learning",
-        "papers": 9
+        "papers": 9,
+        "plays": 16
       },
       {
         "number": 7,
         "title": "Back Roads and Footnotes",
         "keyword": "Machine Learning",
-        "papers": 9
+        "papers": 9,
+        "plays": 17
       },
       {
         "number": 8,
         "title": "The Long Way to Press",
         "keyword": "Magnetic Resonance Imaging",
-        "papers": 9
+        "papers": 9,
+        "plays": 3
       },
       {
         "number": 9,
         "title": "Kitchen Table Harmony",
         "keyword": "Spinal Cord",
-        "papers": 9
+        "papers": 9,
+        "plays": 8
       },
       {
         "number": 10,
         "title": "Wildflower Data",
         "keyword": "White Matter",
-        "papers": 9
+        "papers": 9,
+        "plays": 19
       },
       {
         "number": 11,
         "title": "Hold the Door",
         "keyword": "Alzheimer's Disease",
-        "papers": 8
+        "papers": 8,
+        "plays": 7
       },
       {
         "number": 12,
         "title": "Last Light Over the River",
         "keyword": "fMRI",
-        "papers": 8
+        "papers": 8,
+        "plays": 17
       }
     ],
     "with_keywords": 362,
-    "note": "Each track is inspired by one of the 12 most used author keywords across 362 research papers that list keywords, counted once per paper (case ignored). Song titles are fixed for each genre. Papers without keywords are left out."
+    "note": "Each track is inspired by one of the 12 most used author keywords across 362 research papers that list keywords, counted once per paper (case ignored). Plays are the Scopus citations of those papers, summed once per paper; a blank citation count counts as 0. Song titles are fixed for each genre. Papers without keywords are left out."
   }
 }

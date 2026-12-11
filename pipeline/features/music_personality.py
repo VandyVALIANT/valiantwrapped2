@@ -247,10 +247,13 @@ def _title_case(word: str) -> str:
 def _album(pubs, genre: dict) -> dict | None:
     """The genre's album; each track is inspired by one of the most used author keywords."""
     counts: Counter[str] = Counter()
+    # "Plays": Scopus citations summed over the unique papers that use the keyword.
+    plays: Counter[str] = Counter()
     spellings: dict[str, Counter[str]] = {}
     for p in pubs:
         for low, original in {k.lower(): k for k in p.author_keywords}.items():
             counts[low] += 1
+            plays[low] += p.cited_by
             spellings.setdefault(low, Counter())[original] += 1
     if not counts:
         return None
@@ -266,7 +269,8 @@ def _album(pubs, genre: dict) -> dict | None:
         keyword = _title_case(shown[key])
         # Track 1 is the title track; the rest take the genre's fixed song titles in order.
         song = genre["album"] if i == 1 else genre["songs"][i - 2]
-        tracks.append({"number": i, "title": song, "keyword": keyword, "papers": count})
+        tracks.append({"number": i, "title": song, "keyword": keyword, "papers": count,
+                       "plays": plays[key]})
     return {
         "title": genre["album"],
         "keyword": tracks[0]["keyword"],
@@ -324,7 +328,9 @@ def build(ctx: BuildContext) -> dict:
         album["note"] = (
             f"Each track is inspired by one of the {len(album['tracks'])} most used author keywords across "
             f"{album['with_keywords']:,} research papers that list keywords, counted once per paper "
-            "(case ignored). Song titles are fixed for each genre. Papers without keywords are left out."
+            "(case ignored). Plays are the Scopus citations of those papers, summed once per paper; "
+            "a blank citation count counts as 0. Song titles are fixed for each genre. "
+            "Papers without keywords are left out."
         )
         out["album"] = album
     return out

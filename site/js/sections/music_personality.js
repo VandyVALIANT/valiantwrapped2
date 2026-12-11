@@ -1,6 +1,6 @@
 // "If VALIANT were a band": genre, artist name, bio and audio-feature bars from
 // data/music_personality.json. All text is templated by the pipeline (no AI).
-import { comingSoon, el, slide } from "../util.js";
+import { comingSoon, el, fmt, slide } from "../util.js";
 
 export const NAME = "music_personality";
 const EYEBROW = "If VALIANT were a band";
@@ -80,13 +80,16 @@ function albumSlide(data) {
       el("span", { class: "track-title" }, t.title,
         t.number === 1 ? el("span", { class: "track-tag" }, "Title track") : null,
         el("span", { class: "track-source" }, `inspired by ${t.keyword}`)),
-      el("span", { class: "track-len" }, `${t.papers} ${t.papers === 1 ? "paper" : "papers"}`))));
+      el("span", { class: "track-len", title: `${t.papers} ${t.papers === 1 ? "paper" : "papers"}` },
+        `${fmt(t.plays ?? 0)} ${t.plays === 1 ? "play" : "plays"}`))));
 
   const info = el("div", { class: "album-info" },
     el("p", { class: "band-genre" }, "Album"),
     el("p", { class: "album-title" }, a.title),
     el("p", { class: "album-meta" },
       [data.artist, data.year, `${a.tracks.length} tracks`, data.genre].filter(Boolean).join(" · ")),
+    el("div", { class: "tracklist-head", "aria-hidden": "true" },
+      el("span", {}, "#"), el("span", {}, "Title"), el("span", {}, "Total plays")),
     tracks,
     el("p", { class: "trait-detail" }, a.note));
 

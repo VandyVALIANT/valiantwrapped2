@@ -129,6 +129,12 @@ def test_every_genre_has_a_cover():
         assert svg.lstrip().startswith("<svg") and "<title" in svg
 
 
+def test_track_plays_sum_citations_once_per_paper():
+    pubs = [pub(1, cited=5, keywords=["MRI", "mri"]), pub(2, cited=3, keywords=["MRI"]), pub(3, cited=9)]
+    track = mp.build(ctx(pubs))["album"]["tracks"][0]
+    assert (track["keyword"], track["papers"], track["plays"]) == ("MRI", 2, 8)
+
+
 def test_track_titles_keep_the_most_used_spelling():
     pubs = [pub(1, keywords=["fMRI"]), pub(2, keywords=["fMRI"]), pub(3, keywords=["fmri"])]
     assert mp.build(ctx(pubs))["album"]["tracks"][0]["keyword"] == "fMRI"
