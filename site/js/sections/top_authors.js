@@ -81,13 +81,60 @@ function network(data) {
   return slide(id, eyebrow, "Who works with whom",
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
-        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing members wrote a research paper ` +
-        `with another member. Thicker lines mean more papers together.`),
+        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing VALIANT members wrote a research paper ` +
+        `with another VALIANT member. Thicker lines mean more papers together.`),
+      search(chartNode, net),
       chartNode,
       el("div", { class: "network-side" },
         el("p", { class: "duos-note" },
-          `Out of ${plural(duos.publications, "research paper", "research papers")} with two or more members. ` +
+          `Out of ${plural(duos.publications, "research paper", "research papers")} with two or more VALIANT members. ` +
           `Hover over or tap a name to see who they work with most. Pinch or scroll to zoom.`))));
+}
+
+// Name search: pick or type a name to highlight that member on the ring and open their card.
+function search(chartNode, net) {
+  const listId = "network-names";
+  const names = net.nodes.map((n) => n.name).sort((a, b) => a.localeCompare(b));
+  const input = el("input", { type: "search", id: "network-search", list: listId, autocomplete: "off",
+    placeholder: "Type a name", "aria-describedby": "network-search-status" });
+  const status = el("p", { class: "network-search-status", id: "network-search-status", "aria-live": "polite" });
+  const options = el("datalist", { id: listId }, ...names.map((n) => el("option", { value: n })));
+
+  const find = (q) => {
+    const t = q.trim().toLowerCase();
+    if (!t) return null;
+    const exact = names.find((n) => n.toLowerCase() === t);
+    if (exact) return exact;
+    const hits = names.filter((n) => n.toLowerCase().split(" ").some((w) => w.startsWith(t)) || n.toLowerCase().startsWith(t));
+    return hits.length === 1 ? hits[0] : null;
+  };
+  const show = (final) => {
+    const chart = window.echarts?.getInstanceByDom(chartNode);
+    if (!chart) return;
+    chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
+    chart.dispatchAction({ type: "hideTip" });
+    const name = find(input.value);
+    status.textContent = "";
+    if (!name) {
+      if (final && input.value.trim()) {
+        status.textContent = "Not on the ring. Only members who wrote a research paper with another VALIANT " +
+          "member this year are shown.";
+      }
+      return;
+    }
+    const data = chart.getModel().getSeriesByIndex(0).getData();
+    let idx = -1;
+    for (let i = 0; i < data.count(); i++) if (data.getName(i) === name) idx = i;
+    if (idx < 0) return;
+    chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: idx });
+    chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: idx });
+  };
+  input.addEventListener("input", () => show(false));
+  input.addEventListener("change", () => show(true));
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") show(true); });
+
+  return el("div", { class: "network-search" },
+    el("label", { for: "network-search" }, "Find a member"), input, options, status);
 }
 
 // ECharts needs a sized, visible box; slides off screen have one, but wait until the slide is
@@ -173,7 +220,7 @@ function drawNetwork(node, net, duos) {
   const chart = window.echarts.init(node, null, { renderer: "canvas" });
   chart.setOption({
     tooltip: {
-      backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
+      confine: true, backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
       formatter: (p) => p.dataType === "edge"
         ? `${esc(nodes[p.data.source].name)} & ${esc(nodes[p.data.target].name)}<br>` +
           `<b>${plural(p.data.value, "paper", "papers")}</b> together`
