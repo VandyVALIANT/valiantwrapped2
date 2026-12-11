@@ -62,11 +62,11 @@ def test_subject_keywords_use_research_papers():
     assert data["denominator"]["publications"] == 1
 
 
-def test_duos_count_every_type():
+def test_duos_count_research_papers_only():
     roster = FakeRoster(["x", "y"])
     pubs = [pub("ed", "Editorial", members=("x", "y")), pub("a", members=("x", "y"))]
     data = dynamic_duos.build(ctx(pubs, roster=roster))
-    assert data["duos"][0]["papers"] == 2
+    assert data["duos"][0]["papers"] == 1 and data["multi_member_publications"] == 1
 
 
 def test_summary_splits_totals_and_research_metrics():

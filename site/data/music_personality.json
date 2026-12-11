@@ -59,10 +59,10 @@
     {
       "id": "harmony",
       "label": "Harmony",
-      "score": 0.5412,
-      "value": 0.2165,
+      "score": 0.5531,
+      "value": 0.2213,
       "display": "22% with 2+ members",
-      "detail": "105 of 485 items (every type) have two or more VALIANT members as coauthors (matched by roster Scopus ID). 40% or more scores 100."
+      "detail": "102 of 461 research papers have two or more VALIANT members as coauthors (matched by roster Scopus ID). 40% or more scores 100."
     }
   ],
   "unavailable_traits": [],
@@ -75,7 +75,7 @@
     {
       "id": "symphonic",
       "genre": "Symphonic Orchestra",
-      "score": 0.3858
+      "score": 0.3977
     },
     {
       "id": "festival_electronic",
@@ -90,7 +90,7 @@
     {
       "id": "jazz_fusion",
       "genre": "Jazz Fusion",
-      "score": -0.0075
+      "score": 0.0044
     },
     {
       "id": "lofi",
@@ -98,7 +98,7 @@
       "score": -0.2144
     }
   ],
-  "denominator": "485 unique 2026 items for tempo and harmony, 461 research papers for the other traits",
+  "denominator": "485 unique 2026 items for tempo, 461 research papers for the other traits",
   "method": "Each trait is scored 0-100 from fixed anchors. Each genre weights a few traits up or down, and the genre whose weights best fit the scores wins. Text comes from fixed templates; no AI.",
   "album": {
     "title": "Diffusion MRI",

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211153710-cda909f6",
-  "generated_at": "2026-12-11T15:37:10+00:00",
+  "dataset_version": "20261211153835-cda909f6",
+  "generated_at": "2026-12-11T15:38:35+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -34,12 +34,12 @@
     "top_subjects: 10 of 461 papers matched no subject theme."
   ],
   "files": {
-    "summary.json": "c95217047269cf5042f404cf81321ef6105ae97802968a81d3a84fd278b1f625",
+    "summary.json": "acbe70eb952a9caa43b7771283978a0cee43e9b81a123580336e60eb271ddbab",
     "facts.json": "487a9128f59c188cf0014c1f0bf77db586d4d495948dd8489e16b23124b0c884",
     "top_cited.json": "093607529a940b3edc0b2d76b8edc296d80198eb51bc236d2ec3beff998a5f0d",
     "top_journals.json": "05f1f748b052a3bff2667002419544d74dcceb1e19b4d57fcf1ac693a4a955b8",
     "top_subjects.json": "7dac1f8241bc4b59663cc6118fbf4b12849ccc3bae74e90535d2faaec2ac28cd",
-    "dynamic_duos.json": "7dd8f3471632fbf6545a43f301c4483b8b0e6f3658281e14f8128bad41818300",
-    "music_personality.json": "2d1c14d24a0628bf774ce71aaf91a6ed67b671bd1e37c4a2de56618c96ace99d"
+    "dynamic_duos.json": "013b857bc0b8328dff0f47138b59bb579c7fbd22a906bc21e4d52571306336e8",
+    "music_personality.json": "6330df790531b0397b2687270364561b0b0d0322ab17140799099897b87d52b9"
   }
 }

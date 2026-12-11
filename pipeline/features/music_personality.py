@@ -7,8 +7,8 @@ word comes from the fixed templates below, filled with computed numbers.
 How it works
 ------------
 1. Compute up to seven "audio features" (traits) from the deduped 2026 publications.
-   Tempo (output per week) and harmony (papers with 2+ members) count every item. The other
-   traits count research papers only (no editorials, notes or letters; pipeline/doctypes.py),
+   Tempo (output per week) counts every item. The other traits, harmony included (same rule
+   as Dynamic duos), count research papers only (no editorials, notes or letters; pipeline/doctypes.py),
    so short pieces don't shrink team size or inflate open access.
    Tempo divides by the weeks the export covers: January 1 to the export date, or 52 weeks
    once the year is over (ctx.weeks_covered).
@@ -201,11 +201,11 @@ def compute_traits(ctx: BuildContext) -> tuple[list[dict], list[dict]]:
     ))
 
     if ctx.roster is not None:
-        multi = sum(1 for p in every if len(p.member_ids) >= 2)
-        share = multi / n_all
+        multi = sum(1 for p in pubs if len(p.member_ids) >= 2)
+        share = multi / n
         traits.append(_trait(
             "harmony", _scale(share, 0, 0.4), round(share, 4), f"{_pct(share)} with 2+ members",
-            f"{multi:,} of {n_all:,} items (every type) have two or more VALIANT members as coauthors "
+            f"{multi:,} of {n:,} research papers have two or more VALIANT members as coauthors "
             "(matched by roster Scopus ID). 40% or more scores 100.",
         ))
     else:
@@ -274,7 +274,7 @@ def build(ctx: BuildContext) -> dict:
         "unavailable_traits": missing,
         "genre_scores": ranked,
         "denominator": (
-            f"{n:,} unique {ctx.year} items for tempo and harmony, "
+            f"{n:,} unique {ctx.year} items for tempo, "
             f"{len(ctx.research):,} research papers for the other traits"
         ),
         "method": (

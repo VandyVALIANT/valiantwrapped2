@@ -4,8 +4,9 @@ Top pairs of VALIANT members who coauthored the most papers in the year.
 
 - Only roster members count: an author is a member when one of their Scopus author IDs is in
   the roster. Pairs with a non-member are never counted.
-- Every document type counts, editorials, notes and letters included: writing one together
-  is still working together (see pipeline/doctypes.py).
+- Research papers only (ctx.research: articles, reviews, short surveys, conference papers,
+  books and chapters). Editorials, notes and letters are left out (Nick's call, 2026-12-11;
+  see pipeline/doctypes.py).
 - Each paper counts once per pair, after deduplication. A paper with k members adds one paper
   to each of its k*(k-1)/2 pairs.
 - Ties on paper count are broken by the pair's combined citations (the sum of Scopus "Cited by"
@@ -37,7 +38,7 @@ def build(ctx: BuildContext) -> dict:
     papers: dict[tuple[str, str], int] = {}
     citations: dict[tuple[str, str], int] = {}
     multi_member_papers = 0
-    for pub in ctx.publications:
+    for pub in ctx.research:
         members = sorted(set(pub.member_ids))
         if len(members) < 2:
             continue
@@ -50,7 +51,7 @@ def build(ctx: BuildContext) -> dict:
         return {
             "status": "unavailable",
             "title": TITLE,
-            "reason": "No paper this year has two or more VALIANT members as authors.",
+            "reason": "No research paper this year has two or more VALIANT members as authors.",
         }
 
     def names(pair: tuple[str, str]) -> list[str]:
@@ -74,6 +75,6 @@ def build(ctx: BuildContext) -> dict:
         "note": (
             "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers "
             "written together this year, then by those papers' combined citations. Each paper "
-            "counts once per pair. Every document type counts, editorials and letters included."
+            "counts once per pair. Research papers only: editorials, notes and letters are left out."
         ),
     }

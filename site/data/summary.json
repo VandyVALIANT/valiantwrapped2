@@ -76,7 +76,7 @@
       "n": 485
     },
     {
-      "section": "Most cited, subject areas, open access, team size",
+      "section": "Most cited, subject areas, open access, team size, dynamic duos",
       "counts": "research papers, meaning articles, reviews, short surveys, conference papers, books and book chapters",
       "n": 461
     },
@@ -91,13 +91,13 @@
       "n": 118
     },
     {
-      "section": "Dynamic duos, members who published",
-      "counts": "every item, editorials, notes and letters included, since writing one together is still teamwork",
+      "section": "Members who published",
+      "counts": "every item, editorials, notes and letters included",
       "n": 485
     },
     {
       "section": "Music personality",
-      "counts": "every item for tempo and harmony, research papers for the other traits",
+      "counts": "every item for tempo, research papers for the other traits",
       "n": null
     }
   ],
@@ -129,8 +129,8 @@
     "roster_size": 109,
     "with_scopus_id": 109,
     "active": 89,
-    "multi_member_publications": 105,
-    "multi_member_share": 0.2165,
+    "multi_member_publications": 102,
+    "multi_member_share": 0.2213,
     "publications_without_matched_member": 0
   }
 }
