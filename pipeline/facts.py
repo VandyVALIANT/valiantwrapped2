@@ -9,20 +9,30 @@ from __future__ import annotations
 
 
 def build_facts(summary: dict) -> list[dict]:
+    """Each fact is {"id", "text"} plus optional "papers": [{"title", "doi"}] shown with "Google it"."""
     facts: list[dict] = []
-    add = lambda key, text: facts.append({"id": key, "text": text})  # noqa: E731
+
+    def add(key: str, text: str, papers: list[dict] | None = None) -> None:
+        fact = {"id": key, "text": text}
+        if papers:
+            fact["papers"] = papers
+        facts.append(fact)
 
     a = summary["authors_per_paper"]
     if a["max"] > 1:
-        add("biggest_team", f"Our biggest team effort had {a['max']:,} authors on a single paper.")
+        big = a.get("biggest_paper")
+        add("biggest_team", f"Our biggest team effort had {a['max']:,} authors on a single paper.",
+            [big] if big and big.get("title") else None)
     if a.get("solo"):
         n = a["solo"]
-        add("solo", f"{n:,} research {'paper was' if n == 1 else 'papers were'} written by a single author.")
+        add("solo", f"{n:,} research {'paper was' if n == 1 else 'papers were'} written by a single author.",
+            a.get("solo_papers") or None)
     m = summary.get("members")
     if m and m["active"]:
+        # The roster only lists members with a Scopus author ID; VALIANT has more members than that.
         add("active_members",
-            f"{m['active']:,} of the {m['roster_size']:,} people on the VALIANT roster appear on at least one "
-            f"{summary['year']} paper.")
+            f"{m['active']:,} VALIANT members appear on at least one {summary['year']} paper, out of the "
+            f"{m['with_scopus_id']:,} members we could match by Scopus author ID.")
     oa = summary.get("open_access")
     green = next((k["count"] for k in (oa or {}).get("by_kind", []) if k["kind"].lower().startswith("green")), 0)
     if green:

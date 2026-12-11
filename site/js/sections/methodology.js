@@ -14,6 +14,12 @@ export function render(manifest, summary) {
     el("p", {}, `Each paper is counted once, even when several VALIANT members wrote it. `,
       `Duplicates are removed by Scopus EID and DOI, and errata and retractions are left out. `,
       `Citation counts are Scopus counts at export time.`),
+    summary.members
+      ? el("p", {}, `Members: VALIANT has more members than this site counts. Papers come from the `,
+          `${fmt(summary.members.with_scopus_id)} members whose Scopus author ID was available, and authors are `,
+          `matched to members by Scopus author ID only. ORCID was not used, so members without a Scopus ID `,
+          `and their papers are not included.`)
+      : null,
     rules.length ? el("h3", {}, "Which papers count where") : null,
     rules.length
       ? el("ul", { class: "rules" }, ...rules.map((r) =>

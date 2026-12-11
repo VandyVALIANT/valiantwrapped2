@@ -179,6 +179,8 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .trait-bar { height: 8px; background: #333; border-radius: 999px; overflow: hidden; margin: .35rem 0; }
 .trait-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .trait-detail { font-size: .85rem; color: var(--ink-muted); margin: 0; }
+.fact-paper { display: block; margin-top: .5rem; font-size: .95rem; color: var(--ink-muted); }
+.fact-paper .button { margin-left: .25rem; vertical-align: middle; }
 
 /* Recently released album */
 .album { display: grid; grid-template-columns: minmax(160px, 340px) 1fr; gap: clamp(1rem, 4vw, 2.5rem); align-items: start; }

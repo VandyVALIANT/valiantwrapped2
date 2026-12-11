@@ -46,6 +46,8 @@ def summary(ctx: BuildContext) -> dict:
     n_res = len(research)
     cites = [p.cited_by for p in pubs]
     author_counts = [p.author_count for p in research if p.author_count]
+    biggest = max((p for p in research if p.author_count), key=lambda p: (p.author_count, p.title), default=None)
+    solo = sorted((p for p in research if p.author_count == 1), key=lambda p: p.title.lower())
 
     doc_types = Counter(p.document_type or "Unknown" for p in pubs)
     conference = sum(1 for p in research if p.is_conference)
@@ -81,7 +83,10 @@ def summary(ctx: BuildContext) -> dict:
             "mean": round(mean(author_counts), 2) if author_counts else 0,
             "median": median(author_counts) if author_counts else 0,
             "max": max(author_counts) if author_counts else 0,
-            "solo": sum(1 for a in author_counts if a == 1),
+            "solo": len(solo),
+            # Titles only (public metadata), for the fun facts' "Google it" buttons.
+            "biggest_paper": {"title": biggest.title, "doi": biggest.doi} if biggest else None,
+            "solo_papers": [{"title": p.title, "doi": p.doi} for p in solo[:3] if p.title],
             "note": "Research papers that list their authors.",
         },
         "distinct_venues": len({p.source_title.lower() for p in research if p.source_title}),
