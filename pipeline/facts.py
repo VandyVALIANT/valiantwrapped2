@@ -1,7 +1,7 @@
 """Deterministic "fun facts" built from computed metrics with fixed templates. No AI.
 
 Each fact is a number that no other slide shows. Totals, the weekly pace, citations, open
-access and typical team size are on the headline slides; journals, duos, subjects and the
+access and typical team size are on the headline slides; journals, top authors, subjects and the
 music personality have their own slides. Don't add a fact that repeats one of those.
 """
 

@@ -1,0 +1,166 @@
+{
+  "status": "ready",
+  "title": "Top authors",
+  "authors": {
+    "title": "Top authors",
+    "entries": [
+      {
+        "rank": 1,
+        "members": [
+          "Bennett Landman"
+        ],
+        "papers": 61,
+        "citations": 39
+      },
+      {
+        "rank": 2,
+        "members": [
+          "Keivan Stassun"
+        ],
+        "papers": 40,
+        "citations": 161
+      },
+      {
+        "rank": 3,
+        "members": [
+          "Kurt Schilling"
+        ],
+        "papers": 32,
+        "citations": 37
+      },
+      {
+        "rank": 4,
+        "members": [
+          "Fabien Maldonado"
+        ],
+        "papers": 30,
+        "citations": 106
+      },
+      {
+        "rank": 5,
+        "members": [
+          "Yuankai Huo"
+        ],
+        "papers": 29,
+        "citations": 28
+      }
+    ],
+    "distinct": 89,
+    "publications": 461,
+    "tied_beyond_cutoff": 0,
+    "note": "VALIANT roster members, matched by Scopus author ID, ranked by research papers they authored this year, then by those papers' combined citations. Research papers only: editorials, notes and letters are left out."
+  },
+  "duos": {
+    "title": "Dynamic duos",
+    "entries": [
+      {
+        "rank": 1,
+        "members": [
+          "Bennett Landman",
+          "Kurt Schilling"
+        ],
+        "papers": 18,
+        "citations": 14
+      },
+      {
+        "rank": 2,
+        "members": [
+          "Bennett Landman",
+          "Gaurav Rudravaram"
+        ],
+        "papers": 17,
+        "citations": 12
+      },
+      {
+        "rank": 3,
+        "members": [
+          "Bennett Landman",
+          "Chenyu Gao"
+        ],
+        "papers": 12,
+        "citations": 12
+      },
+      {
+        "rank": 4,
+        "members": [
+          "Bennett Landman",
+          "Derek Archer"
+        ],
+        "papers": 12,
+        "citations": 11
+      },
+      {
+        "rank": 5,
+        "members": [
+          "Bennett Landman",
+          "Nancy Newlin"
+        ],
+        "papers": 12,
+        "citations": 11
+      }
+    ],
+    "distinct": 325,
+    "publications": 102,
+    "tied_beyond_cutoff": 1,
+    "note": "Pairs of VALIANT members ranked by research papers written together this year, then by those papers' combined citations. Each paper counts once per pair."
+  },
+  "trios": {
+    "title": "Terrific trios",
+    "entries": [
+      {
+        "rank": 1,
+        "members": [
+          "Bennett Landman",
+          "Derek Archer",
+          "Kurt Schilling"
+        ],
+        "papers": 11,
+        "citations": 11
+      },
+      {
+        "rank": 2,
+        "members": [
+          "Bennett Landman",
+          "Kurt Schilling",
+          "Nancy Newlin"
+        ],
+        "papers": 11,
+        "citations": 11
+      },
+      {
+        "rank": 3,
+        "members": [
+          "Bennett Landman",
+          "Nancy Newlin",
+          "Praitayini Kanakaraj"
+        ],
+        "papers": 11,
+        "citations": 11
+      },
+      {
+        "rank": 4,
+        "members": [
+          "Bennett Landman",
+          "Derek Archer",
+          "Nancy Newlin"
+        ],
+        "papers": 10,
+        "citations": 11
+      },
+      {
+        "rank": 5,
+        "members": [
+          "Bennett Landman",
+          "Derek Archer",
+          "Praitayini Kanakaraj"
+        ],
+        "papers": 10,
+        "citations": 11
+      }
+    ],
+    "distinct": 1158,
+    "publications": 58,
+    "tied_beyond_cutoff": 9,
+    "note": "Groups of three VALIANT members ranked by research papers all three wrote together this year, then by those papers' combined citations. Each paper counts once per trio."
+  }
+}

@@ -96,7 +96,7 @@ def test_without_roster(fixtures, tmp_path):
 
 def test_feature_stubs_written(fixtures, tmp_path):
     out, manifest = run(fixtures, tmp_path)
-    for name in ["top_cited", "top_journals", "top_subjects", "dynamic_duos", "music_personality"]:
+    for name in ["top_cited", "top_journals", "top_subjects", "top_authors", "music_personality"]:
         assert load(out, name)["status"] in {"ready", "coming_soon", "unavailable"}
         assert name in manifest["features"]
 

@@ -28,7 +28,7 @@ def counting_rules(ctx: BuildContext) -> list[dict]:
     return [
         {"section": "Totals, papers by type, weekly pace, citations so far",
          "counts": "every item", "n": n_all},
-        {"section": "Most cited, subject areas, open access, team size, dynamic duos",
+        {"section": "Most cited, subject areas, open access, team size, top authors, duos and trios",
          "counts": f"research papers, meaning {RESEARCH_LABEL}", "n": n_res},
         {"section": "Top journals", "counts": "journal articles, reviews and short surveys", "n": journal},
         {"section": "Top conference venues", "counts": "conference papers", "n": conf},
@@ -102,7 +102,7 @@ def summary(ctx: BuildContext) -> dict:
 
     if ctx.roster is not None:
         active = {m for p in pubs for m in p.member_ids}
-        # Same rule as Dynamic duos: research papers only.
+        # Same rule as Top authors: research papers only.
         multi = sum(1 for p in research if len(p.member_ids) >= 2)
         unmatched = sum(1 for p in pubs if not p.member_ids)
         out["members"] = {
