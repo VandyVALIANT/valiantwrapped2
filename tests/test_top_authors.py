@@ -109,3 +109,16 @@ def test_end_to_end_with_fixtures(fixtures, tmp_path):
     # Paper 0001 appears in both exports with 10 and 12 citations: counted once, never summed.
     assert duos[0]["members"] == ["Alice Ada", "Bob Bell"]
     assert duos[0]["papers"] == 1 and duos[0]["citations"] in (10, 12)
+
+
+def test_network_nodes_and_weighted_edges():
+    net = run(PUBS)["network"]
+    names = [n["name"] for n in net["nodes"]]
+    # F5 only published alone: counted as solo, not drawn.
+    assert "F5 L5" not in names and net["solo_members"] == 1 and net["members_with_papers"] == 5
+    # Most connected first: F3 works with F1, F2 and F4.
+    assert net["nodes"][0] == {"name": "F3 L3", "papers": 2, "collaborators": 3}
+    i1, i2 = names.index("F1 L1"), names.index("F2 L2")
+    assert net["edges"][0] == [min(i1, i2), max(i1, i2), 3]
+    assert len(net["edges"]) == 4
+    assert sum(e[2] for e in net["edges"]) == 6  # 3 (1-2) + 1 (1-3) + 1 (2-3) + 1 (3-4)

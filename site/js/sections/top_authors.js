@@ -1,5 +1,5 @@
-// Section for data/top_authors.json: Top publishers, Top cited authors, Dynamic duos, Terrific trios.
-// Renders four slides that share the "Top authors" eyebrow.
+// Section for data/top_authors.json: Top publishers, Top cited authors, then "Who works with whom"
+// (co-authorship network with the top duos and trios beside it). Renders three slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, slide } from "../util.js";
 
 export const NAME = "top_authors";
@@ -60,11 +60,132 @@ export function render(data) {
     list("top_cited_authors", "Top authors · Most cited", cited,
       `The VALIANT members whose research papers from this year have been cited the most so far, out of ${plural(
         cited.publications, "research paper", "research papers")} with a VALIANT author.`, false, true),
-    list("dynamic_duos", "Top authors · Better together", duos,
-      `The VALIANT pairs who wrote the most research papers together, out of ${plural(duos.publications,
-        "research paper", "research papers")} with two or more members.`, true),
-    list("terrific_trios", "Top authors · Three's company", trios,
-      `The groups of three VALIANT members who wrote the most research papers together, out of ${plural(
-        trios.publications, "research paper", "research papers")} with three or more members.`, true),
+    network(data),
   ];
+}
+
+// ---- Who works with whom: co-authorship network + top duos and trios ----
+
+function miniList(title, block, n = 3) {
+  if (!block.entries.length) return null;
+  return el("div", { class: "team-list" },
+    el("h3", {}, title),
+    el("ol", {}, ...block.entries.slice(0, n).map((d) => el("li", {},
+      el("span", { class: "team-names" }, ...names(d.members)),
+      el("span", { class: "team-count" }, plural(d.papers, "paper", "papers"))))));
+}
+
+function network(data) {
+  const { network: net, duos, trios } = data;
+  const id = "who_works_with_whom";
+  const eyebrow = "Top authors · Dynamic duos and terrific trios";
+  if (!net || !net.edges.length) {
+    return slide(id, eyebrow, "Who works with whom",
+      el("p", { class: "lede" }, "No research paper this year had two or more VALIANT members on it."));
+  }
+  const chartNode = el("div", { class: "chart network-chart", role: "img",
+    "aria-label": `Co-authorship network of ${net.nodes.length} VALIANT members joined by ${net.edges.length} ` +
+      `collaborations. The most frequent pairs and trios are listed beside the chart.` });
+  drawWhenVisible(chartNode, () => drawNetwork(chartNode, net, duos));
+  return slide(id, eyebrow, "Who works with whom",
+    el("div", { class: "network" },
+      el("p", { class: "network-lede" },
+        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing members wrote a research paper ` +
+        `with another member. Thicker lines mean more papers together.`),
+      chartNode,
+      el("div", { class: "network-side" },
+        miniList("Dynamic duos", duos),
+        miniList("Terrific trios", trios),
+        el("p", { class: "duos-note" },
+          `Out of ${plural(duos.publications, "research paper", "research papers")} with two or more members. ` +
+          `Hover or tap a name to see who they work with. Pinch or scroll to zoom.`))));
+}
+
+// ECharts needs a sized, visible box; slides off screen have one, but wait until the slide is
+// near the viewport so the force layout settles in front of the reader.
+function drawWhenVisible(node, draw) {
+  let done = false;
+  const go = () => { if (!done && node.isConnected && node.clientWidth && window.echarts) { done = true; draw(); } };
+  if (!("IntersectionObserver" in window)) { setTimeout(go, 0); return; }
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { go(); if (done) io.disconnect(); }
+  }, { threshold: 0.1 });
+  setTimeout(() => node.isConnected && io.observe(node), 0);
+}
+
+function drawNetwork(node, net, duos) {
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue("--accent").trim();
+  const ink = css.getPropertyValue("--ink").trim();
+  const muted = css.getPropertyValue("--ink-muted").trim();
+  const surface = css.getPropertyValue("--surface").trim();
+  const bg = css.getPropertyValue("--bg").trim();
+
+  const maxPapers = Math.max(...net.nodes.map((n) => n.papers));
+  const maxShared = Math.max(...net.edges.map((e) => e[2]));
+  const small = node.clientWidth < 600;
+  const topPairs = new Set(duos.entries.map((d) => d.members.join("|")));
+
+  // Ring order: start with the most connected member, then keep adding whoever shares the most
+  // papers with the members already placed. Close collaborators end up side by side, so most
+  // lines stay short and the busy groups read as arcs of the ring.
+  const weight = net.nodes.map(() => new Map());
+  for (const [a, b, w] of net.edges) { weight[a].set(b, w); weight[b].set(a, w); }
+  const order = [0];
+  const placed = new Set(order);
+  const pull = new Map();
+  while (order.length < net.nodes.length) {
+    const last = order[order.length - 1];
+    for (const [j, w] of weight[last]) if (!placed.has(j)) pull.set(j, (pull.get(j) || 0) + w);
+    let best = -1;
+    let bestPull = -1;
+    for (let j = 0; j < net.nodes.length; j++) {
+      if (placed.has(j)) continue;
+      const p = pull.get(j) || 0;
+      if (p > bestPull) { best = j; bestPull = p; }
+    }
+    order.push(best);
+    placed.add(best);
+  }
+  const position = new Map(order.map((i, k) => [i, k]));
+
+  const nodes = order.map((i) => {
+    const n = net.nodes[i];
+    return {
+      name: n.name, value: n.papers, collaborators: n.collaborators,
+      symbolSize: 5 + 17 * Math.sqrt(n.papers / maxPapers) * (small ? 0.75 : 1),
+    };
+  });
+  const links = net.edges.map(([a, b, w]) => {
+    const pair = [net.nodes[a].name, net.nodes[b].name].sort().join("|");
+    const top = topPairs.has(pair);
+    return {
+      source: position.get(a), target: position.get(b), value: w,
+      lineStyle: { width: 0.6 + 5 * (w / maxShared), color: top ? accent : muted,
+        opacity: top ? 0.9 : 0.12 + 0.55 * (w / maxShared) },
+    };
+  });
+
+  const chart = window.echarts.init(node, null, { renderer: "canvas" });
+  chart.setOption({
+    tooltip: {
+      backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
+      formatter: (p) => p.dataType === "edge"
+        ? `${nodes[p.data.source].name} & ${nodes[p.data.target].name}<br>` +
+          `<b>${plural(p.data.value, "paper", "papers")}</b> together`
+        : `<b>${p.data.name}</b><br>${plural(p.data.value, "research paper", "research papers")}` +
+          `<br>worked with ${plural(p.data.collaborators, "member", "members")}`,
+    },
+    series: [{
+      type: "graph", layout: "circular", circular: { rotateLabel: true }, roam: true,
+      left: small ? 88 : 130, right: small ? 88 : 130, top: small ? 80 : 115, bottom: small ? 80 : 115,
+      data: nodes, links,
+      itemStyle: { color: accent, borderColor: bg, borderWidth: 1 },
+      label: { show: true, position: "right", color: muted, fontSize: small ? 8 : 11 },
+      lineStyle: { curveness: 0.3 },
+      emphasis: { focus: "adjacency", lineStyle: { color: accent, opacity: 1 }, label: { color: ink, fontWeight: 600 } },
+      blur: { itemStyle: { opacity: 0.15 }, lineStyle: { opacity: 0.04 }, label: { opacity: 0.25 } },
+    }],
+  });
+  window.addEventListener("resize", () => chart.resize());
 }
