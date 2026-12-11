@@ -1,5 +1,5 @@
 // Section for data/top_journals.json: top journals by 2026 paper count, conference venues alongside.
-import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
+import { comingSoon, el, fmt, pct, slide } from "../util.js";
 
 export const NAME = "top_journals";
 
@@ -14,9 +14,7 @@ function venueList(block, kind) {
       el("span", { class: "venue-rank", "aria-hidden": "true" }, v.rank),
       el("div", { class: "venue-body" },
         el("div", { class: "venue-head" },
-          el("strong", { class: "venue-name" }, v.name),
-          el("a", { class: "button small", href: googleUrl(v.name), target: "_blank", rel: "noopener",
-            "aria-label": `Search Google for ${v.name}` }, "Google it")),
+          el("strong", { class: "venue-name" }, v.name)),
         el("div", { class: "venue-bar", role: "presentation" },
           el("span", { style: `width:${Math.max(4, (v.papers / max) * 100)}%` })),
         el("p", { class: "venue-meta" },
