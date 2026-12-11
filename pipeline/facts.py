@@ -8,6 +8,10 @@ music personality have their own slides. Don't add a fact that repeats one of th
 from __future__ import annotations
 
 
+def _cited(n: int) -> str:
+    return "not cited yet" if n <= 0 else "cited once so far" if n == 1 else f"cited {n:,} times so far"
+
+
 def build_facts(summary: dict) -> list[dict]:
     """Each fact is {"id", "text"} plus optional "papers": [{"title", "doi"}] shown with "Google it"."""
     facts: list[dict] = []
@@ -22,13 +26,31 @@ def build_facts(summary: dict) -> list[dict]:
     if a["max"] > 1:
         big = a.get("biggest_paper")
         # "value"/"label" feed the big-team vs solo contrast slide (site/js/sections/facts.js).
-        add("biggest_team", f"Our biggest team effort had {a['max']:,} authors on a single paper.",
+        # Careful wording: VALIANT members took part in this paper; the center didn't lead it.
+        detail = "A huge collaboration"
+        if big and big.get("source_title"):
+            detail += f" published in {big['source_title']}"
+        m = (big or {}).get("members")
+        if m:
+            who = "1 VALIANT member is" if m == 1 else f"{m:,} VALIANT members are"
+            detail += f". VALIANT took part but didn't lead it: {who} among the authors."
+        else:
+            detail += " that VALIANT members took part in."
+        add("biggest_team", f"The longest author list VALIANT members appeared on this year had {a['max']:,} names.",
             [big] if big and big.get("title") else None,
-            value=a["max"], label="authors on one paper")
+            value=a["max"], label="authors on one paper", detail=detail)
     if a.get("solo"):
         n = a["solo"]
+        papers = [dict(p) for p in a.get("solo_papers") or []]
+        details = []
+        for p in papers:
+            venue = f" in {p['source_title']}" if p.get("source_title") else ""
+            details.append(f"{p['author']} wrote this one alone. Published{venue} in {p['year']}, {_cited(p['cited_by'])}."
+                           if p.get("author") else f"Published{venue} in {p['year']}, {_cited(p['cited_by'])}.")
+        for p, d in zip(papers, details):
+            p["detail"] = d
         add("solo", f"{n:,} research {'paper was' if n == 1 else 'papers were'} written by a single author.",
-            a.get("solo_papers") or None,
+            papers or None,
             value=1, label="author, flying solo" if n == 1 else f"author each, on {n:,} solo papers")
     m = summary.get("members")
     if m and m["active"]:

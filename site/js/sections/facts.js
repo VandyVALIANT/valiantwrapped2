@@ -18,12 +18,15 @@ function contrastCard(f, kind) {
   return el("div", { class: `contrast-card contrast-${kind}` },
     el("div", { class: "contrast-value" }, fmt(f.value)),
     el("div", { class: "contrast-label" }, f.label),
+    f.detail ? el("p", { class: "contrast-detail" }, f.detail) : null,
     ...(f.papers || []).map((p) => el("div", { class: "contrast-paper" },
-      el("p", { class: "contrast-title" }, p.title), googleButton(p.title))));
+      el("p", { class: "contrast-title" }, p.title),
+      p.detail ? el("p", { class: "contrast-detail" }, p.detail) : null,
+      googleButton(p.title))));
 }
 
 function contrastSlide(big, solo) {
-  return slide("team-extremes", "Team sizes", "Go big or go solo",
+  return slide("team-extremes", "Fun fact", "Go big or go solo",
     el("div", { class: "contrast" },
       contrastCard(big, "big"),
       el("div", { class: "contrast-vs", "aria-hidden": "true" }, "vs"),

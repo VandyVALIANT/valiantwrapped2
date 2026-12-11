@@ -41,6 +41,22 @@ def counting_rules(ctx: BuildContext) -> list[dict]:
     ]
 
 
+def _author_name(ctx: BuildContext, pub) -> str:
+    """Single author's name: the roster's display name for a VALIANT member, else Scopus's full name."""
+    if ctx.roster is not None and pub.member_ids:
+        return ctx.roster.by_record_id[pub.member_ids[0]].display_name
+    if pub.author_full_names:
+        full = pub.author_full_names[0].split(" (")[0]  # drop "(Scopus ID)"
+        last, _, first = full.partition(", ")
+        return f"{first} {last}".strip()
+    return pub.authors[0] if pub.authors else ""
+
+
+def _paper_brief(pub) -> dict:
+    return {"title": pub.title, "doi": pub.doi, "source_title": pub.source_title,
+            "cited_by": pub.cited_by, "year": pub.year}
+
+
 def summary(ctx: BuildContext) -> dict:
     pubs = ctx.publications
     research = ctx.research
@@ -87,8 +103,11 @@ def summary(ctx: BuildContext) -> dict:
             "max": max(author_counts) if author_counts else 0,
             "solo": len(solo),
             # Titles only (public metadata), for the fun facts' "Google it" buttons.
-            "biggest_paper": {"title": biggest.title, "doi": biggest.doi} if biggest else None,
-            "solo_papers": [{"title": p.title, "doi": p.doi} for p in solo[:3] if p.title],
+            "biggest_paper": (
+                {**_paper_brief(biggest),
+                 "members": len(biggest.member_ids) if ctx.roster is not None else None}
+                if biggest else None),
+            "solo_papers": [{**_paper_brief(p), "author": _author_name(ctx, p)} for p in solo[:3] if p.title],
             "note": "Research papers that list their authors.",
         },
         "distinct_venues": len({p.source_title.lower() for p in research if p.source_title}),

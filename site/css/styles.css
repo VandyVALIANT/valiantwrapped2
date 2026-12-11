@@ -222,7 +222,8 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .contrast-solo .contrast-value { color: var(--ink); }
 .contrast-label { color: var(--ink-muted); font-size: 1.1rem; }
 .contrast-paper { margin-top: auto; padding-top: .75rem; }
-.contrast-title { font-style: italic; margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.contrast-title { font-style: italic; margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.contrast-detail { color: var(--ink-muted); font-size: .95rem; margin: 0 0 .6rem; }
 .contrast-vs { align-self: center; font-weight: 800; font-size: 1.4rem; color: var(--ink-muted); text-transform: uppercase; }
 @media (max-width: 700px) {
   .contrast { grid-template-columns: 1fr; gap: .4rem; }
@@ -231,5 +232,6 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
   .contrast-value { font-size: 2.8rem; }
   .contrast-label { font-size: 1rem; }
   .contrast-paper { padding-top: .4rem; }
-  .contrast-title { font-size: .95rem; margin-bottom: .4rem; }
+  .contrast-title { font-size: .95rem; margin-bottom: .3rem; }
+  .contrast-detail { font-size: .85rem; margin-bottom: .4rem; }
 }

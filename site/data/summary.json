@@ -68,12 +68,20 @@
     "solo": 1,
     "biggest_paper": {
       "title": "30-day postoperative mortality and the effects of hospital preparedness during the COVID-19 pandemic: a pooled analysis of prospective international cohort studies",
-      "doi": "10.1016/j.lanepe.2025.101566"
+      "doi": "10.1016/j.lanepe.2025.101566",
+      "source_title": "The Lancet Regional Health - Europe",
+      "cited_by": 2,
+      "year": 2026,
+      "members": 1
     },
     "solo_papers": [
       {
         "title": "Making secondary use of clinical imaging work at scale",
-        "doi": "10.1117/12.3095888"
+        "doi": "10.1117/12.3095888",
+        "source_title": "Progress in Biomedical Optics and Imaging - Proceedings of SPIE",
+        "cited_by": 0,
+        "year": 2026,
+        "author": "Bennett Landman"
       }
     ],
     "note": "Research papers that list their authors."

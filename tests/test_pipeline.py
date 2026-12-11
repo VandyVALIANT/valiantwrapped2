@@ -104,7 +104,7 @@ def test_feature_stubs_written(fixtures, tmp_path):
 def test_facts_are_templated(fixtures, tmp_path):
     out, _ = run(fixtures, tmp_path)
     texts = [f["text"] for f in load(out, "facts")["facts"]]
-    assert "Our biggest team effort had 3 authors on a single paper." in texts
+    assert "The longest author list VALIANT members appeared on this year had 3 names." in texts
     assert ("3 VALIANT members appear on at least one 2026 paper, out of the 3 members "
             "we could match by Scopus author ID.") in texts
 
@@ -116,6 +116,9 @@ def test_team_size_facts_carry_paper_titles(fixtures, tmp_path):
         assert facts[key]["papers"] and all(p["title"] for p in facts[key]["papers"])
     assert facts["biggest_team"]["value"] == 3 and facts["solo"]["value"] == 1
     assert facts["biggest_team"]["label"] and facts["solo"]["label"]
+    assert "didn't lead it" in facts["biggest_team"]["detail"]
+    solo = facts["solo"]["papers"][0]
+    assert solo["author"] and solo["author"] in solo["detail"] and "2026" in solo["detail"]
 
 
 def test_facts_do_not_repeat_headline_numbers(fixtures, tmp_path):
