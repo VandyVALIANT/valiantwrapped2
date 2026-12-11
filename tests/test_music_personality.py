@@ -1,0 +1,98 @@
+import json
+
+from pipeline.context import DEFAULT_CONFIG, BuildContext
+from pipeline.features import music_personality as mp
+from pipeline.normalize import Publication
+
+from test_pipeline import load, run
+
+COLUMNS = {"Open Access", "Author Keywords"}
+
+
+def pub(i, *, authors=3, cited=0, oa=False, doc="Article", venue=None, members=(), keywords=()):
+    return Publication(
+        eid=f"e{i}", title=f"Paper {i}", year=2026, source_title=venue or f"Journal {i}",
+        document_type=doc, cited_by=cited, open_access=["Gold Open Access"] if oa else [],
+        author_ids=[str(1000 + a) for a in range(authors)], member_ids=list(members),
+        author_keywords=list(keywords),
+    )
+
+
+def ctx(pubs, columns=COLUMNS, roster=object()):
+    return BuildContext(config=dict(DEFAULT_CONFIG), publications=pubs, roster=roster, columns=set(columns))
+
+
+def test_fixture_build_is_ready_and_json_safe(fixtures, tmp_path):
+    out, manifest = run(fixtures, tmp_path)
+    data = load(out, "music_personality")
+    assert manifest["features"]["music_personality"] == "ready"
+    assert data["genre"] in {g["genre"] for g in mp.GENRES}
+    assert data["artist"] and data["bio"].startswith(data["artist"])
+    assert "{" not in data["bio"] + data["artist"]  # every template field filled
+    # 4 unique 2026 papers after dedupe and exclusions.
+    assert data["denominator"].startswith("4 unique")
+    assert all(0 <= t["score"] <= 1 for t in data["traits"])
+    json.dumps(data)
+
+
+def test_traits_state_denominators():
+    pubs = [pub(1, oa=True, cited=2), pub(2), pub(3, doc="Conference paper"), pub(4, oa=True)]
+    traits = {t["id"]: t for t in mp.compute_traits(ctx(pubs))[0]}
+    assert traits["openness"]["value"] == 0.5 and "2 of 4" in traits["openness"]["detail"]
+    assert traits["buzz"]["value"] == 0.25
+    assert traits["stage"]["value"] == 0.25 and traits["stage"]["score"] == 0.5
+    assert traits["range"]["score"] == 1.0  # every paper in a new venue
+
+
+def test_missing_fields_drop_traits_with_reason():
+    pubs = [pub(1, authors=0), pub(2, authors=0)]
+    data = mp.build(ctx(pubs, columns=set(), roster=None))
+    assert data["status"] == "ready"
+    ids = {t["id"] for t in data["traits"]}
+    gone = {m["id"] for m in data["unavailable_traits"]}
+    assert {"openness", "harmony", "ensemble"} <= gone and not ids & gone
+    assert all(m["reason"] for m in data["unavailable_traits"])
+    assert "{" not in data["bio"]
+
+
+def test_no_publications_is_unavailable():
+    data = mp.build(ctx([]))
+    assert data["status"] == "unavailable" and data["reason"]
+
+
+def test_genres_follow_the_data():
+    conference_heavy = [pub(i, doc="Conference paper", cited=5, authors=4) for i in range(300)]
+    assert mp.build(ctx(conference_heavy))["genre_id"] == "festival_electronic"
+
+    big_teams = [pub(i, authors=40, venue="Same Journal", members=("a", "b")) for i in range(300)]
+    assert mp.build(ctx(big_teams))["genre_id"] == "symphonic"
+
+    quiet = [pub(i, authors=2, venue="Same Journal") for i in range(10)]
+    assert mp.build(ctx(quiet))["genre_id"] == "lofi"
+
+
+def test_album_is_most_common_keyword_once_per_paper():
+    pubs = [
+        pub(1, keywords=["machine learning", "Machine Learning", "MRI"]),
+        pub(2, keywords=["MRI"]),
+        pub(3, keywords=["machine learning"]),
+        pub(4, keywords=["MRI"]),
+    ]
+    album = mp.build(ctx(pubs))["album"]
+    assert album == {"title": "MRI", "keyword": "MRI", "papers": 3, "note": album["note"]}
+
+
+def test_build_is_deterministic():
+    pubs = [pub(i, cited=i % 3, oa=i % 2 == 0) for i in range(20)]
+    assert mp.build(ctx(pubs)) == mp.build(ctx(pubs))
+
+
+def test_full_year_volume_does_not_max_out_tempo():
+    traits = {t["id"]: t for t in mp.compute_traits(ctx([pub(i) for i in range(485)]))[0]}
+    assert 0.5 < traits["tempo"]["score"] < 0.75
+    assert mp.build(ctx([pub(i) for i in range(485)]))["bpm"] == 153
+
+
+def test_band_names_leave_out_the_center_name():
+    for g in mp.GENRES:
+        assert "{center}" not in g["artist"] and "VALIANT" not in g["artist"]

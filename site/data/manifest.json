@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211152150-cda909f6",
-  "generated_at": "2026-12-11T15:21:50+00:00",
+  "dataset_version": "20261211152326-cda909f6",
+  "generated_at": "2026-12-11T15:23:26+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -26,7 +26,7 @@
     "top_journals": "ready",
     "top_subjects": "coming_soon",
     "dynamic_duos": "ready",
-    "music_personality": "coming_soon"
+    "music_personality": "ready"
   },
   "warnings": [
     "Optional column 'Publisher' not in export; metrics that need it are skipped.",
@@ -39,6 +39,6 @@
     "top_journals.json": "3104daf90b06ed6a434c5038d1195a21045e8daf262a43789f6809b7485a0d02",
     "top_subjects.json": "a8c2b6e6da15eb56e39f80d3a12e8612fca58e50be428b65427b48fc12e9e647",
     "dynamic_duos.json": "3ee6a8696555246b5296004aed9eaaffa6f340f2d888f9aa2062d189db787550",
-    "music_personality.json": "c97e1440dba2cc4a827103cfa5cb9c328165ffce542f358d0ccb413e3ff42852"
+    "music_personality.json": "e0317388a9a58d471ae8745df728dc2b2fc2a0c8a10f4140ec639aa187d6d710"
   }
 }
