@@ -105,8 +105,8 @@ def test_facts_are_templated(fixtures, tmp_path):
     out, _ = run(fixtures, tmp_path)
     texts = [f["text"] for f in load(out, "facts")["facts"]]
     assert "The longest author list VALIANT members appeared on this year had 3 names." in texts
-    assert ("3 VALIANT members appear on at least one 2026 paper, out of the 3 members "
-            "we could match by Scopus author ID.") in texts
+    # Only the two team-size facts remain (the "Did you know?" list was removed).
+    assert {f["id"] for f in load(out, "facts")["facts"]} == {"biggest_team", "solo"}
 
 
 def test_team_size_facts_carry_paper_titles(fixtures, tmp_path):
