@@ -5,72 +5,86 @@
   "journals": {
     "items": [
       {
-        "name": "Alzheimer's and Dementia",
-        "papers": 5,
-        "citations": 0,
+        "name": "Astronomical Journal",
+        "papers": 13,
+        "citations": 99,
         "rank": 1,
-        "share": 0.0394
+        "share": 0.0358
+      },
+      {
+        "name": "Alzheimer's and Dementia",
+        "papers": 11,
+        "citations": 9,
+        "rank": 2,
+        "share": 0.0303
+      },
+      {
+        "name": "Journal of Medical Imaging",
+        "papers": 8,
+        "citations": 5,
+        "rank": 3,
+        "share": 0.022
       },
       {
         "name": "Astronomy and Astrophysics",
-        "papers": 4,
-        "citations": 0,
-        "rank": 2,
-        "share": 0.0315
-      },
-      {
-        "name": "Journal of the American College of Radiology",
-        "papers": 4,
-        "citations": 9,
-        "rank": 2,
-        "share": 0.0315
+        "papers": 7,
+        "citations": 7,
+        "rank": 4,
+        "share": 0.0193
       },
       {
         "name": "Magnetic Resonance in Medicine",
-        "papers": 4,
-        "citations": 3,
-        "rank": 2,
-        "share": 0.0315
-      },
-      {
-        "name": "American Journal of Human Genetics",
-        "papers": 3,
-        "citations": 2,
-        "rank": 5,
-        "share": 0.0236
+        "papers": 7,
+        "citations": 12,
+        "rank": 4,
+        "share": 0.0193
       }
     ],
-    "papers": 127,
-    "distinct": 96,
+    "papers": 363,
+    "distinct": 218,
     "missing_source": 0,
-    "tied_beyond": 5
+    "tied_beyond": 1
   },
   "conferences": {
     "items": [
       {
-        "name": "Lecture Notes in Computer Science",
-        "papers": 9,
-        "citations": 3,
+        "name": "Progress in Biomedical Optics and Imaging - Proceedings of SPIE",
+        "papers": 37,
+        "citations": 5,
         "rank": 1,
-        "share": 0.5
+        "share": 0.3136
+      },
+      {
+        "name": "Proceedings of Machine Learning Research",
+        "papers": 16,
+        "citations": 4,
+        "rank": 2,
+        "share": 0.1356
+      },
+      {
+        "name": "Lecture Notes in Computer Science",
+        "papers": 12,
+        "citations": 13,
+        "rank": 3,
+        "share": 0.1017
+      },
+      {
+        "name": "Proceedings - International Symposium on Biomedical Imaging",
+        "papers": 6,
+        "citations": 0,
+        "rank": 4,
+        "share": 0.0508
       },
       {
         "name": "AIAA Science and Technology Forum and Exposition, AIAA SciTech Forum 2026",
         "papers": 5,
-        "citations": 1,
-        "rank": 2,
-        "share": 0.2778
-      },
-      {
-        "name": "Proceedings of the AAAI Conference on Artificial Intelligence",
-        "papers": 4,
-        "citations": 0,
-        "rank": 3,
-        "share": 0.2222
+        "citations": 5,
+        "rank": 5,
+        "share": 0.0424
       }
     ],
-    "papers": 18,
-    "distinct": 3,
+    "papers": 118,
+    "distinct": 31,
     "missing_source": 0,
     "tied_beyond": 0
   },
