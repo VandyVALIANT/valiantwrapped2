@@ -184,6 +184,26 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
   .subject { grid-template-columns: 1.5rem 1fr auto; }
   .subject-bar { grid-column: 2 / -1; grid-row: 2; }
 }
+.subjects-lede { grid-area: lede; font-size: clamp(1.05rem, 2vw, 1.25rem); margin: 0; }
+.subjects-lede .accent { font-size: 1.2em; }
+.subjects-overlap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); grid-template-rows: auto 1fr;
+  grid-template-areas: "chart lede" "chart side"; gap: 1rem 2rem; }
+.subjects-chord { grid-area: chart; height: clamp(380px, calc(100vh - 230px), 640px); }
+.subjects-side { grid-area: side; }
+.subjects-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: .2rem; }
+.subjects-legend li { display: grid; grid-template-columns: 14px 1fr auto; gap: .1rem .6rem; align-items: baseline;
+  padding: .45rem .6rem; border-radius: 10px; cursor: default; }
+.subjects-legend li:hover, .subjects-legend li:focus-visible { background: var(--surface); outline: none; }
+.subjects-legend .swatch { width: 14px; height: 14px; border-radius: 4px; align-self: center; }
+.subjects-legend-name { font-weight: 600; }
+.subjects-legend-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.subjects-legend-count small { color: var(--ink-muted); }
+.subjects-legend-only { grid-column: 2 / -1; color: var(--ink-muted); font-size: .85rem; }
+.subjects-side .section-note { margin-top: .75rem; font-size: .8rem; }
+@media (max-width: 800px) {
+  .subjects-overlap { grid-template-columns: 1fr; grid-template-areas: "lede" "chart" "side"; }
+  .subjects-chord { height: min(80vw, 420px); }
+}
 
 /* Top journals */
 .venues { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }

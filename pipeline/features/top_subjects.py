@@ -11,7 +11,9 @@ Scopus CSV exports have no subject area per paper, so this section has two sourc
 2. Keyword groups (fallback). Each paper's title, author keywords, index keywords and
    journal name are matched against a fixed list of research themes (THEMES below). A paper
    counts once in every theme it matches. Papers with no keywords and no matching title or
-   journal are reported as unmatched, never guessed.
+   journal are reported as unmatched, never guessed. This source also reports ``overlap``:
+   how many papers each pair of top themes shares, drawn on the site as a chord diagram.
+   The Scopus export has no per-paper areas, so it has no overlap and the site shows bars.
 
 Denominator: keyword groups count research papers only (``ctx.research``: no editorials,
 notes or letters, see pipeline/doctypes.py). The Scopus subject-area export can't be filtered
@@ -125,21 +127,54 @@ def _ranked(counts: dict[str, int], top_n: int) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top_n]
 
 
+def overlaps(top: list[str], found_by_paper: list[list[str]]) -> dict:
+    """How the top themes share papers, counting each paper once.
+
+    pairs: for every two top themes, the papers that are in both (a paper in three top themes
+    counts once in each of its three pairs). only: papers whose only top theme is this one.
+    papers: papers in at least one top theme; multi: papers in two or more.
+    """
+    index = {name: i for i, name in enumerate(top)}
+    pair_counts: dict[tuple[int, int], int] = {}
+    only = {name: 0 for name in top}
+    papers = multi = 0
+    for found in found_by_paper:
+        mine = sorted(index[n] for n in found if n in index)
+        if not mine:
+            continue
+        papers += 1
+        if len(mine) == 1:
+            only[top[mine[0]]] += 1
+            continue
+        multi += 1
+        for i, a in enumerate(mine):
+            for b in mine[i + 1:]:
+                pair_counts[(a, b)] = pair_counts.get((a, b), 0) + 1
+    pairs = [{"a": top[a], "b": top[b], "count": c}
+             for (a, b), c in sorted(pair_counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+    return {"papers": papers, "multi": multi, "pairs": pairs, "only": only}
+
+
 def from_keywords(ctx: BuildContext) -> dict:
     pubs = ctx.research
     counts: dict[str, int] = {}
     unmatched = 0
     no_keywords = 0
+    found_by_paper: list[list[str]] = []
     for p in pubs:
         if not p.author_keywords and not p.index_keywords:
             no_keywords += 1
         found = themes_for(p)
+        found_by_paper.append(found)
         if not found:
             unmatched += 1
         for name in found:
             counts[name] = counts.get(name, 0) + 1
     total = len(pubs)
-    items = [{"name": n, "count": c, "share": round(c / total, 4)} for n, c in _ranked(counts, ctx.top_n)]
+    ranked = _ranked(counts, ctx.top_n)
+    overlap = overlaps([n for n, _ in ranked], found_by_paper)
+    items = [{"name": n, "count": c, "share": round(c / total, 4), "only": overlap["only"][n]} for n, c in ranked]
+    del overlap["only"]
     if unmatched:
         ctx.warnings.append(f"top_subjects: {unmatched} of {total} papers matched no subject theme.")
     return {
@@ -147,6 +182,7 @@ def from_keywords(ctx: BuildContext) -> dict:
         "title": TITLE,
         "method": "keyword_groups",
         "items": items,
+        "overlap": overlap,
         "denominator": {"publications": total, "matched": total - unmatched,
                         "unmatched": unmatched, "without_keywords": no_keywords},
         "note": (
