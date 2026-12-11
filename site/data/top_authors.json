@@ -99,6 +99,42 @@
     "tied_beyond_cutoff": 0,
     "note": "VALIANT roster members ranked by Scopus citations so far on the research papers they authored this year, summed over each member's distinct papers; ties go to more papers. A paper by several members counts in full for each of them. Members with no citations yet are not listed."
   },
+  "teamwork": {
+    "publications": 461,
+    "multi_member": 102,
+    "share": 0.221,
+    "by_members": [
+      {
+        "members": "1",
+        "papers": 359
+      },
+      {
+        "members": "2",
+        "papers": 44
+      },
+      {
+        "members": "3",
+        "papers": 20
+      },
+      {
+        "members": "4",
+        "papers": 8
+      },
+      {
+        "members": "5+",
+        "papers": 30
+      }
+    ],
+    "distinct_pairs": 325,
+    "median_members": 3,
+    "record": {
+      "members": 14,
+      "title": "DETERMINATOR: Determinant gradient field estimation for accurate b-value correction in diffusion MRI",
+      "source_title": "Progress in Biomedical Optics and Imaging - Proceedings of SPIE",
+      "document_type": "Conference paper"
+    },
+    "note": "Research papers with at least one VALIANT roster member (matched by Scopus author ID). Members are counted once per paper. Editorials, notes and letters are left out."
+  },
   "network": {
     "nodes": [
       {

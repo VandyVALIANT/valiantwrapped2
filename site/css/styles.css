@@ -143,6 +143,19 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .duo-stats strong { color: var(--ink); }
 @media (max-width: 600px) { .duo { grid-template-columns: 2.5rem 1fr; } .duo-stats { grid-column: 2; text-align: left; } }
 .duos-note { color: var(--ink-muted); font-size: .85rem; max-width: 70ch; margin-top: 1.25rem; }
+.teamwork { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 2rem;
+  grid-template-areas: "hero dist" "tiles tiles" "note note"; align-items: end; }
+.teamwork-hero { grid-area: hero; }
+.teamwork-hero .hero-number { font-size: clamp(3.5rem, 11vw, 7rem); }
+.teamwork-hero .hero-caption { margin: .25rem 0 0; max-width: 32ch; font-size: clamp(1.05rem, 2vw, 1.3rem); }
+.teamwork-tiles { grid-area: tiles; }
+.teamwork-tiles .tile { padding: 1.1rem 1.25rem; }
+.teamwork-record { margin: .6rem 0 0; font-size: .85rem; color: var(--ink-muted); }
+.teamwork-dist { grid-area: dist; }
+.teamwork-dist h3 { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-muted); font-weight: 600; }
+.teamwork-chart { height: 200px; }
+.teamwork > .duos-note { grid-area: note; margin: 0; }
+@media (max-width: 800px) { .teamwork { grid-template-columns: 1fr; grid-template-areas: "hero" "tiles" "dist" "note"; } }
 .network { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto 1fr;
   grid-template-areas: "chart lede" "chart search" "chart side"; gap: 1rem 2rem; margin-top: 1rem; }
 .network-lede { grid-area: lede; margin: 0; color: var(--ink-muted); font-size: 1.05rem; }
