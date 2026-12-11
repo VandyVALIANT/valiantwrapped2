@@ -175,6 +175,16 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .venue-bar { height: 8px; background: #2a2a2a; border-radius: 999px; margin: .5rem 0 .35rem; overflow: hidden; }
 .venue-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .venue-meta { margin: 0; color: var(--ink-muted); font-size: .95rem; }
+.venue-share { display: flex; flex-direction: column; align-items: flex-end; text-align: right; min-width: 6.5rem; align-self: center; }
+.venue-share .value { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.venue-share .label { color: var(--ink-muted); font-size: .8rem; line-height: 1.25; margin-top: .25rem; max-width: 8rem; }
+@media (max-width: 600px) {
+  .venues li { flex-wrap: wrap; }
+  .venue-rank { min-width: 1.75rem; }
+  .venue-share { order: 3; flex-basis: 100%; flex-direction: row; align-items: baseline; gap: .5rem; padding-left: 2.75rem; margin-top: -.25rem; text-align: left; }
+  .venue-share .value { font-size: 1.8rem; }
+  .venue-share .label { max-width: none; }
+}
 .venue-note { color: var(--ink-muted); font-size: .9rem; margin: .25rem 0 1rem; }
 .venue-subhead { margin: 1.5rem 0 .25rem; font-size: 1.3rem; }
 .button.small { font-size: .85rem; padding: .25rem .7rem; }
