@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211151743-cda909f6",
-  "generated_at": "2026-12-11T15:17:43+00:00",
+  "dataset_version": "20261211151817-cda909f6",
+  "generated_at": "2026-12-11T15:18:17+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -30,16 +30,15 @@
   },
   "warnings": [
     "Optional column 'Publisher' not in export; metrics that need it are skipped.",
-    "9 publications of excluded document types were left out.",
-    "3 publications have no author matching a roster Scopus ID."
+    "9 publications of excluded document types were left out."
   ],
   "files": {
-    "summary.json": "f4f91f83b65699cab506b09f9a720f803e8cd4eb179a0af0d1b4150a15ff1e6d",
-    "facts.json": "1c92020c10e60965b8f6008a1d3693f76f2d71881424e9bbf5155385bb39e63e",
+    "summary.json": "8d7e23d9a766a1b8f8da25ed7183e719c8a0c9fc8222cf530711f5192fe86c56",
+    "facts.json": "62e7fc40d7767f38d720afc5e50d81052c3c3af0613ebb908ea5b7de859a97fc",
     "top_cited.json": "c540c9c81301199e0cfe7f2c2268656f271a1756652b35a54a6a41c321e8e48c",
     "top_journals.json": "b899721475b8d7dbcc6906dc55a64df2692cf3232e9c2d7119967999f76e5d2b",
     "top_subjects.json": "a8c2b6e6da15eb56e39f80d3a12e8612fca58e50be428b65427b48fc12e9e647",
-    "dynamic_duos.json": "8f104239a8cd9974470f5c9edcecc7d6519797911fba797f9ba2c01d24851529",
+    "dynamic_duos.json": "3ee6a8696555246b5296004aed9eaaffa6f340f2d888f9aa2062d189db787550",
     "music_personality.json": "c97e1440dba2cc4a827103cfa5cb9c328165ffce542f358d0ccb413e3ff42852"
   }
 }
