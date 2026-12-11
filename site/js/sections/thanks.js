@@ -2,8 +2,10 @@
 // (methodology.js) folded underneath as a collapsible section. Numbers come from summary.json.
 import { el, fmt } from "../util.js";
 import * as methodology from "./methodology.js";
+import { renderShare } from "../share_card.js";
 
-export function render(s, manifest) {
+// sections: feature JSON keyed by NAME, for the shareable summary card.
+export function render(s, manifest, sections = {}) {
   const members = s.members?.active;
   const next = Number(s.year) + 1;
   return el("section", { class: "slide thanks", id: "thanks" },
@@ -19,6 +21,7 @@ export function render(s, manifest) {
         : `${fmt(s.publications)} papers, and countless late nights, whiteboard sessions and coffees in between. `
           + `None of it happens without you.`),
     el("p", { class: "thanks-sign" }, `Here's to an even bigger ${next}.`),
+    renderShare(s, sections),
     manifest
       ? el("details", { class: "thanks-about methodology", id: "methodology" },
           el("summary", {}, "About these numbers"),

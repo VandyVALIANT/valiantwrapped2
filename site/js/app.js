@@ -47,7 +47,7 @@ async function main() {
     ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
     ...facts.render(factData, ctx),
     // The thank-you closes the story; "About these numbers" is a collapsible section inside it.
-    thanks.render(summary, manifest),
+    thanks.render(summary, manifest, Object.fromEntries(FEATURES.map((f, i) => [f.NAME, featureData[i]]))),
   ];
   story.append(...slides.filter(Boolean));
   core.drawCharts(summary);
