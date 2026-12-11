@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211151736-cda909f6",
-  "generated_at": "2026-12-11T15:17:36+00:00",
+  "dataset_version": "20261211151933-cda909f6",
+  "generated_at": "2026-12-11T15:19:33+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
