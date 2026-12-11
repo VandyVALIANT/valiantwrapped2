@@ -58,3 +58,21 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Top cited papers */
+.papers { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.paper { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem 1.25rem; align-items: center;
+  background: var(--surface); border-radius: var(--radius); padding: 1rem 1.25rem; }
+.paper-rank { font-size: 1.6rem; font-weight: 800; color: var(--accent); min-width: 2.5ch; }
+.paper-title { font-size: clamp(1rem, 2.2vw, 1.2rem); margin: 0 0 .25rem; line-height: 1.3; }
+.paper-authors, .paper-meta { margin: 0; color: var(--ink-muted); font-size: .9rem; }
+.paper-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .6rem; font-size: .9rem; }
+.paper-members { color: var(--ink-muted); }
+.paper-cites { text-align: right; }
+.paper-cites .value { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.paper-cites .label { color: var(--ink-muted); font-size: .85rem; }
+.papers-note { color: var(--ink-muted); font-size: .9rem; margin-top: 1rem; }
+@media (max-width: 600px) {
+  .paper { grid-template-columns: auto 1fr; }
+  .paper-cites { grid-column: 2; text-align: left; display: flex; gap: .4rem; align-items: baseline; }
+}

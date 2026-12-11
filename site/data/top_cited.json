@@ -1,4 +1,70 @@
 {
-  "status": "coming_soon",
-  "title": "Top 5 most cited papers"
+  "status": "ready",
+  "title": "Top 5 most cited papers",
+  "papers": [
+    {
+      "rank": 1,
+      "title": "Sloan Digital Sky Survey. V. Pioneering Panoptic Spectroscopy",
+      "cited_by": 85,
+      "source_title": "Astronomical Journal",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Kollmeier J.A.; Rix H.-W.; Aerts C. et al.",
+      "author_count": 227,
+      "member_count": 1,
+      "doi": "10.3847/1538-3881/ae0576"
+    },
+    {
+      "rank": 2,
+      "title": "Non–Small Cell Lung Cancer, Version 4.2026",
+      "cited_by": 63,
+      "source_title": "JNCCN Journal of the National Comprehensive Cancer Network",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Riely G.J.; Wood D.E.; Aisner D.L. et al.",
+      "author_count": 41,
+      "member_count": 1,
+      "doi": "10.6004/jnccn.2026.0017"
+    },
+    {
+      "rank": 3,
+      "title": "Knowledge distillation and dataset distillation of large language models: emerging trends, challenges, and future directions",
+      "cited_by": 56,
+      "source_title": "Artificial Intelligence Review",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Fang L.; Yu X.; Cai J. et al.",
+      "author_count": 24,
+      "member_count": 1,
+      "doi": "10.1007/s10462-025-11423-3"
+    },
+    {
+      "rank": 4,
+      "title": "Prehospital Resuscitation with Type O Whole Blood for Trauma and Hemorrhage",
+      "cited_by": 31,
+      "source_title": "The New England journal of medicine",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Sperry J.L.; Guyette F.X.; Cotton B.A. et al.",
+      "author_count": 31,
+      "member_count": 1,
+      "doi": "10.1056/nejmoa2602167"
+    },
+    {
+      "rank": 5,
+      "title": "The Nineteenth Data Release of the Sloan Digital Sky Survey",
+      "cited_by": 29,
+      "source_title": "Astrophysical Journal, Supplement Series",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Aghakhanloo M.; Aird J.; Almeida A. et al.",
+      "author_count": 211,
+      "member_count": 1,
+      "doi": "10.3847/1538-4365/ae4697"
+    }
+  ],
+  "denominator": 485,
+  "cited_publications": 187,
+  "tied_beyond_cutoff": 0,
+  "note": "Scopus citation counts at export time, over unique publications. Blank counts are treated as 0 and uncited papers are not listed. Equal counts share a rank and are ordered by title."
 }
