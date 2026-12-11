@@ -139,7 +139,10 @@ function network(data) {
   const chartNode = el("div", { class: "chart network-chart", role: "img",
     "aria-label": `Co-authorship network of ${net.nodes.length} VALIANT members joined by ${net.edges.length} ` +
       `collaborations. Hover over or tap a name to list who they work with most.` });
-  drawWhenVisible(chartNode, () => drawNetwork(chartNode, net, duos));
+  // Member cards open in this panel (beside the ring on desktop, under it on phones) instead of
+  // a floating tooltip, so they never cover the ring.
+  const panel = el("div", { class: "network-card", "aria-live": "polite", hidden: "" });
+  drawWhenVisible(chartNode, () => drawNetwork(chartNode, net, duos, panel));
   return slide(id, eyebrow, "Teamwork makes the dream work",
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
@@ -148,6 +151,7 @@ function network(data) {
       search(chartNode, net),
       chartNode,
       el("div", { class: "network-side" },
+        panel,
         el("p", { class: "duos-note" },
           `Hover over or tap a name to see who they work with most. Pinch or scroll to zoom.`))));
 }
@@ -170,10 +174,7 @@ function search(chartNode, net) {
     return hits.length === 1 ? hits[0] : null;
   };
   const show = (final) => {
-    const chart = window.echarts?.getInstanceByDom(chartNode);
-    if (!chart) return;
-    chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
-    chart.dispatchAction({ type: "hideTip" });
+    if (!chartNode.showMember) return;
     const name = find(input.value);
     status.textContent = "";
     if (!name) {
@@ -183,12 +184,7 @@ function search(chartNode, net) {
       }
       return;
     }
-    const data = chart.getModel().getSeriesByIndex(0).getData();
-    let idx = -1;
-    for (let i = 0; i < data.count(); i++) if (data.getName(i) === name) idx = i;
-    if (idx < 0) return;
-    chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: idx });
-    chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: idx });
+    chartNode.showMember(name);
   };
   input.addEventListener("input", () => show(false));
   input.addEventListener("change", () => show(true));
@@ -210,7 +206,7 @@ function drawWhenVisible(node, draw) {
   setTimeout(() => node.isConnected && io.observe(node), 0);
 }
 
-function drawNetwork(node, net, duos) {
+function drawNetwork(node, net, duos, panel) {
   const css = getComputedStyle(document.documentElement);
   const accent = css.getPropertyValue("--accent").trim();
   const ink = css.getPropertyValue("--ink").trim();
@@ -246,25 +242,30 @@ function drawNetwork(node, net, duos) {
   }
   const position = new Map(order.map((i, k) => [i, k]));
 
-  // Each member's most frequent VALIANT co-authors, for the hover card.
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // Each member's most frequent VALIANT co-authors, for their card.
   const partners = (i) => [...weight[i]]
     .sort((x, y) => y[1] - x[1] || net.nodes[x[0]].name.localeCompare(net.nodes[y[0]].name))
     .slice(0, 5);
-  const card = (n, i) => {
-    const rows = partners(i).map(([j, w]) =>
-      `<tr><td style="padding-right:12px">${esc(net.nodes[j].name)}</td>` +
-      `<td style="text-align:right;color:${muted}">${plural(w, "paper", "papers")}</td></tr>`).join("");
-    const more = n.collaborators > 5 ? `<div style="color:${muted};margin-top:4px">and ${fmt(n.collaborators - 5)} more</div>` : "";
-    return `<b>${esc(n.name)}</b> <span style="color:${muted}">· ${plural(n.papers, "research paper", "research papers")}</span>` +
-      `<div style="margin:6px 0 2px;color:${muted};font-size:12px;text-transform:uppercase;letter-spacing:.08em">Works most with</div>` +
-      `<table style="border-collapse:collapse">${rows}</table>${more}`;
+  const memberCard = (i) => {
+    const n = net.nodes[i];
+    return [
+      el("p", { class: "card-title" }, el("strong", {}, n.name), " ",
+        el("span", { class: "card-meta" }, `· ${plural(n.papers, "research paper", "research papers")}`)),
+      el("p", { class: "card-label" }, "Works most with"),
+      el("table", {}, ...partners(i).map(([j, w]) => el("tr", {},
+        el("td", {}, net.nodes[j].name), el("td", { class: "card-count" }, plural(w, "paper", "papers"))))),
+      n.collaborators > 5 ? el("p", { class: "card-meta" }, `and ${fmt(n.collaborators - 5)} more`) : null,
+    ];
   };
+  const pairCard = (a, b, w) => [
+    el("p", { class: "card-title" }, el("strong", {}, `${net.nodes[a].name} & ${net.nodes[b].name}`)),
+    el("p", { class: "card-meta" }, `${plural(w, "research paper", "research papers")} together`),
+  ];
 
   const nodes = order.map((i) => {
     const n = net.nodes[i];
     return {
-      name: n.name, value: n.papers, collaborators: n.collaborators, card: card(n, i),
+      name: n.name, value: n.papers, member: i,
       symbolSize: 5 + 17 * Math.sqrt(n.papers / maxPapers) * (small ? 0.75 : 1),
     };
   });
@@ -272,7 +273,7 @@ function drawNetwork(node, net, duos) {
     const pair = [net.nodes[a].name, net.nodes[b].name].sort().join("|");
     const top = topPairs.has(pair);
     return {
-      source: position.get(a), target: position.get(b), value: w,
+      source: position.get(a), target: position.get(b), value: w, pair: [a, b],
       lineStyle: { width: 0.6 + 5 * (w / maxShared), color: top ? accent : muted,
         opacity: top ? 0.9 : 0.12 + 0.55 * (w / maxShared) },
     };
@@ -283,13 +284,7 @@ function drawNetwork(node, net, duos) {
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const chart = window.echarts.init(node, null, { renderer: "canvas" });
   chart.setOption({
-    tooltip: {
-      confine: true, backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
-      formatter: (p) => p.dataType === "edge"
-        ? `${esc(nodes[p.data.source].name)} & ${esc(nodes[p.data.target].name)}<br>` +
-          `<b>${plural(p.data.value, "paper", "papers")}</b> together`
-        : p.data.card,
-    },
+    tooltip: { show: false },
     series: [{
       type: "graph", layout: "circular", circular: { rotateLabel: true }, roam: !touch,
       left: small ? 88 : 130, right: small ? 88 : 130, top: small ? 80 : 115, bottom: small ? 80 : 115,
@@ -302,4 +297,39 @@ function drawNetwork(node, net, duos) {
     }],
   });
   window.addEventListener("resize", () => chart.resize());
+
+  // The card panel: hover (or tap) a name or line to fill it; × empties it and clears the highlight.
+  let pinned = -1;
+  const close = el("button", { type: "button", class: "card-close", "aria-label": "Close" }, "×");
+  const body = el("div", { class: "card-body" });
+  panel.append(close, body);
+  const open = (content) => { body.replaceChildren(...content.filter(Boolean)); panel.hidden = false; };
+  const unpin = () => {
+    if (pinned >= 0) chart.dispatchAction({ type: "downplay", seriesIndex: 0, dataIndex: pinned });
+    pinned = -1;
+  };
+  const pin = (idx) => {
+    unpin();
+    pinned = idx;
+    chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: idx });
+  };
+  close.addEventListener("click", () => { unpin(); panel.hidden = true; body.replaceChildren(); });
+  const showData = (p) => {
+    if (p.dataType === "node") open(memberCard(p.data.member));
+    else if (p.dataType === "edge") open(pairCard(...p.data.pair, p.data.value));
+  };
+  chart.on("mouseover", (p) => { if (pinned < 0) showData(p); });
+  chart.on("click", (p) => {
+    showData(p);
+    if (p.dataType === "node") pin(p.dataIndex);
+    if (small) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  // A tap or click on empty space unpins, so hovering shows other members again.
+  chart.getZr().on("click", (e) => { if (!e.target) unpin(); });
+  node.showMember = (name) => {
+    const idx = nodes.findIndex((n) => n.name === name);
+    if (idx < 0) return;
+    open(memberCard(nodes[idx].member));
+    pin(idx);
+  };
 }

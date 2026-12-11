@@ -159,6 +159,18 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .network-lede { grid-area: lede; margin: 0; color: var(--ink-muted); font-size: 1.05rem; }
 .network-chart { grid-area: chart; height: clamp(420px, calc(100vh - 250px), 680px); }
 .network-side { grid-area: side; display: flex; flex-direction: column; gap: 1rem; }
+.network-card { position: relative; background: var(--surface); border-radius: 12px; padding: .85rem 1rem; }
+.network-card[hidden] { display: none; }
+.network-card .card-close { position: absolute; top: .35rem; right: .4rem; width: 32px; height: 32px; padding: 0; border: 0;
+  border-radius: 999px; background: transparent; color: var(--ink-muted); font: 400 22px/32px system-ui, sans-serif; cursor: pointer; }
+.network-card .card-close:hover, .network-card .card-close:focus-visible { color: var(--ink); background: #2a2a2a; outline: none; }
+.network-card p { margin: 0; }
+.network-card .card-title { padding-right: 2rem; }
+.network-card .card-meta { color: var(--ink-muted); font-size: .9rem; }
+.network-card .card-label { margin: .6rem 0 .25rem; color: var(--ink-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; }
+.network-card table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.network-card td { padding: .15rem 0; }
+.network-card .card-count { text-align: right; color: var(--ink-muted); white-space: nowrap; padding-left: .75rem; }
 .network-search { grid-area: search; display: grid; gap: .4rem; align-content: start; }
 .network-search label { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-muted); font-weight: 600; }
 .network-search input { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid #333; border-radius: 999px; padding: .55rem 1rem; width: 100%; }
