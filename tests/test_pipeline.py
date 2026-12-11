@@ -104,7 +104,7 @@ def test_feature_stubs_written(fixtures, tmp_path):
 def test_facts_are_templated(fixtures, tmp_path):
     out, _ = run(fixtures, tmp_path)
     texts = [f["text"] for f in load(out, "facts")["facts"]]
-    assert "Our biggest team effort had 3 authors on a single paper." in texts
+    assert "The longest author list VALIANT members appeared on this year had 3 names." in texts
     assert ("3 VALIANT members appear on at least one 2026 paper, out of the 3 members "
             "we could match by Scopus author ID.") in texts
 
@@ -114,6 +114,13 @@ def test_team_size_facts_carry_paper_titles(fixtures, tmp_path):
     facts = {f["id"]: f for f in load(out, "facts")["facts"]}
     for key in ("biggest_team", "solo"):
         assert facts[key]["papers"] and all(p["title"] for p in facts[key]["papers"])
+    assert facts["biggest_team"]["value"] == 3 and facts["solo"]["value"] == 1
+    assert facts["biggest_team"]["label"] and facts["solo"]["label"]
+    big = facts["biggest_team"]["papers"][0]
+    assert "collaborated on the study" in big["before"] and "lead" not in big["before"] + big["after"]
+    solo = facts["solo"]["papers"][0]
+    assert solo["before"].startswith(solo["author"]) and "2026" in solo["after"]
+    assert "cited" not in solo["after"]
 
 
 def test_facts_do_not_repeat_headline_numbers(fixtures, tmp_path):
@@ -147,3 +154,9 @@ def test_no_publications_for_year_blocks(fixtures, tmp_path):
     cfg.write_text('{"year": 2030}')
     with pytest.raises(ValidationError, match="no 2030 publications"):
         build([fixtures / "export_a.csv"], tmp_path / "data", config_path=cfg, now=NOW)
+
+
+def test_conference_month():
+    from pipeline.metrics import conference_month
+    assert conference_month("17 February 2026 through 19 February 2026") == "February 2026"
+    assert conference_month("") == ""

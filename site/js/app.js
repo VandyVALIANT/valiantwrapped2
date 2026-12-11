@@ -7,7 +7,6 @@ import * as topSubjects from "./sections/top_subjects.js";
 import * as topAuthors from "./sections/top_authors.js";
 import * as musicPersonality from "./sections/music_personality.js";
 import * as facts from "./sections/facts.js";
-import * as methodology from "./sections/methodology.js";
 import * as thanks from "./sections/thanks.js";
 import { applyInitialLayout, initNav } from "./nav.js";
 
@@ -46,12 +45,11 @@ async function main() {
   const slides = [
     ...core.render(summary, ctx),
     ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
-    facts.render(factData, ctx),
-    // The thank-you closes the story; "About these numbers" follows as an appendix.
-    thanks.render(summary),
+    ...facts.render(factData, ctx),
+    // The thank-you closes the story; "About these numbers" is a collapsible section inside it.
+    thanks.render(summary, manifest),
   ];
-  const about = el("section", { class: "slide methodology", id: "methodology" }, ...methodology.render(manifest, summary));
-  story.append(...slides.filter(Boolean), about);
+  story.append(...slides.filter(Boolean));
   core.drawCharts(summary);
   initNav(story);
 }
