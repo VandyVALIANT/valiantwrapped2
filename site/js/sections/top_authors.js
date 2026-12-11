@@ -70,7 +70,7 @@ export function render(data) {
 function teamwork(data) {
   const t = data.teamwork;
   const id = "teamwork";
-  const eyebrow = "Top authors · Teamwork";
+  const eyebrow = "Teamwork";
   if (!t || !t.multi_member) {
     return slide(id, eyebrow, "Better together",
       el("p", { class: "lede" }, "No research paper this year had two or more VALIANT researchers on it."));
@@ -131,7 +131,7 @@ function drawTeamChart(node, team) {
 function network(data) {
   const { network: net, duos } = data;
   const id = "who_works_with_whom";
-  const eyebrow = "Top authors · Better together";
+  const eyebrow = "Better together";
   if (!net || !net.edges.length) {
     return slide(id, eyebrow, "Teamwork makes the dream work",
       el("p", { class: "lede" }, "No research paper this year had two or more VALIANT members on it."));
