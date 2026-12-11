@@ -98,7 +98,7 @@ function network(data) {
         miniList("Terrific trios", trios),
         el("p", { class: "duos-note" },
           `Out of ${plural(duos.publications, "research paper", "research papers")} with two or more members. ` +
-          `Hover or tap a name to see who they work with. Pinch or scroll to zoom.`))));
+          `Hover over or tap a name to see who they work with most. Pinch or scroll to zoom.`))));
 }
 
 // ECharts needs a sized, visible box; slides off screen have one, but wait until the slide is
@@ -149,10 +149,25 @@ function drawNetwork(node, net, duos) {
   }
   const position = new Map(order.map((i, k) => [i, k]));
 
+  // Each member's most frequent VALIANT co-authors, for the hover card.
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const partners = (i) => [...weight[i]]
+    .sort((x, y) => y[1] - x[1] || net.nodes[x[0]].name.localeCompare(net.nodes[y[0]].name))
+    .slice(0, 5);
+  const card = (n, i) => {
+    const rows = partners(i).map(([j, w]) =>
+      `<tr><td style="padding-right:12px">${esc(net.nodes[j].name)}</td>` +
+      `<td style="text-align:right;color:${muted}">${plural(w, "paper", "papers")}</td></tr>`).join("");
+    const more = n.collaborators > 5 ? `<div style="color:${muted};margin-top:4px">and ${fmt(n.collaborators - 5)} more</div>` : "";
+    return `<b>${esc(n.name)}</b> <span style="color:${muted}">· ${plural(n.papers, "research paper", "research papers")}</span>` +
+      `<div style="margin:6px 0 2px;color:${muted};font-size:12px;text-transform:uppercase;letter-spacing:.08em">Works most with</div>` +
+      `<table style="border-collapse:collapse">${rows}</table>${more}`;
+  };
+
   const nodes = order.map((i) => {
     const n = net.nodes[i];
     return {
-      name: n.name, value: n.papers, collaborators: n.collaborators,
+      name: n.name, value: n.papers, collaborators: n.collaborators, card: card(n, i),
       symbolSize: 5 + 17 * Math.sqrt(n.papers / maxPapers) * (small ? 0.75 : 1),
     };
   });
@@ -171,10 +186,9 @@ function drawNetwork(node, net, duos) {
     tooltip: {
       backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
       formatter: (p) => p.dataType === "edge"
-        ? `${nodes[p.data.source].name} & ${nodes[p.data.target].name}<br>` +
+        ? `${esc(nodes[p.data.source].name)} & ${esc(nodes[p.data.target].name)}<br>` +
           `<b>${plural(p.data.value, "paper", "papers")}</b> together`
-        : `<b>${p.data.name}</b><br>${plural(p.data.value, "research paper", "research papers")}` +
-          `<br>worked with ${plural(p.data.collaborators, "member", "members")}`,
+        : p.data.card,
     },
     series: [{
       type: "graph", layout: "circular", circular: { rotateLabel: true }, roam: true,
