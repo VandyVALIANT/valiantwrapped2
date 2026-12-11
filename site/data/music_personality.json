@@ -1,6 +1,7 @@
 {
   "status": "ready",
   "title": "VALIANT's music personality",
+  "year": 2026,
   "genre": "Indie Folk Collective",
   "genre_id": "indie_folk",
   "artist": "The Open Doors",
@@ -102,8 +103,83 @@
   "method": "Each trait is scored 0-100 from fixed anchors. Each genre weights a few traits up or down, and the genre whose weights best fit the scores wins. Text comes from fixed templates; no AI.",
   "album": {
     "title": "Diffusion MRI",
-    "keyword": "Diffusion MRI",
+    "keyword": "diffusion MRI",
     "papers": 14,
-    "note": "Most common author keyword, counted once per research paper. Papers without keywords are left out."
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Diffusion MRI",
+        "keyword": "diffusion MRI",
+        "papers": 14
+      },
+      {
+        "number": 2,
+        "title": "MRI",
+        "keyword": "MRI",
+        "papers": 14
+      },
+      {
+        "number": 3,
+        "title": "Artificial Intelligence",
+        "keyword": "artificial intelligence",
+        "papers": 13
+      },
+      {
+        "number": 4,
+        "title": "Tractography",
+        "keyword": "Tractography",
+        "papers": 12
+      },
+      {
+        "number": 5,
+        "title": "Aging",
+        "keyword": "aging",
+        "papers": 10
+      },
+      {
+        "number": 6,
+        "title": "Deep Learning",
+        "keyword": "deep learning",
+        "papers": 9
+      },
+      {
+        "number": 7,
+        "title": "Machine Learning",
+        "keyword": "machine learning",
+        "papers": 9
+      },
+      {
+        "number": 8,
+        "title": "Magnetic Resonance Imaging",
+        "keyword": "magnetic resonance imaging",
+        "papers": 9
+      },
+      {
+        "number": 9,
+        "title": "Spinal Cord",
+        "keyword": "spinal cord",
+        "papers": 9
+      },
+      {
+        "number": 10,
+        "title": "White Matter",
+        "keyword": "white matter",
+        "papers": 9
+      },
+      {
+        "number": 11,
+        "title": "Alzheimer's Disease",
+        "keyword": "Alzheimer's disease",
+        "papers": 8
+      },
+      {
+        "number": 12,
+        "title": "fMRI",
+        "keyword": "fMRI",
+        "papers": 8
+      }
+    ],
+    "with_keywords": 362,
+    "note": "Tracks are the 12 most used author keywords across 362 research papers that list keywords, each counted once per paper (case ignored). The title track is the most used one. Papers without keywords are left out."
   }
 }

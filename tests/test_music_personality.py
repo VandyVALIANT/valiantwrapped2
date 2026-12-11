@@ -79,7 +79,21 @@ def test_album_is_most_common_keyword_once_per_paper():
         pub(4, keywords=["MRI"]),
     ]
     album = mp.build(ctx(pubs))["album"]
-    assert album == {"title": "MRI", "keyword": "MRI", "papers": 3, "note": album["note"]}
+    assert (album["title"], album["keyword"], album["papers"]) == ("MRI", "MRI", 3)
+    assert [(t["number"], t["title"], t["papers"]) for t in album["tracks"]] == [
+        (1, "MRI", 3), (2, "Machine Learning", 2)]
+    assert album["with_keywords"] == 4 and "2 most used" in album["note"]
+
+
+def test_tracklist_caps_at_twelve_and_ties_are_alphabetical():
+    pubs = [pub(i, keywords=[f"topic {chr(97 + k)}" for k in range(15)]) for i in range(3)]
+    tracks = mp.build(ctx(pubs))["album"]["tracks"]
+    assert len(tracks) == mp.TRACKS == 12
+    assert [t["title"] for t in tracks[:2]] == ["Topic A", "Topic B"]
+
+
+def test_no_keywords_means_no_album():
+    assert "album" not in mp.build(ctx([pub(1), pub(2)]))
 
 
 def test_build_is_deterministic():
@@ -104,3 +118,8 @@ def test_every_genre_has_a_cover():
     for g in mp.GENRES:
         svg = (covers / f"{g['id']}.svg").read_text(encoding="utf-8")
         assert svg.lstrip().startswith("<svg") and "<title" in svg
+
+
+def test_track_titles_keep_the_most_used_spelling():
+    pubs = [pub(1, keywords=["fMRI"]), pub(2, keywords=["fMRI"]), pub(3, keywords=["fmri"])]
+    assert mp.build(ctx(pubs))["album"]["tracks"][0]["title"] == "fMRI"

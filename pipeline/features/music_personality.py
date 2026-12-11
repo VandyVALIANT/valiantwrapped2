@@ -19,8 +19,9 @@ How it works
    sum(weight * (trait score - 0.5)) over the traits that are available. Highest score wins;
    ties go to the genre listed first.
 3. The artist name, tagline and bio come from that genre's templates. The bio uses no raw
-   counts, because the headline slides already show them. The "debut album" is the
-   center's most used author keyword (counted once per paper, case-insensitive).
+   counts, because the headline slides already show them. The album is named
+   after the center's most used author keyword, and its tracklist is the top 12 keywords
+   (counted once per paper, case-insensitive).
 """
 
 from __future__ import annotations
@@ -224,20 +225,43 @@ def score_genres(scores: dict[str, float]) -> list[dict]:
     return sorted(ranked, key=lambda r: -r["score"])
 
 
+TRACKS = 12
+
+
+def _title_case(word: str) -> str:
+    """Capitalise all-lowercase words; leave mixed case like fMRI or MRI as written."""
+    return " ".join(w[:1].upper() + w[1:] if w.islower() else w for w in word.split())
+
+
 def _album(pubs) -> dict | None:
+    """Album named after the most used author keyword; the next ones make the tracklist."""
     counts: Counter[str] = Counter()
-    shown: dict[str, str] = {}
+    spellings: dict[str, Counter[str]] = {}
     for p in pubs:
         for low, original in {k.lower(): k for k in p.author_keywords}.items():
             counts[low] += 1
-            shown.setdefault(low, original)
+            spellings.setdefault(low, Counter())[original] += 1
     if not counts:
         return None
-    # Most papers first, then alphabetical for a stable pick.
-    key, count = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
-    word = shown[key]
-    title = " ".join(w[:1].upper() + w[1:] for w in word.split())
-    return {"title": title, "keyword": word, "papers": count}
+    # Show each keyword in its most used spelling (ties: the one with most capitals, then A-Z).
+    shown = {
+        low: sorted(c.items(), key=lambda kv: (-kv[1], -sum(ch.isupper() for ch in kv[0]), kv[0]))[0][0]
+        for low, c in spellings.items()
+    }
+    # Most papers first, then alphabetical for a stable order.
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:TRACKS]
+    tracks = [
+        {"number": i, "title": _title_case(shown[key]), "keyword": shown[key], "papers": count}
+        for i, (key, count) in enumerate(ranked, start=1)
+    ]
+    first = tracks[0]
+    return {
+        "title": first["title"],
+        "keyword": first["keyword"],
+        "papers": first["papers"],
+        "tracks": tracks,
+        "with_keywords": sum(1 for p in pubs if p.author_keywords),
+    }
 
 
 def build(ctx: BuildContext) -> dict:
@@ -264,6 +288,7 @@ def build(ctx: BuildContext) -> dict:
     out = {
         "status": "ready",
         "title": TITLE,
+        "year": ctx.year,
         "genre": genre["genre"],
         "genre_id": genre["id"],
         "artist": values["artist"],
@@ -284,7 +309,10 @@ def build(ctx: BuildContext) -> dict:
     }
     album = _album(ctx.research)
     if album:
-        album["note"] = ("Most common author keyword, counted once per research paper. "
-                         "Papers without keywords are left out.")
+        album["note"] = (
+            f"Tracks are the {len(album['tracks'])} most used author keywords across "
+            f"{album['with_keywords']:,} research papers that list keywords, each counted once per paper "
+            "(case ignored). The title track is the most used one. Papers without keywords are left out."
+        )
         out["album"] = album
     return out

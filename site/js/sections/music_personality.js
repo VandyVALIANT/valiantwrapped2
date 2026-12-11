@@ -36,9 +36,8 @@ export function render(data) {
     el("p", { class: "band-tagline" }, data.tagline),
     el("p", { class: "band-bio" }, data.bio),
     data.album
-      ? el("p", { class: "band-album" }, "Debut album: ",
-          el("strong", {}, `“${data.album.title}”`),
-          ` (the keyword on ${data.album.papers} papers)`)
+      ? el("p", { class: "band-album" }, "Latest release: ",
+          el("strong", {}, `“${data.album.title}”`), " (tracklist on the next slide)")
       : null));
 
   const missing = data.unavailable_traits?.length
@@ -52,5 +51,33 @@ export function render(data) {
     missing,
     el("p", { class: "trait-detail" }, `${data.method} Based on ${data.denominator}.`));
 
-  return slide(NAME, EYEBROW, title, card, features);
+  const out = [slide(NAME, EYEBROW, title, card, features)];
+  if (data.album?.tracks?.length) out.push(albumSlide(data));
+  return out;
+}
+
+// "Recently released": the band's album, with the top author keywords as its tracklist.
+function albumSlide(data) {
+  const a = data.album;
+  const cover = el("img", { class: "album-cover", src: `img/bands/${data.genre_id}.svg`,
+    alt: `Cover of “${a.title}” by ${data.artist}`, width: "400", height: "400" });
+  cover.addEventListener("error", () => cover.remove());
+
+  const tracks = el("ol", { class: "tracklist" }, ...a.tracks.map((t) =>
+    el("li", {},
+      el("span", { class: "track-no" }, String(t.number).padStart(2, "0")),
+      el("span", { class: "track-title" }, t.title,
+        t.number === 1 ? el("span", { class: "track-tag" }, "Title track") : null),
+      el("span", { class: "track-len" }, `${t.papers} ${t.papers === 1 ? "paper" : "papers"}`))));
+
+  const info = el("div", { class: "album-info" },
+    el("p", { class: "band-genre" }, "Album"),
+    el("p", { class: "album-title" }, a.title),
+    el("p", { class: "album-meta" },
+      [data.artist, data.year, `${a.tracks.length} tracks`, data.genre].filter(Boolean).join(" · ")),
+    tracks,
+    el("p", { class: "trait-detail" }, a.note));
+
+  return slide(`${NAME}_album`, "Recently released", `New from ${data.artist}`,
+    el("div", { class: "album" }, cover, info));
 }
