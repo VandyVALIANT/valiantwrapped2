@@ -109,77 +109,101 @@
       {
         "number": 1,
         "title": "Leave the Light On",
+        "blurb": "A porch light left burning for everyone still up late working on diffusion MRI.",
         "keyword": "Diffusion MRI",
-        "papers": 14
+        "papers": 14,
+        "plays": 8
       },
       {
         "number": 2,
         "title": "Porch Song",
+        "blurb": "Foot-stomping singalong for the night shift studying MRI.",
         "keyword": "MRI",
-        "papers": 14
+        "papers": 14,
+        "plays": 27
       },
       {
         "number": 3,
         "title": "Open Door Waltz",
+        "blurb": "One-two-three, one step closer to understanding artificial intelligence.",
         "keyword": "Artificial Intelligence",
-        "papers": 13
+        "papers": 13,
+        "plays": 20
       },
       {
         "number": 4,
         "title": "Free to Everyone",
+        "blurb": "Open-access anthem: everything we learned about tractography, free to all.",
         "keyword": "Tractography",
-        "papers": 12
+        "papers": 12,
+        "plays": 9
       },
       {
         "number": 5,
         "title": "Lanterns in the Field",
+        "blurb": "Carrying a light into the parts of aging nobody has mapped yet.",
         "keyword": "Aging",
-        "papers": 10
+        "papers": 10,
+        "plays": 4
       },
       {
         "number": 6,
         "title": "Ten Voices, One Chorus",
+        "blurb": "Big-team harmonies, every voice on deep learning.",
         "keyword": "Deep Learning",
-        "papers": 9
+        "papers": 9,
+        "plays": 16
       },
       {
         "number": 7,
         "title": "Back Roads and Footnotes",
+        "blurb": "A road trip through the footnotes of machine learning.",
         "keyword": "Machine Learning",
-        "papers": 9
+        "papers": 9,
+        "plays": 17
       },
       {
         "number": 8,
         "title": "The Long Way to Press",
+        "blurb": "Revise, resubmit, repeat: the long road to a magnetic resonance imaging paper.",
         "keyword": "Magnetic Resonance Imaging",
-        "papers": 9
+        "papers": 9,
+        "plays": 3
       },
       {
         "number": 9,
         "title": "Kitchen Table Harmony",
+        "blurb": "Late-night kitchen-table talk where the spinal cord data finally clicks.",
         "keyword": "Spinal Cord",
-        "papers": 9
+        "papers": 9,
+        "plays": 8
       },
       {
         "number": 10,
         "title": "Wildflower Data",
+        "blurb": "Messy, beautiful data on white matter, growing wild.",
         "keyword": "White Matter",
-        "papers": 9
+        "papers": 9,
+        "plays": 19
       },
       {
         "number": 11,
         "title": "Hold the Door",
+        "blurb": "Holding the door open for the next generation of Alzheimer's disease research.",
         "keyword": "Alzheimer's Disease",
-        "papers": 8
+        "papers": 8,
+        "plays": 7
       },
       {
         "number": 12,
         "title": "Last Light Over the River",
+        "blurb": "The closer: one last look at fMRI before the year goes dark.",
         "keyword": "fMRI",
-        "papers": 8
+        "papers": 8,
+        "plays": 17
       }
     ],
     "with_keywords": 362,
-    "note": "Each track is inspired by one of the 12 most used author keywords across 362 research papers that list keywords, counted once per paper (case ignored). Song titles are fixed for each genre. Papers without keywords are left out."
+    "note": "Each track is inspired by one of the 12 most used author keywords across 362 research papers that list keywords, counted once per paper (case ignored), which sets the order and the one-line blurb. Plays are the Scopus citations of those papers, summed once per paper; a blank citation count counts as 0. Song titles are fixed for each genre. Papers without keywords are left out."
   }
 }
