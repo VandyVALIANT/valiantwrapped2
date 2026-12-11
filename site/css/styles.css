@@ -196,5 +196,7 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .track-len { color: var(--ink-muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) { .album { grid-template-columns: 1fr; } .album-cover { max-width: 200px; } }
 
-.intro-logo { width: clamp(96px, 18vw, 220px); height: auto; margin-bottom: 1.5rem; }
-@media (max-height: 560px) { .intro-logo { width: 72px; margin-bottom: .75rem; } }
+.intro-brand { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); margin-bottom: 1rem; }
+.intro-brand h1 { margin: 0; }
+.intro-logo { flex: none; width: clamp(80px, 16vw, 200px); height: auto; }
+@media (max-height: 560px) { .intro-logo { width: 72px; } }
