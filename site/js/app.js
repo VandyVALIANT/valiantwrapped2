@@ -8,7 +8,9 @@ import * as topAuthors from "./sections/top_authors.js";
 import * as musicPersonality from "./sections/music_personality.js";
 import * as facts from "./sections/facts.js";
 import * as methodology from "./sections/methodology.js";
-import { initNav } from "./nav.js";
+import { applyInitialLayout, initNav } from "./nav.js";
+
+applyInitialLayout();
 
 // Order of slides after the intro. Each feature module exports NAME and render(data, ctx).
 const FEATURES = [topCited, topJournals, topSubjects, topAuthors, musicPersonality];
