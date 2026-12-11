@@ -122,3 +122,22 @@ def test_network_nodes_and_weighted_edges():
     assert net["edges"][0] == [min(i1, i2), max(i1, i2), 3]
     assert len(net["edges"]) == 4
     assert sum(e[2] for e in net["edges"]) == 6  # 3 (1-2) + 1 (1-3) + 1 (2-3) + 1 (3-4)
+
+
+def test_teamwork_counts_multi_member_papers():
+    t = run(PUBS + [pub("f", ["1", "2", "3", "4", "6"], 4), pub("ed", ["1", "2"], doc_type="Editorial")])["teamwork"]
+    assert t["publications"] == 6  # the editorial is not research
+    assert t["multi_member"] == 5 and t["share"] == round(5 / 6, 3)
+    assert t["by_members"] == [
+        {"members": "1", "papers": 1}, {"members": "2", "papers": 3}, {"members": "3", "papers": 1},
+        {"members": "4", "papers": 0}, {"members": "5+", "papers": 1},
+    ]
+    assert t["median_members"] == 2  # 2, 2, 2, 3, 5
+    assert t["record"]["members"] == 5 and t["record"]["title"] == "f"
+    # Pairs: 1-2, 1-3, 2-3, 3-4 plus f's 1-4, 1-6, 2-4, 2-6, 3-6, 4-6.
+    assert t["distinct_pairs"] == 10
+
+
+def test_teamwork_without_multi_member_papers():
+    t = run([pub("a", ["1"])])["teamwork"]
+    assert t["multi_member"] == 0 and t["record"] is None and t["median_members"] is None
