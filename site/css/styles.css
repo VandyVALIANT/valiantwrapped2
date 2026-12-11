@@ -70,6 +70,20 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+/* Top subject areas */
+.subjects { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.subject { display: grid; grid-template-columns: 2rem minmax(10rem, 1fr) 2fr auto; align-items: center; gap: .75rem; font-size: 1.15rem; }
+.subject-rank { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.subject-bar { background: var(--surface); border-radius: 999px; height: .9rem; overflow: hidden; }
+.subject-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.subject-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.subject-count small { color: var(--ink-muted); }
+.section-note { color: var(--ink-muted); font-size: .9rem; max-width: 70ch; margin-top: 1.5rem; }
+@media (max-width: 640px) {
+  .subject { grid-template-columns: 1.5rem 1fr auto; }
+  .subject-bar { grid-column: 2 / -1; grid-row: 2; }
+}
+
 /* Top journals */
 .venues { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
 .venues li { display: flex; gap: 1rem; align-items: flex-start; background: var(--surface); border-radius: var(--radius); padding: 1rem 1.25rem; }
