@@ -1,4 +1,39 @@
 {
-  "status": "coming_soon",
-  "title": "Top 5 subject areas"
+  "status": "ready",
+  "title": "Top 5 subject areas",
+  "method": "keyword_groups",
+  "items": [
+    {
+      "name": "Clinical medicine and surgery",
+      "count": 79,
+      "share": 0.5411
+    },
+    {
+      "name": "Medical imaging",
+      "count": 63,
+      "share": 0.4315
+    },
+    {
+      "name": "Neuroscience and brain health",
+      "count": 42,
+      "share": 0.2877
+    },
+    {
+      "name": "AI and machine learning",
+      "count": 40,
+      "share": 0.274
+    },
+    {
+      "name": "Computing and software",
+      "count": 40,
+      "share": 0.274
+    }
+  ],
+  "denominator": {
+    "publications": 146,
+    "matched": 141,
+    "unmatched": 5,
+    "without_keywords": 9
+  },
+  "note": "Grouped from each paper's title, keywords and journal name into 12 research themes. Out of 146 papers; a paper can count in more than one theme. 5 papers matched no theme and are left out."
 }

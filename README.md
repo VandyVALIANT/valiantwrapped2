@@ -30,6 +30,9 @@ data/raw/            local, gitignored: Scopus export + roster go here
 1. In Scopus, export the 2026 publications of VALIANT members as CSV with all fields
    (citation, bibliographical incl. affiliations, abstract and keywords, funding).
 2. Put the CSV(s) and the roster in `data/raw/` (never commit them).
+   Optional, for official subject areas: on the same Scopus search open "Analyze search results",
+   export "Documents by subject area" as CSV and save it as `data/raw/scopus_subject_areas.csv`
+   (or set `subject_areas_csv` in `config.json`). Without it, subject areas are grouped from keywords.
 3. Build and check:
    ```
    python -m pipeline build --export data/raw/scopus_2026.csv --roster data/raw/roster.csv --export-date 2027-01-05
