@@ -28,6 +28,9 @@ jobs:
       # A broken data folder stops the deploy, so the live site keeps the last good version.
       - name: Validate data
         run: python -m pipeline validate --data site/data
+      # Version the CSS/JS URLs so browsers fetch the new code right after a deploy.
+      - name: Cache-bust assets
+        run: python -m pipeline stamp --site site --version "${GITHUB_SHA::12}"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
