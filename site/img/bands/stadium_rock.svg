@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t">
+  <title id="t">Album cover: spotlights sweep over a packed stadium crowd with a lightning bolt above the stage</title>
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="#120d1c"/>
+  <g fill="url(#beam)">
+    <path d="M60 0 L90 0 L210 330 L150 330Z"/><path d="M340 0 L310 0 L190 330 L250 330Z"/><path d="M190 0 L210 0 L240 330 L160 330Z"/>
+  </g>
+  <rect x="60" y="250" width="280" height="20" fill="#2c2238"/>
+  <path d="M200 120 L170 200 H196 L180 250 L235 165 H207 L225 120Z" fill="#cfae70" stroke="#fff2c4" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#000">
+    <path d="M0 400 V320 Q20 300 40 318 Q60 296 80 316 Q100 300 120 318 Q140 298 160 316 Q180 300 200 318 Q220 296 240 316 Q260 300 280 318 Q300 298 320 316 Q340 300 360 318 Q380 298 400 316 V400Z"/>
+    <path d="M52 320 L44 268 L56 266 L62 318Z"/><path d="M142 318 L150 262 L162 264 L152 318Z"/><path d="M262 318 L258 270 L270 268 L272 318Z"/><path d="M332 318 L344 274 L354 278 L342 318Z"/>
+    <circle cx="48" cy="264" r="7"/><circle cx="156" cy="258" r="7"/><circle cx="264" cy="264" r="7"/><circle cx="349" cy="272" r="7"/>
+  </g>
+</svg>

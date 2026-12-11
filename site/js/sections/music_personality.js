@@ -25,7 +25,12 @@ export function render(data) {
   }
   if (data?.status !== "ready") return slide(NAME, EYEBROW, title, comingSoon(title));
 
-  const card = el("div", { class: "band-card" },
+  // One hand-drawn SVG cover per genre in site/img/bands/<genre_id>.svg (static, no AI).
+  const cover = el("img", { class: "band-cover", src: `img/bands/${data.genre_id}.svg`,
+    alt: `Album cover for ${data.artist}, ${data.genre}`, width: "400", height: "400" });
+  cover.addEventListener("error", () => cover.remove());
+
+  const card = el("div", { class: "band-card" }, cover, el("div", { class: "band-text" },
     el("p", { class: "band-genre" }, data.genre),
     el("p", { class: "band-artist" }, data.artist),
     el("p", { class: "band-tagline" }, data.tagline),
@@ -34,7 +39,7 @@ export function render(data) {
       ? el("p", { class: "band-album" }, "Debut album: ",
           el("strong", {}, `“${data.album.title}”`),
           ` (the keyword on ${data.album.papers} papers)`)
-      : null);
+      : null));
 
   const missing = data.unavailable_traits?.length
     ? el("p", { class: "trait-detail" }, "Not scored: ",

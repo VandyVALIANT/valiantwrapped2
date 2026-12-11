@@ -162,6 +162,9 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 
 /* Music personality */
 .band-card { background: linear-gradient(135deg, var(--surface), #2a2418); border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem); }
+.band-card { display: grid; grid-template-columns: minmax(140px, 260px) 1fr; gap: clamp(1rem, 3vw, 2rem); align-items: center; }
+.band-cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+@media (max-width: 600px) { .band-card { grid-template-columns: 1fr; } .band-cover { max-width: 220px; } }
 .band-genre { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; color: var(--accent); margin: 0; }
 .band-artist { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1.05; margin: .4rem 0; }
 .band-tagline { font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--ink-muted); font-style: italic; margin: 0 0 1rem; }

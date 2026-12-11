@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t">
+  <title id="t">Album cover: a small house at sunset with its front door wide open and warm light spilling out</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1d3a"/><stop offset=".55" stop-color="#c8643c"/><stop offset="1" stop-color="#f2b866"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <circle cx="300" cy="215" r="46" fill="#ffd98a" opacity=".85"/>
+  <g fill="#fff5d6" opacity=".8"><circle cx="60" cy="50" r="1.6"/><circle cx="120" cy="30" r="1.2"/><circle cx="210" cy="60" r="1.4"/><circle cx="340" cy="40" r="1.2"/><circle cx="270" cy="90" r="1"/></g>
+  <path d="M0 250 Q100 205 200 240 T400 230 V400 H0Z" fill="#5a3b2e"/>
+  <path d="M0 290 Q120 255 240 285 T400 275 V400 H0Z" fill="#3a2620"/>
+  <!-- string lights -->
+  <path d="M40 150 Q120 190 200 160" fill="none" stroke="#1d1410" stroke-width="1.5"/>
+  <g fill="#ffd36b"><circle cx="60" cy="161" r="4"/><circle cx="90" cy="172" r="4"/><circle cx="120" cy="176" r="4"/><circle cx="150" cy="173" r="4"/><circle cx="180" cy="166" r="4"/></g>
+  <!-- house -->
+  <path d="M95 230 L170 175 L245 230 V320 H95Z" fill="#1d1410"/>
+  <path d="M85 236 L170 170 L255 236" fill="none" stroke="#120c09" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="170" cy="295" r="70" fill="url(#glow)"/>
+  <rect x="150" y="255" width="40" height="65" fill="#ffd98a"/>
+  <path d="M150 255 L128 262 V326 L150 320Z" fill="#7a4a2a"/>
+  <rect x="205" y="245" width="24" height="22" fill="#f6c46c"/>
+  <rect x="111" y="245" width="24" height="22" fill="#f6c46c"/>
+  <path d="M150 320 L120 360 H220 L190 320Z" fill="#ffd98a" opacity=".35"/>
+  <!-- porch steps and guitar leaning -->
+  <rect x="140" y="320" width="60" height="6" fill="#120c09"/>
+  <g transform="translate(225 300) rotate(-12)" fill="#c88a4a" stroke="#120c09" stroke-width="2">
+    <ellipse cx="0" cy="22" rx="13" ry="15"/><ellipse cx="0" cy="2" rx="10" ry="11"/>
+    <rect x="-2.5" y="-42" width="5" height="36" fill="#120c09"/><circle cx="0" cy="8" r="3.5" fill="#120c09"/>
+  </g>
+</svg>

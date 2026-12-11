@@ -96,3 +96,11 @@ def test_full_year_volume_does_not_max_out_tempo():
 def test_band_names_leave_out_the_center_name():
     for g in mp.GENRES:
         assert "{center}" not in g["artist"] and "VALIANT" not in g["artist"]
+
+
+def test_every_genre_has_a_cover():
+    from pathlib import Path
+    covers = Path(__file__).parent.parent / "site" / "img" / "bands"
+    for g in mp.GENRES:
+        svg = (covers / f"{g['id']}.svg").read_text(encoding="utf-8")
+        assert svg.lstrip().startswith("<svg") and "<title" in svg
