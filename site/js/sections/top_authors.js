@@ -1,5 +1,5 @@
 // Section for data/top_authors.json: Top publishers, Top cited authors, then "Who works with whom"
-// (co-authorship network with the top duos and trios beside it). Renders three slides that share the "Top authors" eyebrow.
+// (co-authorship ring). Renders three slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, slide } from "../util.js";
 
 export const NAME = "top_authors";
@@ -52,7 +52,7 @@ export function render(data) {
     return slide(NAME, "Top authors", title, el("p", { class: "lede" }, data.reason));
   }
   if (data?.status !== "ready") return slide(NAME, "Top authors", title, comingSoon(title));
-  const { publishers, cited, duos, trios } = data;
+  const { publishers, cited } = data;
   return [
     list(NAME, "Top authors · Most papers", publishers,
       `The VALIANT members on the most research papers this year, out of ${plural(publishers.publications,
@@ -64,41 +64,77 @@ export function render(data) {
   ];
 }
 
-// ---- Who works with whom: co-authorship network + top duos and trios ----
-
-function miniList(title, block, n = 3) {
-  if (!block.entries.length) return null;
-  return el("div", { class: "team-list" },
-    el("h3", {}, title),
-    el("ol", {}, ...block.entries.slice(0, n).map((d) => el("li", {},
-      el("span", { class: "team-names" }, ...names(d.members)),
-      el("span", { class: "team-count" }, plural(d.papers, "paper", "papers"))))));
-}
+// ---- Who works with whom: co-authorship ring ----
 
 function network(data) {
-  const { network: net, duos, trios } = data;
+  const { network: net, duos } = data;
   const id = "who_works_with_whom";
-  const eyebrow = "Top authors · Dynamic duos and terrific trios";
+  const eyebrow = "Top authors · Better together";
   if (!net || !net.edges.length) {
     return slide(id, eyebrow, "Who works with whom",
       el("p", { class: "lede" }, "No research paper this year had two or more VALIANT members on it."));
   }
   const chartNode = el("div", { class: "chart network-chart", role: "img",
     "aria-label": `Co-authorship network of ${net.nodes.length} VALIANT members joined by ${net.edges.length} ` +
-      `collaborations. The most frequent pairs and trios are listed beside the chart.` });
+      `collaborations. Hover over or tap a name to list who they work with most.` });
   drawWhenVisible(chartNode, () => drawNetwork(chartNode, net, duos));
   return slide(id, eyebrow, "Who works with whom",
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
-        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing members wrote a research paper ` +
-        `with another member. Thicker lines mean more papers together.`),
+        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing VALIANT members wrote a research paper ` +
+        `with another VALIANT member. Thicker lines mean more papers together.`),
+      search(chartNode, net),
       chartNode,
       el("div", { class: "network-side" },
-        miniList("Dynamic duos", duos),
-        miniList("Terrific trios", trios),
         el("p", { class: "duos-note" },
-          `Out of ${plural(duos.publications, "research paper", "research papers")} with two or more members. ` +
+          `Out of ${plural(duos.publications, "research paper", "research papers")} with two or more VALIANT members. ` +
           `Hover over or tap a name to see who they work with most. Pinch or scroll to zoom.`))));
+}
+
+// Name search: pick or type a name to highlight that member on the ring and open their card.
+function search(chartNode, net) {
+  const listId = "network-names";
+  const names = net.nodes.map((n) => n.name).sort((a, b) => a.localeCompare(b));
+  const input = el("input", { type: "search", id: "network-search", list: listId, autocomplete: "off",
+    placeholder: "Type a name", "aria-describedby": "network-search-status" });
+  const status = el("p", { class: "network-search-status", id: "network-search-status", "aria-live": "polite" });
+  const options = el("datalist", { id: listId }, ...names.map((n) => el("option", { value: n })));
+
+  const find = (q) => {
+    const t = q.trim().toLowerCase();
+    if (!t) return null;
+    const exact = names.find((n) => n.toLowerCase() === t);
+    if (exact) return exact;
+    const hits = names.filter((n) => n.toLowerCase().split(" ").some((w) => w.startsWith(t)) || n.toLowerCase().startsWith(t));
+    return hits.length === 1 ? hits[0] : null;
+  };
+  const show = (final) => {
+    const chart = window.echarts?.getInstanceByDom(chartNode);
+    if (!chart) return;
+    chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
+    chart.dispatchAction({ type: "hideTip" });
+    const name = find(input.value);
+    status.textContent = "";
+    if (!name) {
+      if (final && input.value.trim()) {
+        status.textContent = "Not on the ring. Only members who wrote a research paper with another VALIANT " +
+          "member this year are shown.";
+      }
+      return;
+    }
+    const data = chart.getModel().getSeriesByIndex(0).getData();
+    let idx = -1;
+    for (let i = 0; i < data.count(); i++) if (data.getName(i) === name) idx = i;
+    if (idx < 0) return;
+    chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: idx });
+    chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: idx });
+  };
+  input.addEventListener("input", () => show(false));
+  input.addEventListener("change", () => show(true));
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") show(true); });
+
+  return el("div", { class: "network-search" },
+    el("label", { for: "network-search" }, "Find a member"), input, options, status);
 }
 
 // ECharts needs a sized, visible box; slides off screen have one, but wait until the slide is
@@ -184,7 +220,7 @@ function drawNetwork(node, net, duos) {
   const chart = window.echarts.init(node, null, { renderer: "canvas" });
   chart.setOption({
     tooltip: {
-      backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
+      confine: true, backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
       formatter: (p) => p.dataType === "edge"
         ? `${esc(nodes[p.data.source].name)} & ${esc(nodes[p.data.target].name)}<br>` +
           `<b>${plural(p.data.value, "paper", "papers")}</b> together`
