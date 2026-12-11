@@ -25,10 +25,16 @@ export function render(data) {
   }
   if (data?.status !== "ready") return slide(NAME, EYEBROW, title, comingSoon(title));
 
-  // One hand-drawn SVG cover per genre in site/img/bands/<genre_id>.svg (static, no AI).
-  const cover = el("img", { class: "band-cover", src: `img/bands/${data.genre_id}.svg`,
-    alt: `Album cover for ${data.artist}, ${data.genre}`, width: "400", height: "400" });
-  cover.addEventListener("error", () => cover.remove());
+  // Band photo from site/img/bands/<genre_id>-artist.jpg when the genre has one, else the
+  // genre's album cover <genre_id>.svg. Static files of fictional people; nothing generated at runtime.
+  const cover = el("img", { class: "band-cover", src: `img/bands/${data.genre_id}-artist.jpg`,
+    alt: `${data.artist}, a fictional ${data.genre} band, playing on a porch at sunset`, width: "400", height: "400" });
+  cover.addEventListener("error", () => {
+    if (cover.dataset.fallback) return cover.remove();
+    cover.dataset.fallback = "1";
+    cover.alt = `Album cover for ${data.artist}, ${data.genre}`;
+    cover.src = `img/bands/${data.genre_id}.svg`;
+  });
 
   const card = el("div", { class: "band-card" }, cover, el("div", { class: "band-text" },
     el("p", { class: "band-genre" }, data.genre),

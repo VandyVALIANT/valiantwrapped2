@@ -132,3 +132,14 @@ def test_every_genre_has_a_cover():
 def test_track_titles_keep_the_most_used_spelling():
     pubs = [pub(1, keywords=["fMRI"]), pub(2, keywords=["fMRI"]), pub(3, keywords=["fmri"])]
     assert mp.build(ctx(pubs))["album"]["tracks"][0]["keyword"] == "fMRI"
+
+
+def test_artist_portraits_belong_to_known_genres():
+    from pathlib import Path
+    covers = Path(__file__).parent.parent / "site" / "img" / "bands"
+    ids = {g["id"] for g in mp.GENRES}
+    portraits = sorted(covers.glob("*-artist.*"))
+    assert portraits, "expected at least one band portrait"
+    for f in portraits:
+        assert f.suffix == ".jpg" and f.name.removesuffix("-artist.jpg") in ids
+        assert f.stat().st_size < 300_000  # keep the page light
