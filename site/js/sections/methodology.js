@@ -1,4 +1,4 @@
-// Last slide: data freshness and how the numbers were counted, including which
+// "About these numbers" (shown collapsible on the thank-you slide): data freshness and how the numbers were counted, including which
 // document types each section counts (summary.counting_rules, written by the pipeline).
 import { el, fmt } from "../util.js";
 
