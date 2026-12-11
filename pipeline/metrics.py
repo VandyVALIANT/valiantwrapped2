@@ -7,6 +7,7 @@ mix use research papers only, so a two-line editorial doesn't count as a "paper"
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from statistics import mean, median
 
@@ -52,9 +53,25 @@ def _author_name(ctx: BuildContext, pub) -> str:
     return pub.authors[0] if pub.authors else ""
 
 
+_MONTH_YEAR = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|"
+                         r"November|December)\s+(\d{4})\b")
+
+
+def conference_month(text: str) -> str:
+    """'17 February 2026 through 19 February 2026' -> 'February 2026' (start month); '' if none."""
+    m = _MONTH_YEAR.search(text or "")
+    return f"{m.group(1)} {m.group(2)}" if m else ""
+
+
 def _paper_brief(pub) -> dict:
-    return {"title": pub.title, "doi": pub.doi, "source_title": pub.source_title,
-            "cited_by": pub.cited_by, "year": pub.year}
+    """Public metadata for a fun-fact card. Scopus exports have no publication date, only the
+    year, so a date is only given for conference papers (the conference's start month)."""
+    out = {"title": pub.title, "doi": pub.doi, "source_title": pub.source_title,
+           "cited_by": pub.cited_by, "year": pub.year}
+    if pub.is_conference and pub.conference_name:
+        out["conference"] = {"name": pub.conference_name, "location": pub.conference_location,
+                             "month": conference_month(pub.conference_date)}
+    return out
 
 
 def summary(ctx: BuildContext) -> dict:

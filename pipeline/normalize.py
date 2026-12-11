@@ -62,6 +62,9 @@ class Publication:
     author_keywords: list[str] = field(default_factory=list)
     index_keywords: list[str] = field(default_factory=list)
     affiliations: list[str] = field(default_factory=list)
+    conference_name: str = ""
+    conference_date: str = ""  # Scopus text, e.g. "17 February 2026 through 19 February 2026"
+    conference_location: str = ""
     # Filled in by roster matching: roster record ids of VALIANT members on this paper.
     member_ids: list[str] = field(default_factory=list)
 
@@ -104,4 +107,7 @@ def parse_row(row: dict[str, str]) -> Publication:
         author_keywords=split_list(get("Author Keywords")),
         index_keywords=split_list(get("Index Keywords")),
         affiliations=split_list(get("Affiliations")),
+        conference_name=clean(get("Conference name")),
+        conference_date=clean(get("Conference date")),
+        conference_location=clean(get("Conference location")),
     )

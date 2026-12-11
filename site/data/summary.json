@@ -81,6 +81,11 @@
         "source_title": "Progress in Biomedical Optics and Imaging - Proceedings of SPIE",
         "cited_by": 0,
         "year": 2026,
+        "conference": {
+          "name": "Medical Imaging 2026: Imaging Informatics",
+          "location": "Vancouver",
+          "month": "February 2026"
+        },
         "author": "Bennett Landman"
       }
     ],

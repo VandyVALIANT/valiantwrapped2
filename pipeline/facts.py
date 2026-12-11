@@ -8,6 +8,21 @@ music personality have their own slides. Don't add a fact that repeats one of th
 from __future__ import annotations
 
 
+def _where(p: dict) -> str:
+    """'presented at <conference> in <place> in <Month Year>' or 'published in <journal> in <year>'.
+
+    Scopus exports carry no publication date, only the year; conference papers carry the
+    conference dates, so those get a month.
+    """
+    conf = p.get("conference")
+    if conf and conf.get("name"):
+        place = f" in {conf['location']}" if conf.get("location") else ""
+        when = conf.get("month") or str(p["year"])
+        return f"presented at {conf['name']}{place} in {when}"
+    venue = f" in {p['source_title']}" if p.get("source_title") else ""
+    return f"published{venue} in {p['year']}"
+
+
 def build_facts(summary: dict) -> list[dict]:
     """Each fact is {"id", "text"} plus optional "papers": [{"title", "doi"}] shown with "Google it"."""
     facts: list[dict] = []
@@ -25,10 +40,10 @@ def build_facts(summary: dict) -> list[dict]:
         big = a.get("biggest_paper")
         papers = None
         if big and big.get("title"):
+            # Members took part in this paper; don't imply the center led it.
             m = big.get("members")
-            who = "A VALIANT member" if m == 1 else f"{m:,} VALIANT members" if m else "VALIANT members"
-            where = f", a study published in {big['source_title']}" if big.get("source_title") else ""
-            papers = [{**big, "before": f"{who} took part in ", "after": f"{where}."}]
+            who = "VALIANT researchers" if m and m > 1 else "A VALIANT researcher"
+            papers = [{**big, "before": f"{who} collaborated on the study ", "after": f", {_where(big)}."}]
         add("biggest_team", f"The longest author list VALIANT members appeared on this year had {a['max']:,} names.",
             papers, value=a["max"], label="authors on one paper")
     if a.get("solo"):
@@ -36,8 +51,7 @@ def build_facts(summary: dict) -> list[dict]:
         papers = []
         for p in a.get("solo_papers") or []:
             who = p.get("author") or "One researcher"
-            where = f", published in {p['source_title']}" if p.get("source_title") else ""
-            papers.append({**p, "before": f"{who} single-handedly wrote ", "after": f"{where} in {p['year']}."})
+            papers.append({**p, "before": f"{who} single-handedly wrote ", "after": f", {_where(p)}."})
         add("solo", f"{n:,} research {'paper was' if n == 1 else 'papers were'} written by a single author.",
             papers or None,
             value=1, label="author, flying solo" if n == 1 else f"author each, on {n:,} solo papers")

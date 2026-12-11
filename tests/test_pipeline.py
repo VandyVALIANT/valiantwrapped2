@@ -117,7 +117,7 @@ def test_team_size_facts_carry_paper_titles(fixtures, tmp_path):
     assert facts["biggest_team"]["value"] == 3 and facts["solo"]["value"] == 1
     assert facts["biggest_team"]["label"] and facts["solo"]["label"]
     big = facts["biggest_team"]["papers"][0]
-    assert "took part in" in big["before"] and "lead" not in big["before"] + big["after"]
+    assert "collaborated on the study" in big["before"] and "lead" not in big["before"] + big["after"]
     solo = facts["solo"]["papers"][0]
     assert solo["before"].startswith(solo["author"]) and "2026" in solo["after"]
     assert "cited" not in solo["after"]
@@ -154,3 +154,9 @@ def test_no_publications_for_year_blocks(fixtures, tmp_path):
     cfg.write_text('{"year": 2030}')
     with pytest.raises(ValidationError, match="no 2030 publications"):
         build([fixtures / "export_a.csv"], tmp_path / "data", config_path=cfg, now=NOW)
+
+
+def test_conference_month():
+    from pipeline.metrics import conference_month
+    assert conference_month("17 February 2026 through 19 February 2026") == "February 2026"
+    assert conference_month("") == ""

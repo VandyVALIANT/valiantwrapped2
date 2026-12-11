@@ -13,8 +13,8 @@
           "cited_by": 2,
           "year": 2026,
           "members": 1,
-          "before": "A VALIANT member took part in ",
-          "after": ", a study published in The Lancet Regional Health - Europe."
+          "before": "A VALIANT researcher collaborated on the study ",
+          "after": ", published in The Lancet Regional Health - Europe in 2026."
         }
       ]
     },
@@ -30,9 +30,14 @@
           "source_title": "Progress in Biomedical Optics and Imaging - Proceedings of SPIE",
           "cited_by": 0,
           "year": 2026,
+          "conference": {
+            "name": "Medical Imaging 2026: Imaging Informatics",
+            "location": "Vancouver",
+            "month": "February 2026"
+          },
           "author": "Bennett Landman",
           "before": "Bennett Landman single-handedly wrote ",
-          "after": ", published in Progress in Biomedical Optics and Imaging - Proceedings of SPIE in 2026."
+          "after": ", presented at Medical Imaging 2026: Imaging Informatics in Vancouver in February 2026."
         }
       ]
     },
