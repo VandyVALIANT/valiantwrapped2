@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Tests
+        run: python -m pytest -q
+      - name: Validate published data
+        run: python -m pipeline validate --data site/data
+      - name: No raw data committed
+        run: |
+          if git ls-files | grep -E '^(data/raw/|.*\.csv$)' | grep -v '^tests/fixtures/'; then
+            echo "Raw CSV files must not be committed (see CLAUDE.md)."; exit 1
+          fi

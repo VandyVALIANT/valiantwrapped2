@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "pipeline_version": "0.1.0",
+  "dataset_version": "20261211150716-f2c0e0d7",
+  "generated_at": "2026-12-11T15:07:16+00:00",
+  "year": 2026,
+  "source": {
+    "kind": "scopus_csv_export",
+    "export_date": "2026-04",
+    "files": [
+      {
+        "name": "scopus_export_2026-04_from_valiantwrapped.csv",
+        "sha256": "011370c7537cde5a3463aeb65bb8d832cda83e5365eb8999e4ae12e01ad49018",
+        "rows": 6320
+      }
+    ]
+  },
+  "counts": {
+    "rows_read": 6320,
+    "duplicate_eids": 0,
+    "duplicate_dois": 6,
+    "publications": 146
+  },
+  "features": {
+    "top_cited": "coming_soon",
+    "top_journals": "coming_soon",
+    "top_subjects": "coming_soon",
+    "dynamic_duos": "coming_soon",
+    "music_personality": "coming_soon"
+  },
+  "warnings": [
+    "Optional column 'Affiliations' not in export; metrics that need it are skipped.",
+    "2-s2.0-105022180964 has the same DOI (10.1001/jamanetworkopen.2025.44086) as 2-s2.0-105022234665; counted once.",
+    "2-s2.0-85176304030 has the same DOI (10.1364/cleo_fs.2023.fth4c.1) as 2-s2.0-85190985896; counted once.",
+    "2-s2.0-85078648332 has the same DOI (10.1016/b978-0-12-801238-3.65482-x) as 2-s2.0-85174111170; counted once.",
+    "2-s2.0-85030751664 has the same DOI (10.1145/3119881.3119889) as 2-s2.0-85056780622; counted once.",
+    "2-s2.0-84855659071 has the same DOI (10.1145/2077451.2077486) as 2-s2.0-84855682419; counted once.",
+    "2-s2.0-85149085659 has the same DOI (10.1016/b978-012088592-3/50055-4) as 2-s2.0-84883929466; counted once.",
+    "6167 publications not from 2026 were left out.",
+    "1 publications of excluded document types were left out."
+  ],
+  "files": {
+    "summary.json": "5b612f289c8b09d0bae02e682bc85796da71d234465e3d2868793d32ebecb64a",
+    "facts.json": "368c7549a59b387b42c49bc292e5837b00bbaebdae2c9947fa5169175d167da6",
+    "top_cited.json": "c540c9c81301199e0cfe7f2c2268656f271a1756652b35a54a6a41c321e8e48c",
+    "top_journals.json": "b899721475b8d7dbcc6906dc55a64df2692cf3232e9c2d7119967999f76e5d2b",
+    "top_subjects.json": "a8c2b6e6da15eb56e39f80d3a12e8612fca58e50be428b65427b48fc12e9e647",
+    "dynamic_duos.json": "b37022232450d3db476b39130e7abb1be3c2bc5b864544de6dd461b0e132b280",
+    "music_personality.json": "c97e1440dba2cc4a827103cfa5cb9c328165ffce542f358d0ccb413e3ff42852"
+  }
+}

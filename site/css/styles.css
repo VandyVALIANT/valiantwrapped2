@@ -1,0 +1,60 @@
+/* Colours are placeholders (Vanderbilt black and gold) until official VALIANT branding is supplied. */
+:root {
+  --bg: #0d0d0d;
+  --surface: #1a1a1a;
+  --ink: #f5f2ea;
+  --ink-muted: #b5ada0;
+  --accent: #cfae70;
+  --accent-ink: #0d0d0d;
+  --radius: 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+a { color: var(--accent); }
+
+.slide {
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6vh max(5vw, 1.25rem);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.slide + .slide { border-top: 1px solid #222; }
+
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--ink-muted); margin: 0 0 .5rem; }
+h1 { font-size: clamp(2.6rem, 9vw, 6rem); line-height: 1; margin: 0 0 1rem; }
+h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; }
+.accent { color: var(--accent); }
+.lede { font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: var(--ink-muted); max-width: 40ch; }
+.scroll-hint { margin-top: 2rem; font-weight: 600; text-decoration: none; }
+
+.hero-number { font-size: clamp(4rem, 18vw, 11rem); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.hero-caption { font-size: clamp(1.1rem, 2.5vw, 1.6rem); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.tile { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; }
+.tile .value { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+.tile .label { color: var(--ink-muted); }
+
+.chart { width: 100%; height: min(60vh, 480px); }
+
+.coming-soon { background: var(--surface); border: 1px dashed #444; border-radius: var(--radius); padding: 2rem; color: var(--ink-muted); }
+.coming-soon strong { color: var(--ink); }
+
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.facts li { background: var(--surface); border-left: 4px solid var(--accent); border-radius: 8px; padding: 1rem 1.25rem; font-size: 1.15rem; }
+
+.methodology { max-width: 1100px; margin: 0 auto; padding: 3rem max(5vw, 1.25rem) 4rem; color: var(--ink-muted); font-size: .9rem; border-top: 1px solid #222; }
+.methodology h2 { font-size: 1.2rem; color: var(--ink); }
+
+.button { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; }
+.button:hover, .button:focus-visible { filter: brightness(1.1); }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

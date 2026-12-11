@@ -1,0 +1,4 @@
+Authors,Author full names,Author(s) ID,Title,Year,Source title,Cited by,DOI,Link,Author Keywords,Index Keywords,Publisher,Document Type,Publication Stage,Open Access,Source,EID
+Ada A.; Bell B.; Out O.,"Ada, Alice (11111111); Bell, Bob (22222222); Out, Oscar (99999999)",11111111; 22222222; 99999999,Synthetic paper one,2026,Journal of Tests,12,10.1000/one,https://example.org/1,testing; synthetic,,Pub A,Article,Final,All Open Access; Gold Open Access,Scopus,2-s2.0-0001
+Out O.,"Out, Oscar (99999999)",99999999,Same DOI as paper two,2026,Proc. Test Conf,3,10.1000/TWO,,,,Pub B,Conference paper,Final,,Scopus,2-s2.0-0099
+Dee D.; Cole C.,"Dee, Dan (44444444); Cole, Cara (33333333)",44444444; 33333333,Synthetic paper four,2026,Other Journal,7,10.1000/four,,,,Pub C,Article,Article in press,,Scopus,2-s2.0-0006
