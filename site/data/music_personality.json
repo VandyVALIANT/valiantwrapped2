@@ -102,84 +102,84 @@
   "denominator": "485 unique 2026 items for tempo, 461 research papers for the other traits",
   "method": "Each trait is scored 0-100 from fixed anchors. Each genre weights a few traits up or down, and the genre whose weights best fit the scores wins. Text comes from fixed templates; no AI.",
   "album": {
-    "title": "Diffusion MRI",
-    "keyword": "diffusion MRI",
+    "title": "Leave the Light On",
+    "keyword": "Diffusion MRI",
     "papers": 14,
     "tracks": [
       {
         "number": 1,
-        "title": "Diffusion MRI",
-        "keyword": "diffusion MRI",
+        "title": "Leave the Light On",
+        "keyword": "Diffusion MRI",
         "papers": 14
       },
       {
         "number": 2,
-        "title": "MRI",
+        "title": "Porch Song",
         "keyword": "MRI",
         "papers": 14
       },
       {
         "number": 3,
-        "title": "Artificial Intelligence",
-        "keyword": "artificial intelligence",
+        "title": "Open Door Waltz",
+        "keyword": "Artificial Intelligence",
         "papers": 13
       },
       {
         "number": 4,
-        "title": "Tractography",
+        "title": "Free to Everyone",
         "keyword": "Tractography",
         "papers": 12
       },
       {
         "number": 5,
-        "title": "Aging",
-        "keyword": "aging",
+        "title": "Lanterns in the Field",
+        "keyword": "Aging",
         "papers": 10
       },
       {
         "number": 6,
-        "title": "Deep Learning",
-        "keyword": "deep learning",
+        "title": "Ten Voices, One Chorus",
+        "keyword": "Deep Learning",
         "papers": 9
       },
       {
         "number": 7,
-        "title": "Machine Learning",
-        "keyword": "machine learning",
+        "title": "Back Roads and Footnotes",
+        "keyword": "Machine Learning",
         "papers": 9
       },
       {
         "number": 8,
-        "title": "Magnetic Resonance Imaging",
-        "keyword": "magnetic resonance imaging",
+        "title": "The Long Way to Press",
+        "keyword": "Magnetic Resonance Imaging",
         "papers": 9
       },
       {
         "number": 9,
-        "title": "Spinal Cord",
-        "keyword": "spinal cord",
+        "title": "Kitchen Table Harmony",
+        "keyword": "Spinal Cord",
         "papers": 9
       },
       {
         "number": 10,
-        "title": "White Matter",
-        "keyword": "white matter",
+        "title": "Wildflower Data",
+        "keyword": "White Matter",
         "papers": 9
       },
       {
         "number": 11,
-        "title": "Alzheimer's Disease",
-        "keyword": "Alzheimer's disease",
+        "title": "Hold the Door",
+        "keyword": "Alzheimer's Disease",
         "papers": 8
       },
       {
         "number": 12,
-        "title": "fMRI",
+        "title": "Last Light Over the River",
         "keyword": "fMRI",
         "papers": 8
       }
     ],
     "with_keywords": 362,
-    "note": "Tracks are the 12 most used author keywords across 362 research papers that list keywords, each counted once per paper (case ignored). The title track is the most used one. Papers without keywords are left out."
+    "note": "Each track is inspired by one of the 12 most used author keywords across 362 research papers that list keywords, counted once per paper (case ignored). Song titles are fixed for each genre. Papers without keywords are left out."
   }
 }

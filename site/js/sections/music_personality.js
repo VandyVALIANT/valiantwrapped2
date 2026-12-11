@@ -67,7 +67,8 @@ function albumSlide(data) {
     el("li", {},
       el("span", { class: "track-no" }, String(t.number).padStart(2, "0")),
       el("span", { class: "track-title" }, t.title,
-        t.number === 1 ? el("span", { class: "track-tag" }, "Title track") : null),
+        t.number === 1 ? el("span", { class: "track-tag" }, "Title track") : null,
+        el("span", { class: "track-source" }, `inspired by ${t.keyword}`)),
       el("span", { class: "track-len" }, `${t.papers} ${t.papers === 1 ? "paper" : "papers"}`))));
 
   const info = el("div", { class: "album-info" },

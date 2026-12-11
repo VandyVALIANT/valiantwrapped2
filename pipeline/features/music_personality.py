@@ -19,9 +19,9 @@ How it works
    sum(weight * (trait score - 0.5)) over the traits that are available. Highest score wins;
    ties go to the genre listed first.
 3. The artist name, tagline and bio come from that genre's templates. The bio uses no raw
-   counts, because the headline slides already show them. The album is named
-   after the center's most used author keyword, and its tracklist is the top 12 keywords
-   (counted once per paper, case-insensitive).
+   counts, because the headline slides already show them. Each genre has a fixed
+   album name. Its 12 tracks are inspired by the top 12 author keywords (counted once per
+   paper, case-insensitive), which only set the order: song titles are fixed per genre.
 """
 
 from __future__ import annotations
@@ -54,6 +54,8 @@ TRAIT_LABELS = {
 GENRES = [
     {
         "id": "stadium_rock",
+        "album": "Cited Live!",
+        "songs": ["Hands Up for the Hypothesis", "Encore (One More Time)", "Thunder in the Lab", "Front Row Reviewers", "Louder Than the Literature", "Made to Be Cited", "Arena of Ideas", "Amplified", "Lighters in the Air", "We Will Replicate", "Last Song of the Tour"],
         "genre": "Stadium Rock",
         "weights": {"buzz": 2, "ensemble": 1, "tempo": 1},
         "artist": "The Citations",
@@ -62,6 +64,8 @@ GENRES = [
     },
     {
         "id": "symphonic",
+        "album": "Opus for Many Hands",
+        "songs": ["Overture for Many Authors", "Adagio in Peer Review", "Movement II: The Methods", "Nocturne for the Night Shift", "Fanfare for the Second Author", "Interlude (Revisions)", "Scherzo of Small Effects", "Lament for Reviewer Two", "Concerto for Lab and Orchestra", "Prelude to a Grant", "Finale: Accepted"],
         "genre": "Symphonic Orchestra",
         "weights": {"ensemble": 2, "tempo": 1, "harmony": 1},
         "artist": "The Grand Coauthor Philharmonic",
@@ -70,6 +74,8 @@ GENRES = [
     },
     {
         "id": "indie_folk",
+        "album": "Leave the Light On",
+        "songs": ["Porch Song", "Open Door Waltz", "Free to Everyone", "Lanterns in the Field", "Ten Voices, One Chorus", "Back Roads and Footnotes", "The Long Way to Press", "Kitchen Table Harmony", "Wildflower Data", "Hold the Door", "Last Light Over the River"],
         "genre": "Indie Folk Collective",
         "weights": {"openness": 2, "range": 1, "ensemble": -1},
         "artist": "The Open Doors",
@@ -78,6 +84,8 @@ GENRES = [
     },
     {
         "id": "festival_electronic",
+        "album": "Peer Review (Extended Mix)",
+        "songs": ["Drop the Abstract", "Main Stage Keynote", "Poster Session (Club Edit)", "Strobe Lights & Slides", "Bass in the Ballroom", "Q&A (After Hours)", "Lanyard Love", "Jet Lag Anthem", "Coffee Break Remix", "Last Session of the Day", "Badge Scan"],
         "genre": "Festival Electronica",
         "weights": {"stage": 2, "tempo": 1, "buzz": 1},
         "artist": "DJ Keynote",
@@ -86,6 +94,8 @@ GENRES = [
     },
     {
         "id": "jazz_fusion",
+        "album": "Notes in the Margins",
+        "songs": ["Blue Hypothesis", "Improvised Methods", "Modal Analysis", "Off the Grid", "Syncopated Citations", "Smoke and Supplementary Material", "Walking Bassline to the Lab", "So Many Venues", "Rhythm of the Reviews", "Late Set at the Conference", "Coda in Minor"],
         "genre": "Jazz Fusion",
         "weights": {"range": 2, "harmony": 1, "ensemble": -1},
         "artist": "The Peer Review Quintet",
@@ -94,6 +104,8 @@ GENRES = [
     },
     {
         "id": "lofi",
+        "album": "Late Night Revisions",
+        "songs": ["Rain on the Window", "Coffee Gone Cold", "Track Changes", "3 a.m. Draft", "Quiet Library", "Soft Deadlines", "Footnotes and Fairy Lights", "Slow Data", "Final_Final_v2", "Headphones On", "Sunrise Submission"],
         "genre": "Lo-fi Study Beats",
         "weights": {"tempo": -2, "buzz": -1, "stage": -1},
         "artist": "lofi beats to research to",
@@ -227,14 +239,13 @@ def score_genres(scores: dict[str, float]) -> list[dict]:
 
 TRACKS = 12
 
-
 def _title_case(word: str) -> str:
     """Capitalise all-lowercase words; leave mixed case like fMRI or MRI as written."""
     return " ".join(w[:1].upper() + w[1:] if w.islower() else w for w in word.split())
 
 
-def _album(pubs) -> dict | None:
-    """Album named after the most used author keyword; the next ones make the tracklist."""
+def _album(pubs, genre: dict) -> dict | None:
+    """The genre's album; each track is inspired by one of the most used author keywords."""
     counts: Counter[str] = Counter()
     spellings: dict[str, Counter[str]] = {}
     for p in pubs:
@@ -250,15 +261,16 @@ def _album(pubs) -> dict | None:
     }
     # Most papers first, then alphabetical for a stable order.
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:TRACKS]
-    tracks = [
-        {"number": i, "title": _title_case(shown[key]), "keyword": shown[key], "papers": count}
-        for i, (key, count) in enumerate(ranked, start=1)
-    ]
-    first = tracks[0]
+    tracks = []
+    for i, (key, count) in enumerate(ranked, start=1):
+        keyword = _title_case(shown[key])
+        # Track 1 is the title track; the rest take the genre's fixed song titles in order.
+        song = genre["album"] if i == 1 else genre["songs"][i - 2]
+        tracks.append({"number": i, "title": song, "keyword": keyword, "papers": count})
     return {
-        "title": first["title"],
-        "keyword": first["keyword"],
-        "papers": first["papers"],
+        "title": genre["album"],
+        "keyword": tracks[0]["keyword"],
+        "papers": tracks[0]["papers"],
         "tracks": tracks,
         "with_keywords": sum(1 for p in pubs if p.author_keywords),
     }
@@ -307,12 +319,12 @@ def build(ctx: BuildContext) -> dict:
             "and the genre whose weights best fit the scores wins. Text comes from fixed templates; no AI."
         ),
     }
-    album = _album(ctx.research)
+    album = _album(ctx.research, genre)
     if album:
         album["note"] = (
-            f"Tracks are the {len(album['tracks'])} most used author keywords across "
-            f"{album['with_keywords']:,} research papers that list keywords, each counted once per paper "
-            "(case ignored). The title track is the most used one. Papers without keywords are left out."
+            f"Each track is inspired by one of the {len(album['tracks'])} most used author keywords across "
+            f"{album['with_keywords']:,} research papers that list keywords, counted once per paper "
+            "(case ignored). Song titles are fixed for each genre. Papers without keywords are left out."
         )
         out["album"] = album
     return out

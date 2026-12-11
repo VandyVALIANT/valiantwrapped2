@@ -185,12 +185,13 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 /* Recently released album */
 .album { display: grid; grid-template-columns: minmax(160px, 340px) 1fr; gap: clamp(1rem, 4vw, 2.5rem); align-items: start; }
 .album-cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
-.album-title { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800; line-height: 1.05; margin: .3rem 0; }
+.album-title { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1.05; margin: .3rem 0; }
 .album-meta { color: var(--ink-muted); margin: 0 0 1rem; }
 .tracklist { list-style: none; padding: 0; margin: 0 0 1rem; border-top: 1px solid #2a2a2a; }
-.tracklist li { display: grid; grid-template-columns: 2.2ch 1fr auto; gap: 1rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid #2a2a2a; }
+.tracklist li { display: grid; grid-template-columns: 2.2ch 1fr auto; gap: 1rem; align-items: baseline; padding: .3rem 0; line-height: 1.25; border-bottom: 1px solid #2a2a2a; }
 .track-no { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .track-title { font-weight: 600; min-width: 0; }
+.track-source { display: block; font-weight: 400; font-size: .75rem; color: var(--ink-muted); }
 .track-tag { margin-left: .6rem; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
 .track-len { color: var(--ink-muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) { .album { grid-template-columns: 1fr; } .album-cover { max-width: 200px; } }
