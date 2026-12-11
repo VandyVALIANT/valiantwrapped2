@@ -51,7 +51,7 @@ export function render(data) {
         data.unavailable_traits.map((m) => `${m.label} (${m.reason})`).join(" "))
     : null;
 
-  const features = el("details", { class: "band-features" },
+  const features = el("details", { class: "band-features", open: "" },
     el("summary", {}, "How we picked the genre"),
     el("ul", { class: "traits" }, ...data.traits.map(traitRow)),
     missing,
