@@ -1,4 +1,4 @@
-// Footer: data freshness and how the numbers were counted.
+// Last slide: data freshness and how the numbers were counted.
 import { el, fmt } from "../util.js";
 
 export function render(manifest, summary) {
