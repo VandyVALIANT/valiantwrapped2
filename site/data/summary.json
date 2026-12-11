@@ -1,74 +1,82 @@
 {
   "year": 2026,
   "center_name": "VALIANT",
-  "publications": 146,
+  "publications": 485,
   "citations": {
-    "total": 52,
-    "mean": 0.36,
-    "median": 0.0,
-    "cited_publications": 31,
+    "total": 783,
+    "mean": 1.61,
+    "median": 0,
+    "cited_publications": 187,
     "note": "Scopus citation counts as of the export date, summed over unique publications."
   },
   "document_types": [
     {
       "type": "Article",
-      "count": 112
+      "count": 315
     },
     {
       "type": "Conference paper",
-      "count": 18
-    },
-    {
-      "type": "Editorial",
-      "count": 5
+      "count": 118
     },
     {
       "type": "Review",
-      "count": 5
+      "count": 23
+    },
+    {
+      "type": "Editorial",
+      "count": 13
     },
     {
       "type": "Note",
-      "count": 4
+      "count": 8
     },
     {
       "type": "Letter",
-      "count": 1
+      "count": 3
     },
     {
       "type": "Book chapter",
+      "count": 3
+    },
+    {
+      "type": "Book",
+      "count": 1
+    },
+    {
+      "type": "Short survey",
       "count": 1
     }
   ],
   "venue_mix": {
-    "journal_and_other": 128,
-    "conference": 18,
-    "conference_share": 0.1233
+    "journal_and_other": 367,
+    "conference": 118,
+    "conference_share": 0.2433
   },
   "authors_per_paper": {
-    "mean": 16.58,
-    "median": 10.0,
-    "max": 227
+    "mean": 63.31,
+    "median": 10,
+    "max": 22022
   },
-  "distinct_venues": 99,
+  "distinct_venues": 251,
   "open_access": {
-    "count": 107,
-    "share": 0.7329,
+    "count": 390,
+    "share": 0.8041,
     "by_kind": [
       {
         "kind": "Green Open Access",
-        "count": 77
-      },
-      {
-        "kind": "Gold Open Access",
-        "count": 51
+        "count": 335
       },
       {
         "kind": "Hybrid Gold Open Access",
-        "count": 38
+        "count": 153
+      },
+      {
+        "kind": "Gold Open Access",
+        "count": 143
       },
       {
         "kind": "Bronze Open Access",
-        "count": 5
+        "count": 13
       }
     ],
     "note": "A paper can be in more than one open access kind."
@@ -76,9 +84,9 @@
   "members": {
     "roster_size": 170,
     "with_scopus_id": 127,
-    "active": 70,
-    "multi_member_publications": 23,
-    "multi_member_share": 0.1575,
-    "publications_without_matched_member": 0
+    "active": 101,
+    "multi_member_publications": 104,
+    "multi_member_share": 0.2144,
+    "publications_without_matched_member": 3
   }
 }
