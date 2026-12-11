@@ -129,6 +129,20 @@ def test_every_genre_has_a_cover():
         assert svg.lstrip().startswith("<svg") and "<title" in svg
 
 
+def test_every_track_has_a_blurb_naming_its_keyword():
+    pubs = [pub(i, keywords=[f"topic {chr(97 + k)}" for k in range(15)]) for i in range(2)]
+    for g in mp.GENRES:
+        assert len(g.get("blurbs", mp.DEFAULT_BLURBS)) == mp.TRACKS
+    for t in mp.build(ctx(pubs))["album"]["tracks"]:
+        assert t["keyword"].lower() in t["blurb"].lower() and "{" not in t["blurb"]
+
+
+def test_track_plays_sum_citations_once_per_paper():
+    pubs = [pub(1, cited=5, keywords=["MRI", "mri"]), pub(2, cited=3, keywords=["MRI"]), pub(3, cited=9)]
+    track = mp.build(ctx(pubs))["album"]["tracks"][0]
+    assert (track["keyword"], track["papers"], track["plays"]) == ("MRI", 2, 8)
+
+
 def test_track_titles_keep_the_most_used_spelling():
     pubs = [pub(1, keywords=["fMRI"]), pub(2, keywords=["fMRI"]), pub(3, keywords=["fmri"])]
     assert mp.build(ctx(pubs))["album"]["tracks"][0]["keyword"] == "fMRI"
@@ -143,3 +157,10 @@ def test_artist_portraits_belong_to_known_genres():
     for f in portraits:
         assert f.suffix == ".jpg" and f.stem.rsplit("-", 1)[0] in ids
         assert f.stat().st_size < 300_000  # keep the page light
+
+
+def test_mid_sentence_keywords():
+    assert mp._mid_sentence("Tractography") == "tractography"
+    assert mp._mid_sentence("Diffusion MRI") == "diffusion MRI"
+    assert mp._mid_sentence("Alzheimer's Disease") == "Alzheimer's disease"
+    assert mp._mid_sentence("fMRI") == "fMRI"
