@@ -1,6 +1,6 @@
 from pipeline import doctypes
 from pipeline.context import DEFAULT_CONFIG, BuildContext
-from pipeline.features import dynamic_duos, music_personality, top_cited, top_journals, top_subjects
+from pipeline.features import music_personality, top_authors, top_cited, top_journals, top_subjects
 from pipeline.metrics import summary
 from pipeline.normalize import Publication
 
@@ -65,8 +65,8 @@ def test_subject_keywords_use_research_papers():
 def test_duos_count_research_papers_only():
     roster = FakeRoster(["x", "y"])
     pubs = [pub("ed", "Editorial", members=("x", "y")), pub("a", members=("x", "y"))]
-    data = dynamic_duos.build(ctx(pubs, roster=roster))
-    assert data["duos"][0]["papers"] == 1 and data["multi_member_publications"] == 1
+    data = top_authors.build(ctx(pubs, roster=roster))
+    assert data["duos"]["entries"][0]["papers"] == 1 and data["duos"]["publications"] == 1
 
 
 def test_summary_splits_totals_and_research_metrics():

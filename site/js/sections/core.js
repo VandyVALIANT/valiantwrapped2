@@ -28,7 +28,7 @@ export function render(s) {
     shortForm
       ? el("p", { class: "section-note" },
           `${fmt(s.research_publications)} are research papers. Editorials, notes and letters count in the `,
-          `totals, but not in the most cited list, journals, subjects, open access or dynamic duos.`)
+          `totals, but not in the most cited list, journals, subjects, open access or top authors.`)
       : null));
 
   const tiles = [tile(fmt(s.citations.total), "citations so far")];

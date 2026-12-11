@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211153835-cda909f6",
-  "generated_at": "2026-12-11T15:38:35+00:00",
+  "dataset_version": "20261211154639-cda909f6",
+  "generated_at": "2026-12-11T15:46:39+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -25,7 +25,7 @@
     "top_cited": "ready",
     "top_journals": "ready",
     "top_subjects": "ready",
-    "dynamic_duos": "ready",
+    "top_authors": "ready",
     "music_personality": "ready"
   },
   "warnings": [
@@ -34,12 +34,12 @@
     "top_subjects: 10 of 461 papers matched no subject theme."
   ],
   "files": {
-    "summary.json": "acbe70eb952a9caa43b7771283978a0cee43e9b81a123580336e60eb271ddbab",
+    "summary.json": "7ede74f46909a593e6c92cea79a0a447bfd42bb3befa9be26b29dc915188b32d",
     "facts.json": "487a9128f59c188cf0014c1f0bf77db586d4d495948dd8489e16b23124b0c884",
     "top_cited.json": "093607529a940b3edc0b2d76b8edc296d80198eb51bc236d2ec3beff998a5f0d",
     "top_journals.json": "05f1f748b052a3bff2667002419544d74dcceb1e19b4d57fcf1ac693a4a955b8",
     "top_subjects.json": "7dac1f8241bc4b59663cc6118fbf4b12849ccc3bae74e90535d2faaec2ac28cd",
-    "dynamic_duos.json": "013b857bc0b8328dff0f47138b59bb579c7fbd22a906bc21e4d52571306336e8",
+    "top_authors.json": "f51e4c5f85517123ad4986512b1fdc064917b842d9a5e0a48e682b6cd54e8ca1",
     "music_personality.json": "6330df790531b0397b2687270364561b0b0d0322ab17140799099897b87d52b9"
   }
 }

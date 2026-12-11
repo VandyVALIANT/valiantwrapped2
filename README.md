@@ -16,7 +16,7 @@ pipeline/            Scopus CSV -> site/data/*.json (standard library only)
   roster.py          match authors to VALIANT members
   metrics.py         summary.json (headline numbers)
   facts.py           templated fun facts
-  features/          one module per site section (top_cited, dynamic_duos, ...)
+  features/          one module per site section (top_cited, top_authors, ...)
   build.py           runs it all, writes site/data/ atomically
   validate.py        checks site/data/ before deploy
 site/                the static page (HTML, CSS, ES modules, ECharts from CDN)
@@ -50,7 +50,7 @@ If the build fails, `site/data/` is left exactly as it was.
 
 Errata and retractions are dropped. Everything else counts toward the totals, the type chart,
 the weekly pace, citations so far and members who published. Most cited, journals,
-subjects, open access, team size and dynamic duos count research papers only: articles, reviews, short surveys, conference papers, books and
+subjects, open access, team size and top authors (with duos and trios) count research papers only: articles, reviews, short surveys, conference papers, books and
 chapters, so editorials, notes and letters are left out. Journals count journal research only;
 conference venues count conference papers only. The rules live in `pipeline/doctypes.py` and
 are listed on the site's methodology slide.

@@ -8,7 +8,7 @@ How it works
 ------------
 1. Compute up to seven "audio features" (traits) from the deduped 2026 publications.
    Tempo (output per week) counts every item. The other traits, harmony included (same rule
-   as Dynamic duos), count research papers only (no editorials, notes or letters; pipeline/doctypes.py),
+   as Top authors), count research papers only (no editorials, notes or letters; pipeline/doctypes.py),
    so short pieces don't shrink team size or inflate open access.
    Tempo divides by the weeks the export covers: January 1 to the export date, or 52 weeks
    once the year is over (ctx.weeks_covered).
