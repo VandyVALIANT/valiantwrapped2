@@ -1,4 +1,70 @@
 {
-  "status": "coming_soon",
-  "title": "Top 5 most cited papers"
+  "status": "ready",
+  "title": "Top 5 most cited papers",
+  "papers": [
+    {
+      "rank": 1,
+      "title": "Sloan Digital Sky Survey. V. Pioneering Panoptic Spectroscopy",
+      "cited_by": 10,
+      "source_title": "Astronomical Journal",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Kollmeier J.A.; Rix H.-W.; Aerts C. et al.",
+      "author_count": 227,
+      "member_count": 1,
+      "doi": "10.3847/1538-3881/ae0576"
+    },
+    {
+      "rank": 2,
+      "title": "Cellular senescence in precancer lesions and early-stage cancers",
+      "cited_by": 3,
+      "source_title": "Cancer Cell",
+      "document_type": "Note",
+      "year": 2026,
+      "authors": "Hoi X.P.; Stangis M.M.; Glass S.E. et al.",
+      "author_count": 22,
+      "member_count": 1,
+      "doi": "10.1016/j.ccell.2025.10.006"
+    },
+    {
+      "rank": 2,
+      "title": "Measuring the Environmental Impact of MRI and CT: A Life Cycle Assessment",
+      "cited_by": 3,
+      "source_title": "Journal of the American College of Radiology",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Carver D.E.; Pruthi S.; Struk O. et al.",
+      "author_count": 9,
+      "member_count": 1,
+      "doi": "10.1016/j.jacr.2025.09.030"
+    },
+    {
+      "rank": 4,
+      "title": "Context-aware code summary generation",
+      "cited_by": 2,
+      "source_title": "Journal of Systems and Software",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Su C.-Y.; Bansal A.; Huang Y. et al.",
+      "author_count": 5,
+      "member_count": 1,
+      "doi": "10.1016/j.jss.2025.112580"
+    },
+    {
+      "rank": 4,
+      "title": "Development of a Machine Learning Model for Determining Alignment in Knees Following Total Knee Arthroplasty",
+      "cited_by": 2,
+      "source_title": "Journal of Arthroplasty",
+      "document_type": "Article",
+      "year": 2026,
+      "authors": "Chandrashekar A.S.; Suh Y.; Fox J.A. et al.",
+      "author_count": 8,
+      "member_count": 2,
+      "doi": "10.1016/j.arth.2025.06.016"
+    }
+  ],
+  "denominator": 146,
+  "cited_publications": 31,
+  "tied_beyond_cutoff": 6,
+  "note": "Scopus citation counts at export time, over unique publications. Blank counts are treated as 0 and uncited papers are not listed. Equal counts share a rank and are ordered by title."
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211150716-f2c0e0d7",
-  "generated_at": "2026-12-11T15:07:16+00:00",
+  "dataset_version": "20261211151327-f2c0e0d7",
+  "generated_at": "2026-12-11T15:13:27+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -22,7 +22,7 @@
     "publications": 146
   },
   "features": {
-    "top_cited": "coming_soon",
+    "top_cited": "ready",
     "top_journals": "coming_soon",
     "top_subjects": "coming_soon",
     "dynamic_duos": "coming_soon",
@@ -42,7 +42,7 @@
   "files": {
     "summary.json": "5b612f289c8b09d0bae02e682bc85796da71d234465e3d2868793d32ebecb64a",
     "facts.json": "368c7549a59b387b42c49bc292e5837b00bbaebdae2c9947fa5169175d167da6",
-    "top_cited.json": "c540c9c81301199e0cfe7f2c2268656f271a1756652b35a54a6a41c321e8e48c",
+    "top_cited.json": "861d7226e008d5effdd93fff2fd11cb6a0eeec96e6cb3fd71ff8cbffafe6aa5f",
     "top_journals.json": "b899721475b8d7dbcc6906dc55a64df2692cf3232e9c2d7119967999f76e5d2b",
     "top_subjects.json": "a8c2b6e6da15eb56e39f80d3a12e8612fca58e50be428b65427b48fc12e9e647",
     "dynamic_duos.json": "b37022232450d3db476b39130e7abb1be3c2bc5b864544de6dd461b0e132b280",
