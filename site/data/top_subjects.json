@@ -6,29 +6,90 @@
     {
       "name": "Clinical medicine and surgery",
       "count": 237,
-      "share": 0.5141
+      "share": 0.5141,
+      "only": 51
     },
     {
       "name": "Medical imaging",
       "count": 232,
-      "share": 0.5033
+      "share": 0.5033,
+      "only": 10
     },
     {
       "name": "AI and machine learning",
       "count": 175,
-      "share": 0.3796
+      "share": 0.3796,
+      "only": 24
     },
     {
       "name": "Computing and software",
       "count": 131,
-      "share": 0.2842
+      "share": 0.2842,
+      "only": 26
     },
     {
       "name": "Neuroscience and brain health",
       "count": 129,
-      "share": 0.2798
+      "share": 0.2798,
+      "only": 9
     }
   ],
+  "overlap": {
+    "papers": 405,
+    "multi": 285,
+    "pairs": [
+      {
+        "a": "Clinical medicine and surgery",
+        "b": "Medical imaging",
+        "count": 148
+      },
+      {
+        "a": "Medical imaging",
+        "b": "AI and machine learning",
+        "count": 109
+      },
+      {
+        "a": "Medical imaging",
+        "b": "Neuroscience and brain health",
+        "count": 100
+      },
+      {
+        "a": "Clinical medicine and surgery",
+        "b": "AI and machine learning",
+        "count": 84
+      },
+      {
+        "a": "AI and machine learning",
+        "b": "Computing and software",
+        "count": 79
+      },
+      {
+        "a": "Clinical medicine and surgery",
+        "b": "Neuroscience and brain health",
+        "count": 77
+      },
+      {
+        "a": "Medical imaging",
+        "b": "Computing and software",
+        "count": 67
+      },
+      {
+        "a": "Clinical medicine and surgery",
+        "b": "Computing and software",
+        "count": 49
+      },
+      {
+        "a": "AI and machine learning",
+        "b": "Neuroscience and brain health",
+        "count": 38
+      },
+      {
+        "a": "Computing and software",
+        "b": "Neuroscience and brain health",
+        "count": 29
+      }
+    ]
+  },
   "denominator": {
     "publications": 461,
     "matched": 451,

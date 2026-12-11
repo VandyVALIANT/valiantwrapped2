@@ -88,3 +88,28 @@ def test_end_to_end_build(fixtures, tmp_path, monkeypatch):
     data = json.loads((out / "top_subjects.json").read_text())
     assert manifest["features"]["top_subjects"] == "ready"
     assert data["denominator"]["publications"] == manifest["counts"]["publications"]
+
+
+def test_overlaps_count_each_paper_once_per_pair():
+    top = ["A", "B", "C"]
+    found = [["A", "B", "C"], ["A", "B"], ["A"], ["C", "Z"], ["Z"], []]
+    o = top_subjects.overlaps(top, found)
+    assert o["papers"] == 4 and o["multi"] == 2
+    assert {(p["a"], p["b"]): p["count"] for p in o["pairs"]} == {("A", "B"): 2, ("A", "C"): 1, ("B", "C"): 1}
+    assert o["pairs"][0] == {"a": "A", "b": "B", "count": 2}
+    assert o["only"] == {"A": 1, "B": 0, "C": 1}  # "Z" is not a top theme, so paper 4 is C-only
+
+
+def test_keyword_output_has_overlap_and_only_counts():
+    out = top_subjects.build(ctx(PUBS, top_n=10))
+    o = out["overlap"]
+    assert o["papers"] == 4  # paper 4 matches nothing
+    for item in out["items"]:
+        shared = sum(p["count"] for p in o["pairs"] if item["name"] in (p["a"], p["b"]))
+        assert item["only"] <= item["count"] <= item["only"] + shared
+    assert "only" not in o
+
+
+def test_scopus_csv_has_no_overlap(fixtures):
+    out = top_subjects.build(ctx(PUBS, subject_areas_csv=str(fixtures / "subject_areas.csv")))
+    assert "overlap" not in out
