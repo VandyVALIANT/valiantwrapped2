@@ -8,8 +8,7 @@ from dataclasses import dataclass, field
 DOI_PREFIX = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
 WS = re.compile(r"\s+")
 
-# Document types that count as conference output rather than journal output.
-CONFERENCE_TYPES = {"conference paper", "conference review"}
+from .doctypes import CONFERENCE_PAPER_TYPES, is_research
 
 
 def clean(value: object) -> str:
@@ -72,7 +71,12 @@ class Publication:
 
     @property
     def is_conference(self) -> bool:
-        return self.document_type.lower() in CONFERENCE_TYPES
+        return self.document_type.lower() in CONFERENCE_PAPER_TYPES
+
+    @property
+    def is_research(self) -> bool:
+        """Research paper (see pipeline/doctypes.py), not an editorial, note or letter."""
+        return is_research(self.document_type)
 
     @property
     def author_count(self) -> int:

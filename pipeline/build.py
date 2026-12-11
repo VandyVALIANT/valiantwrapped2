@@ -65,7 +65,8 @@ def build(
     else:
         warnings.append("No roster given; member-based metrics are skipped.")
 
-    ctx = BuildContext(config=config, publications=pubs, roster=roster, columns=batch.columns, warnings=warnings)
+    ctx = BuildContext(config=config, publications=pubs, roster=roster, columns=batch.columns, warnings=warnings,
+                       export_date=export_date)
     outputs: dict[str, object] = {"summary": build_summary(ctx)}
     outputs["facts"] = {"facts": build_facts(outputs["summary"])}
     for feature in FEATURES:

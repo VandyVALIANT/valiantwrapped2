@@ -13,8 +13,10 @@ Scopus CSV exports have no subject area per paper, so this section has two sourc
    counts once in every theme it matches. Papers with no keywords and no matching title or
    journal are reported as unmatched, never guessed.
 
-Denominator: the deduplicated 2026 publications (``ctx.publications``). Shares can add up
-to more than 100% because a paper can belong to several areas.
+Denominator: keyword groups count research papers only (``ctx.research``: no editorials,
+notes or letters, see pipeline/doctypes.py). The Scopus subject-area export can't be filtered
+by type after the fact, so its shares are out of every 2026 item. Shares can add up to more
+than 100% because a paper can belong to several areas.
 """
 
 from __future__ import annotations
@@ -124,7 +126,7 @@ def _ranked(counts: dict[str, int], top_n: int) -> list[tuple[str, int]]:
 
 
 def from_keywords(ctx: BuildContext) -> dict:
-    pubs = ctx.publications
+    pubs = ctx.research
     counts: dict[str, int] = {}
     unmatched = 0
     no_keywords = 0
@@ -149,7 +151,8 @@ def from_keywords(ctx: BuildContext) -> dict:
                         "unmatched": unmatched, "without_keywords": no_keywords},
         "note": (
             f"Grouped from each paper's title, keywords and journal name into {len(THEMES)} research themes. "
-            f"Out of {total} papers; a paper can count in more than one theme. "
+            f"Out of {total} research papers (editorials, notes and letters left out); "
+            "a paper can count in more than one theme. "
             f"{unmatched} papers matched no theme and are left out."
         ),
     }
@@ -197,14 +200,14 @@ def from_scopus_csv(ctx: BuildContext, path: Path) -> dict:
         "note": (
             "Scopus subject areas from Scopus's Analyze results export for the same search. "
             "Scopus puts each paper in every area its journal covers, so a paper can count more than once. "
-            f"Shares are out of the {total} papers in this year in review."
+            f"Shares are out of all {total} items in this year in review, every document type included."
         ),
     }
 
 
 def build(ctx: BuildContext) -> dict:
-    if not ctx.publications:
-        return {"status": "unavailable", "title": TITLE, "reason": "No publications to group."}
+    if not ctx.research:
+        return {"status": "unavailable", "title": TITLE, "reason": "No research papers to group."}
     path = Path(ctx.config.get("subject_areas_csv") or DEFAULT_SUBJECT_CSV)
     if path.exists():
         return from_scopus_csv(ctx, path)

@@ -6,8 +6,11 @@ Lecture Notes in Computer Science) does not crowd out journals.
 
 Rules:
 - Each paper counts once (ctx.publications is already deduplicated).
-- Journal papers: every document type except conference papers/reviews and books
-  or book chapters. Conference venues: document types in normalize.CONFERENCE_TYPES.
+- Journal papers: articles, reviews, short surveys and data papers
+  (doctypes.JOURNAL_RESEARCH_TYPES). Editorials, notes and letters are left out so a run
+  of short pieces doesn't push a journal up the list; books and chapters aren't journals.
+  Conference venues: conference papers only (a Scopus "Conference review" is the record of
+  a whole proceedings volume, not one of our papers).
 - Source titles are grouped case-insensitively, ignoring "&" vs "and", a leading
   "The" and punctuation. The spelling used most often is the one shown.
 - Papers with no Source title are left out and counted in ``missing_source``.
@@ -21,12 +24,12 @@ import re
 from collections import Counter, defaultdict
 
 from ..context import BuildContext
+from ..doctypes import JOURNAL_RESEARCH_TYPES
 from ..normalize import Publication
 
 NAME = "top_journals"
 TITLE = "Top 5 journals"
 
-BOOK_TYPES = {"book", "book chapter"}
 _PUNCT = re.compile(r"[^\w\s]")
 _WS = re.compile(r"\s+")
 
@@ -41,7 +44,7 @@ def venue_key(source_title: str) -> str:
 
 
 def is_journal_paper(pub: Publication) -> bool:
-    return not pub.is_conference and pub.document_type.lower() not in BOOK_TYPES
+    return pub.document_type.lower() in JOURNAL_RESEARCH_TYPES
 
 
 def rank_venues(pubs: list[Publication], top_n: int) -> dict:
@@ -105,9 +108,9 @@ def build(ctx: BuildContext) -> dict:
         "journals": journals,
         "conferences": conferences,
         "note": (
-            "Counts unique papers per Source title. Journal list: all document types except "
-            "conference papers, conference reviews, books and book chapters. Conference venues "
-            "are listed separately. Share is out of journal (or conference) papers that have a "
+            "Counts unique papers per Source title. Journal list: articles, reviews and short "
+            "surveys; editorials, notes and letters are left out. Conference venues count "
+            "conference papers and are listed separately. Share is out of journal (or conference) papers that have a "
             "Source title; papers without one are left out. Citations are Scopus counts as of "
             "the export date, each paper counted once."
         ),

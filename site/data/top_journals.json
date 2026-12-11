@@ -9,41 +9,41 @@
         "papers": 13,
         "citations": 99,
         "rank": 1,
-        "share": 0.0358
+        "share": 0.0383
       },
       {
         "name": "Alzheimer's and Dementia",
         "papers": 11,
         "citations": 9,
         "rank": 2,
-        "share": 0.0303
-      },
-      {
-        "name": "Journal of Medical Imaging",
-        "papers": 8,
-        "citations": 5,
-        "rank": 3,
-        "share": 0.022
+        "share": 0.0324
       },
       {
         "name": "Astronomy and Astrophysics",
         "papers": 7,
         "citations": 7,
-        "rank": 4,
-        "share": 0.0193
+        "rank": 3,
+        "share": 0.0206
       },
       {
         "name": "Magnetic Resonance in Medicine",
         "papers": 7,
         "citations": 12,
-        "rank": 4,
-        "share": 0.0193
+        "rank": 3,
+        "share": 0.0206
+      },
+      {
+        "name": "PLOS One",
+        "papers": 7,
+        "citations": 7,
+        "rank": 3,
+        "share": 0.0206
       }
     ],
-    "papers": 363,
-    "distinct": 218,
+    "papers": 339,
+    "distinct": 206,
     "missing_source": 0,
-    "tied_beyond": 1
+    "tied_beyond": 0
   },
   "conferences": {
     "items": [
@@ -88,5 +88,5 @@
     "missing_source": 0,
     "tied_beyond": 0
   },
-  "note": "Counts unique papers per Source title. Journal list: all document types except conference papers, conference reviews, books and book chapters. Conference venues are listed separately. Share is out of journal (or conference) papers that have a Source title; papers without one are left out. Citations are Scopus counts as of the export date, each paper counted once."
+  "note": "Counts unique papers per Source title. Journal list: articles, reviews and short surveys; editorials, notes and letters are left out. Conference venues count conference papers and are listed separately. Share is out of journal (or conference) papers that have a Source title; papers without one are left out. Citations are Scopus counts as of the export date, each paper counted once."
 }

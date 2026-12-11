@@ -40,6 +40,6 @@ export function render(data) {
   return slide(NAME, "Most cited", heading,
     el("ol", { class: "papers" }, ...data.papers.map(paperCard)),
     el("p", { class: "papers-note" },
-      `Out of ${fmt(data.denominator)} papers, ${fmt(data.cited_publications)} have been cited so far. `,
+      `Out of ${fmt(data.denominator)} research papers, ${fmt(data.cited_publications)} have been cited so far. `,
       `Scopus citation counts at export time.${tie}`));
 }

@@ -4,36 +4,36 @@
   "method": "keyword_groups",
   "items": [
     {
-      "name": "Medical imaging",
-      "count": 247,
-      "share": 0.5093
+      "name": "Clinical medicine and surgery",
+      "count": 237,
+      "share": 0.5141
     },
     {
-      "name": "Clinical medicine and surgery",
-      "count": 245,
-      "share": 0.5052
+      "name": "Medical imaging",
+      "count": 232,
+      "share": 0.5033
     },
     {
       "name": "AI and machine learning",
-      "count": 182,
-      "share": 0.3753
+      "count": 175,
+      "share": 0.3796
     },
     {
       "name": "Computing and software",
-      "count": 137,
-      "share": 0.2825
+      "count": 131,
+      "share": 0.2842
     },
     {
       "name": "Neuroscience and brain health",
-      "count": 134,
-      "share": 0.2763
+      "count": 129,
+      "share": 0.2798
     }
   ],
   "denominator": {
-    "publications": 485,
-    "matched": 474,
-    "unmatched": 11,
-    "without_keywords": 23
+    "publications": 461,
+    "matched": 451,
+    "unmatched": 10,
+    "without_keywords": 17
   },
-  "note": "Grouped from each paper's title, keywords and journal name into 12 research themes. Out of 485 papers; a paper can count in more than one theme. 11 papers matched no theme and are left out."
+  "note": "Grouped from each paper's title, keywords and journal name into 12 research themes. Out of 461 research papers (editorials, notes and letters left out); a paper can count in more than one theme. 10 papers matched no theme and are left out."
 }

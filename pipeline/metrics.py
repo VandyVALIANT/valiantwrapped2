@@ -1,4 +1,9 @@
-"""Center-wide headline metrics (summary.json)."""
+"""Center-wide headline metrics (summary.json).
+
+Document types: see pipeline/doctypes.py. Totals, the type chart, the weekly pace, citations
+and member counts use every 2026 item ("all output"). Team size, open access and the venue
+mix use research papers only, so a two-line editorial doesn't count as a "paper" there.
+"""
 
 from __future__ import annotations
 
@@ -6,54 +11,94 @@ from collections import Counter
 from statistics import mean, median
 
 from .context import BuildContext
+from .doctypes import RESEARCH_LABEL, SHORT_FORM_LABEL
 
 
 def _share(part: int, whole: int) -> float:
     return round(part / whole, 4) if whole else 0.0
 
 
+def counting_rules(ctx: BuildContext) -> list[dict]:
+    """One line per site section saying which document types it counts (methodology slide)."""
+    n_all = len(ctx.publications)
+    research = ctx.research
+    n_res = len(research)
+    journal = sum(1 for p in research if not p.is_conference and p.document_type.lower() not in {"book", "book chapter"})
+    conf = sum(1 for p in research if p.is_conference)
+    return [
+        {"section": "Totals, papers by type, weekly pace, citations so far",
+         "counts": "every item", "n": n_all},
+        {"section": "Most cited, subject areas, open access, team size",
+         "counts": f"research papers, meaning {RESEARCH_LABEL}", "n": n_res},
+        {"section": "Top journals", "counts": "journal articles, reviews and short surveys", "n": journal},
+        {"section": "Top conference venues", "counts": "conference papers", "n": conf},
+        {"section": "Dynamic duos, members who published",
+         "counts": f"every item, {SHORT_FORM_LABEL} included, since writing one together is still teamwork",
+         "n": n_all},
+        {"section": "Music personality",
+         "counts": "every item for tempo and harmony, research papers for the other traits", "n": None},
+    ]
+
+
 def summary(ctx: BuildContext) -> dict:
     pubs = ctx.publications
+    research = ctx.research
     n = len(pubs)
+    n_res = len(research)
     cites = [p.cited_by for p in pubs]
-    author_counts = [p.author_count for p in pubs if p.author_count]
+    author_counts = [p.author_count for p in research if p.author_count]
 
     doc_types = Counter(p.document_type or "Unknown" for p in pubs)
-    conference = sum(1 for p in pubs if p.is_conference)
+    conference = sum(1 for p in research if p.is_conference)
+    weeks = ctx.weeks_covered
 
     out: dict = {
         "year": ctx.year,
         "center_name": ctx.config.get("center_name", "VALIANT"),
         "publications": n,
+        "research_publications": n_res,
+        "short_form_publications": n - n_res,
+        "pace": {
+            "per_week": round(n / weeks, 2) if weeks else 0,
+            "weeks": weeks,
+            "through": ctx.export_date,
+            "note": "Every item divided by the weeks from January 1 to the export date (52 once the year is over).",
+        },
         "citations": {
             "total": sum(cites),
             "mean": round(mean(cites), 2) if cites else 0,
             "median": median(cites) if cites else 0,
             "cited_publications": sum(1 for c in cites if c > 0),
-            "note": "Scopus citation counts as of the export date, summed over unique publications.",
+            "note": "Scopus citation counts as of the export date, summed over unique items of every type.",
         },
         "document_types": [{"type": t, "count": c} for t, c in doc_types.most_common()],
         "venue_mix": {
-            "journal_and_other": n - conference,
+            "research": n_res,
             "conference": conference,
-            "conference_share": _share(conference, n),
+            "conference_share": _share(conference, n_res),
         },
         "authors_per_paper": {
+            "papers": len(author_counts),
             "mean": round(mean(author_counts), 2) if author_counts else 0,
             "median": median(author_counts) if author_counts else 0,
             "max": max(author_counts) if author_counts else 0,
+            "solo": sum(1 for a in author_counts if a == 1),
+            "note": "Research papers that list their authors.",
         },
-        "distinct_venues": len({p.source_title.lower() for p in pubs if p.source_title}),
+        "distinct_venues": len({p.source_title.lower() for p in research if p.source_title}),
+        "counting_rules": counting_rules(ctx),
     }
 
     if ctx.has_column("Open Access"):
-        oa = sum(1 for p in pubs if p.is_open_access)
-        kinds = Counter(k for p in pubs for k in p.open_access if k.lower() != "all open access")
+        oa = sum(1 for p in research if p.is_open_access)
+        kinds = Counter(k for p in research for k in p.open_access if k.lower() != "all open access")
         out["open_access"] = {
             "count": oa,
-            "share": _share(oa, n),
+            "of": n_res,
+            "share": _share(oa, n_res),
             "by_kind": [{"kind": k, "count": c} for k, c in kinds.most_common()],
-            "note": "A paper can be in more than one open access kind.",
+            "note": "Research papers with an open access label in Scopus; a blank label counts as not open. "
+                    "A paper can be in more than one open access kind.",
         }
 
     if ctx.roster is not None:

@@ -76,6 +76,7 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 
 .hero-number { font-size: clamp(4rem, 18vw, 11rem); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .hero-caption { font-size: clamp(1.1rem, 2.5vw, 1.6rem); }
+.hero-sub { color: var(--ink-muted); font-size: clamp(1rem, 2vw, 1.25rem); }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
 .tile { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; }
@@ -93,6 +94,9 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .methodology { color: var(--ink-muted); }
 .methodology h2 { color: var(--ink); }
 .methodology p { max-width: 70ch; }
+.methodology .rules { max-width: 70ch; padding-left: 1.2rem; }
+.methodology .rules li { margin: 0.35rem 0; }
+.methodology h3 { color: var(--ink); margin-top: 1rem; }
 
 .button { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; }
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
