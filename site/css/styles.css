@@ -1,10 +1,10 @@
-/* Colours are placeholders (Vanderbilt black and gold) until official VALIANT branding is supplied. */
+/* VALIANT black and gold; the gold is sampled from site/img/valiant-logo.png. */
 :root {
   --bg: #0d0d0d;
   --surface: #1a1a1a;
   --ink: #f5f2ea;
   --ink-muted: #b5ada0;
-  --accent: #cfae70;
+  --accent: #cfaf72; /* sampled from the VALIANT logo */
   --accent-ink: #0d0d0d;
   --radius: 16px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -195,3 +195,8 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .track-tag { margin-left: .6rem; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
 .track-len { color: var(--ink-muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) { .album { grid-template-columns: 1fr; } .album-cover { max-width: 200px; } }
+
+.intro-brand { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); margin-bottom: 1rem; }
+.intro-brand h1 { margin: 0; }
+.intro-logo { flex: none; width: clamp(80px, 16vw, 200px); height: auto; }
+@media (max-height: 560px) { .intro-logo { width: 72px; } }
