@@ -203,6 +203,7 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .subjects-side .subjects-card { order: 2; }
 .subjects-side .section-note { order: 3; }
 .subjects-card .subjects-card-alone { margin-top: .5rem; }
+@media (pointer: coarse) { .subjects-card .card-close { width: 40px; height: 40px; line-height: 40px; font-size: 26px; top: .2rem; right: .2rem; } }
 .subjects-card .subjects-card-pair { margin-top: .25rem; font-size: 1.05rem; }
 .subjects-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: .2rem; }
 .subjects-legend li { display: grid; grid-template-columns: 14px 1fr auto; gap: .1rem .6rem; align-items: baseline;

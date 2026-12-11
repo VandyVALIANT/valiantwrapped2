@@ -143,6 +143,8 @@ function drawChord(node, data, color) {
 
   const chart = window.echarts.init(node, null, { renderer: "svg" });
   chart.setOption({
+    // No floating tooltip: details go to the panel beside or under the diagram.
+    tooltip: { show: false },
     series: [{
       type: "chord", startAngle: 90, padAngle: 3, minAngle: 8, cursor: "pointer",
       left: small ? 8 : 120, right: small ? 8 : 120, top: small ? 8 : 40, bottom: small ? 8 : 40,
