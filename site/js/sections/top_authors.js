@@ -1,6 +1,6 @@
-// Section for data/top_authors.json: Top publishers, Top cited authors, then "Who works with whom"
+// Section for data/top_authors.json: Top publishers, Top cited authors, then "Teamwork makes the dream work"
 // (co-authorship ring). Renders three slides that share the "Top authors" eyebrow.
-import { comingSoon, el, fmt, slide } from "../util.js";
+import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
 
 export const NAME = "top_authors";
 
@@ -60,29 +60,91 @@ export function render(data) {
     list("top_cited_authors", "Top authors · Most cited", cited,
       `The VALIANT members whose research papers from this year have been cited the most so far, out of ${plural(
         cited.publications, "research paper", "research papers")} with a VALIANT author.`, false, true),
+    teamwork(data),
     network(data),
   ];
 }
 
-// ---- Who works with whom: co-authorship ring ----
+// ---- Teamwork: how often more than one VALIANT researcher was on a paper ----
+
+function teamwork(data) {
+  const t = data.teamwork;
+  const id = "teamwork";
+  const eyebrow = "Top authors · Teamwork";
+  if (!t || !t.multi_member) {
+    return slide(id, eyebrow, "Better together",
+      el("p", { class: "lede" }, "No research paper this year had two or more VALIANT researchers on it."));
+  }
+  const oneIn = Math.round(1 / t.share);
+  const team = t.by_members.filter((b) => b.members !== "1");
+  const chartNode = el("div", { class: "chart teamwork-chart", role: "img",
+    "aria-label": "Team papers by number of VALIANT researchers: " +
+      team.map((b) => `${b.members} researchers, ${b.papers} papers`).join("; ") });
+  drawWhenVisible(chartNode, () => drawTeamChart(chartNode, team));
+  const r = t.record;
+  const tile = (value, label, extra) => el("div", { class: "tile" },
+    el("div", { class: "value" }, value), el("div", { class: "label" }, label), extra || null);
+  return slide(id, eyebrow, "Better together",
+    el("div", { class: "teamwork" },
+      el("div", { class: "teamwork-hero" },
+        el("div", { class: "hero-number" }, fmt(t.multi_member)),
+        el("p", { class: "hero-caption" },
+          `research papers had two or more VALIANT researchers on them. That's ${pct(t.share)} of our ` +
+          `research papers${oneIn >= 2 ? `, about 1 in ${oneIn}` : ""}.`)),
+      el("div", { class: "tiles teamwork-tiles" },
+        tile(fmt(r.members), "VALIANT researchers on a single paper, our biggest team",
+          el("p", { class: "teamwork-record" }, el("em", {}, r.title), " ",
+            el("a", { class: "button small", href: googleUrl(r.title), target: "_blank", rel: "noopener",
+              "aria-label": `Search Google for ${r.title}` }, "Google it"))),
+        tile(fmt(t.distinct_pairs), "different pairs of VALIANT researchers wrote a paper together"),
+        tile(String(t.median_members), "VALIANT researchers on a typical team paper")),
+      el("div", { class: "teamwork-dist" },
+        el("h3", {}, "Team papers by number of VALIANT researchers"),
+        chartNode),
+      el("p", { class: "duos-note" }, `Out of ${plural(t.publications, "research paper", "research papers")} ` +
+        `with a VALIANT author. Researchers are matched to the roster by Scopus author ID.`)));
+}
+
+function drawTeamChart(node, team) {
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--ink-muted").trim();
+  const accent = css.getPropertyValue("--accent").trim();
+  const surface = css.getPropertyValue("--surface").trim();
+  const chart = window.echarts.init(node, null, { renderer: "svg" });
+  chart.setOption({
+    grid: { left: 8, right: 8, top: 28, bottom: 8, containLabel: true },
+    tooltip: { trigger: "item", confine: true, backgroundColor: surface, borderColor: "#333",
+      textStyle: { color: css.getPropertyValue("--ink").trim() },
+      formatter: (p) => `${plural(p.value, "paper", "papers")} with ${p.name} VALIANT researchers` },
+    xAxis: { type: "category", data: team.map((b) => b.members), axisLine: { lineStyle: { color: "#333" } },
+      axisTick: { show: false }, axisLabel: { color: ink, fontSize: 14 } },
+    yAxis: { type: "value", show: false },
+    series: [{ type: "bar", data: team.map((b) => b.papers), barMaxWidth: 56,
+      itemStyle: { color: accent, borderRadius: [4, 4, 0, 0] },
+      label: { show: true, position: "top", color: ink, fontSize: 14 } }],
+  });
+  window.addEventListener("resize", () => chart.resize());
+}
+
+// ---- Teamwork makes the dream work: co-authorship ring ----
 
 function network(data) {
   const { network: net, duos } = data;
   const id = "who_works_with_whom";
   const eyebrow = "Top authors · Better together";
   if (!net || !net.edges.length) {
-    return slide(id, eyebrow, "Who works with whom",
+    return slide(id, eyebrow, "Teamwork makes the dream work",
       el("p", { class: "lede" }, "No research paper this year had two or more VALIANT members on it."));
   }
   const chartNode = el("div", { class: "chart network-chart", role: "img",
     "aria-label": `Co-authorship network of ${net.nodes.length} VALIANT members joined by ${net.edges.length} ` +
       `collaborations. Hover over or tap a name to list who they work with most.` });
   drawWhenVisible(chartNode, () => drawNetwork(chartNode, net, duos));
-  return slide(id, eyebrow, "Who works with whom",
+  return slide(id, eyebrow, "Teamwork makes the dream work",
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
-        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing VALIANT members wrote a research paper ` +
-        `with another VALIANT member. Thicker lines mean more papers together.`),
+        `${fmt(net.nodes.length)} VALIANT members wrote a research paper with another VALIANT member. ` +
+        `Thicker lines mean more papers together.`),
       search(chartNode, net),
       chartNode,
       el("div", { class: "network-side" },

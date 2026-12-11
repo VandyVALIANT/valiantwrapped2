@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211171544-cda909f6",
-  "generated_at": "2026-12-11T17:15:44+00:00",
+  "dataset_version": "20261211173805-cda909f6",
+  "generated_at": "2026-12-11T17:38:05+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -39,7 +39,7 @@
     "top_cited.json": "da5ae1fb76491490c5f0d0ebc752d20c5d089e0fab2f2101e1a2e26c08749c32",
     "top_journals.json": "05f1f748b052a3bff2667002419544d74dcceb1e19b4d57fcf1ac693a4a955b8",
     "top_subjects.json": "7dac1f8241bc4b59663cc6118fbf4b12849ccc3bae74e90535d2faaec2ac28cd",
-    "top_authors.json": "f66082ad472e492196384d4ff918416d55ef934cf04af8a5b36a3a81d218d637",
+    "top_authors.json": "1560efa7b7699ec3d80f6d103e23e26691a91f0eb82bfe23683480a614a4ec7e",
     "music_personality.json": "3d5d331fc25ed48477ce272eb21e02cc1fffcf7baf7f06e0122e557afb79f3fa"
   }
 }

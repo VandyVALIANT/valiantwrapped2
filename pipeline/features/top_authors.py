@@ -6,11 +6,16 @@
   Ties go to more papers, then name. Members with 0 citations are not listed.
 - Dynamic duos: pairs of members ranked by research papers written together.
 - Terrific trios: groups of three members ranked by research papers all three wrote together.
+- Teamwork: how often more than one member was on a paper. Denominator: research papers with
+  at least one roster member. Reports papers with 2+ members and their share, papers by member
+  count (1, 2, 3, 4, 5+), the most members on one paper (that paper's title, venue, type),
+  the median members on a multi-member paper and the number of distinct member pairs.
+  No headcount of all members: the roster only holds members who shared a Scopus ID.
 - Network: who worked with whom. Nodes are members who share at least one research paper with
   another member (size = their research papers); edges join two members, weighted by the
   research papers they share. Members who published only without other members are counted
-  in `solo_members` but not drawn. The site draws it as the "Who works with whom" slide, with
-  the top duos and trios beside it.
+  in `solo_members` but not drawn. The site draws it as the "Teamwork makes the dream work"
+  ring; `duos` marks the top pairs in gold.
 
 Rules shared by all three lists:
 - Only roster members count: an author is a member when one of their Scopus author IDs is in
@@ -77,6 +82,39 @@ def _rank(ctx: BuildContext, size: int, by_citations: bool = False) -> dict:
         "publications": denominator,
         "tied_beyond_cutoff": tied_out,
     }
+
+
+def _teamwork(ctx: BuildContext) -> dict:
+    with_member = [p for p in ctx.research if p.member_ids]
+    counts = [len(set(p.member_ids)) for p in with_member]
+    multi = sorted(c for c in counts if c >= 2)
+    pairs = {pair for p in with_member for pair in combinations(sorted(set(p.member_ids)), 2)}
+    buckets = [("1", lambda c: c == 1), ("2", lambda c: c == 2), ("3", lambda c: c == 3),
+               ("4", lambda c: c == 4), ("5+", lambda c: c >= 5)]
+    out = {
+        "publications": len(with_member),
+        "multi_member": len(multi),
+        "share": round(len(multi) / len(with_member), 3) if with_member else 0,
+        "by_members": [{"members": k, "papers": sum(1 for c in counts if test(c))} for k, test in buckets],
+        "distinct_pairs": len(pairs),
+        "median_members": None,
+        "record": None,
+        "note": "Research papers with at least one VALIANT roster member (matched by Scopus author ID). "
+                "Members are counted once per paper. Editorials, notes and letters are left out.",
+    }
+    if multi:
+        mid = len(multi) // 2
+        median = multi[mid] if len(multi) % 2 else (multi[mid - 1] + multi[mid]) / 2
+        out["median_members"] = int(median) if median == int(median) else median
+        # Most members on one paper; ties go to more citations, then title, so it is stable.
+        top = max(with_member, key=lambda p: (len(set(p.member_ids)), p.cited_by, p.title))
+        out["record"] = {
+            "members": len(set(top.member_ids)),
+            "title": top.title,
+            "source_title": top.source_title,
+            "document_type": top.document_type,
+        }
+    return out
 
 
 def _network(ctx: BuildContext) -> dict:
@@ -150,6 +188,7 @@ def build(ctx: BuildContext) -> dict:
                     "more papers. A paper by several members counts in full for each of them. "
                     "Members with no citations yet are not listed.",
         },
+        "teamwork": _teamwork(ctx),
         "network": _network(ctx),
         "duos": {
             "title": "Dynamic duos",
