@@ -11,6 +11,6 @@ Contract for a feature module:
 The site renders site/js/sections/<NAME>.js for each feature listed in FEATURES.
 """
 
-from . import dynamic_duos, music_personality, top_cited, top_journals, top_subjects
+from . import music_personality, top_authors, top_cited, top_journals, top_subjects
 
-FEATURES = [top_cited, top_journals, top_subjects, dynamic_duos, music_personality]
+FEATURES = [top_cited, top_journals, top_subjects, top_authors, music_personality]

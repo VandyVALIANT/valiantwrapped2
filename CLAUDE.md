@@ -14,8 +14,8 @@ Read README.md for layout and the refresh steps.
   comes from fixed templates filled with computed numbers.
 - Count each paper once. Never sum citation counts across duplicate rows.
 - Every metric states its denominator and what happens when a field is missing.
-- No rankings of individual researchers, except the Dynamic duos section (pairs of members),
-  which Nick asked for.
+- No rankings of individual researchers, except the Top authors section (members, duos and
+  trios), which Nick asked for.
 - Work on a branch and open a pull request against `main`. Don't push to `main` directly.
 - Run `python -m pytest -q` and `python -m pipeline validate` before pushing.
 

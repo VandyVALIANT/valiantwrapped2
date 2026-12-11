@@ -101,9 +101,9 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .button { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; }
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
 
-/* Dynamic duos */
-.duos { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: .75rem; }
-.duo { display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 1rem; background: var(--surface); border-radius: var(--radius); padding: 1rem 1.25rem; }
+/* Top authors, Dynamic duos, Terrific trios */
+.duos { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .6rem; }
+.duo { display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 1rem; background: var(--surface); border-radius: var(--radius); padding: .8rem 1.25rem; }
 .duo-rank { font-weight: 800; font-size: 1.4rem; color: var(--accent); font-variant-numeric: tabular-nums; }
 .duo-names { font-size: clamp(1.05rem, 2.4vw, 1.4rem); font-weight: 600; }
 .duo-amp { color: var(--accent); }
