@@ -65,9 +65,14 @@ export function render(data) {
 // "Recently released": the band's album, with the top author keywords as its tracklist.
 function albumSlide(data) {
   const a = data.album;
-  const cover = el("img", { class: "album-cover", src: `img/bands/${data.genre_id}.svg`,
+  // Album art from site/img/bands/<genre_id>-album.jpg when the genre has one, else the drawn cover.
+  const cover = el("img", { class: "album-cover", src: `img/bands/${data.genre_id}-album.jpg`,
     alt: `Cover of “${a.title}” by ${data.artist}`, width: "400", height: "400" });
-  cover.addEventListener("error", () => cover.remove());
+  cover.addEventListener("error", () => {
+    if (cover.dataset.fallback) return cover.remove();
+    cover.dataset.fallback = "1";
+    cover.src = `img/bands/${data.genre_id}.svg`;
+  });
 
   const tracks = el("ol", { class: "tracklist" }, ...a.tracks.map((t) =>
     el("li", {},
