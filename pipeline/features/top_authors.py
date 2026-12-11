@@ -6,6 +6,11 @@
   Ties go to more papers, then name. Members with 0 citations are not listed.
 - Dynamic duos: pairs of members ranked by research papers written together.
 - Terrific trios: groups of three members ranked by research papers all three wrote together.
+- Network: who worked with whom. Nodes are members who share at least one research paper with
+  another member (size = their research papers); edges join two members, weighted by the
+  research papers they share. Members who published only without other members are counted
+  in `solo_members` but not drawn. The site draws it as the "Who works with whom" slide, with
+  the top duos and trios beside it.
 
 Rules shared by all three lists:
 - Only roster members count: an author is a member when one of their Scopus author IDs is in
@@ -74,6 +79,42 @@ def _rank(ctx: BuildContext, size: int, by_citations: bool = False) -> dict:
     }
 
 
+def _network(ctx: BuildContext) -> dict:
+    roster = ctx.roster
+    papers: dict[str, int] = {}
+    shared: dict[tuple[str, str], int] = {}
+    for pub in ctx.research:
+        members = sorted(set(pub.member_ids))
+        for m in members:
+            papers[m] = papers.get(m, 0) + 1
+        for pair in combinations(members, 2):
+            shared[pair] = shared.get(pair, 0) + 1
+
+    degree: dict[str, int] = {}
+    for a, b in shared:
+        degree[a] = degree.get(a, 0) + 1
+        degree[b] = degree.get(b, 0) + 1
+    # Stable order: most connected first, then name. Edges refer to nodes by index.
+    ids = sorted(degree, key=lambda m: (-degree[m], roster.by_record_id[m].display_name))
+    index = {m: i for i, m in enumerate(ids)}
+    return {
+        "nodes": [
+            {"name": roster.by_record_id[m].display_name, "papers": papers[m], "collaborators": degree[m]}
+            for m in ids
+        ],
+        "edges": sorted(
+            ([index[a], index[b], n] for (a, b), n in shared.items()),
+            key=lambda e: (-e[2], e[0], e[1]),
+        ),
+        "members_with_papers": len(papers),
+        "solo_members": len(papers) - len(ids),
+        "note": "Each dot is a VALIANT member who wrote at least one research paper with another "
+                "member this year, sized by their research papers. Each line joins two members, "
+                "thicker the more papers they share. Edges are [node, node, shared papers]. "
+                "Members matched by Scopus author ID; research papers only.",
+    }
+
+
 def build(ctx: BuildContext) -> dict:
     if ctx.roster is None:
         return {
@@ -109,6 +150,7 @@ def build(ctx: BuildContext) -> dict:
                     "more papers. A paper by several members counts in full for each of them. "
                     "Members with no citations yet are not listed.",
         },
+        "network": _network(ctx),
         "duos": {
             "title": "Dynamic duos",
             **duos,
