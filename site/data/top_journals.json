@@ -1,4 +1,92 @@
 {
-  "status": "coming_soon",
-  "title": "Top 5 journals"
+  "status": "ready",
+  "title": "Top 5 journals",
+  "year": 2026,
+  "journals": {
+    "items": [
+      {
+        "name": "Astronomical Journal",
+        "papers": 13,
+        "citations": 99,
+        "rank": 1,
+        "share": 0.0358
+      },
+      {
+        "name": "Alzheimer's and Dementia",
+        "papers": 11,
+        "citations": 9,
+        "rank": 2,
+        "share": 0.0303
+      },
+      {
+        "name": "Journal of Medical Imaging",
+        "papers": 8,
+        "citations": 5,
+        "rank": 3,
+        "share": 0.022
+      },
+      {
+        "name": "Astronomy and Astrophysics",
+        "papers": 7,
+        "citations": 7,
+        "rank": 4,
+        "share": 0.0193
+      },
+      {
+        "name": "Magnetic Resonance in Medicine",
+        "papers": 7,
+        "citations": 12,
+        "rank": 4,
+        "share": 0.0193
+      }
+    ],
+    "papers": 363,
+    "distinct": 218,
+    "missing_source": 0,
+    "tied_beyond": 1
+  },
+  "conferences": {
+    "items": [
+      {
+        "name": "Progress in Biomedical Optics and Imaging - Proceedings of SPIE",
+        "papers": 37,
+        "citations": 5,
+        "rank": 1,
+        "share": 0.3136
+      },
+      {
+        "name": "Proceedings of Machine Learning Research",
+        "papers": 16,
+        "citations": 4,
+        "rank": 2,
+        "share": 0.1356
+      },
+      {
+        "name": "Lecture Notes in Computer Science",
+        "papers": 12,
+        "citations": 13,
+        "rank": 3,
+        "share": 0.1017
+      },
+      {
+        "name": "Proceedings - International Symposium on Biomedical Imaging",
+        "papers": 6,
+        "citations": 0,
+        "rank": 4,
+        "share": 0.0508
+      },
+      {
+        "name": "AIAA Science and Technology Forum and Exposition, AIAA SciTech Forum 2026",
+        "papers": 5,
+        "citations": 5,
+        "rank": 5,
+        "share": 0.0424
+      }
+    ],
+    "papers": 118,
+    "distinct": 31,
+    "missing_source": 0,
+    "tied_beyond": 0
+  },
+  "note": "Counts unique papers per Source title. Journal list: all document types except conference papers, conference reviews, books and book chapters. Conference venues are listed separately. Share is out of journal (or conference) papers that have a Source title; papers without one are left out. Citations are Scopus counts as of the export date, each paper counted once."
 }
