@@ -29,15 +29,29 @@ PUBS = [
 ]
 
 
-def test_top_authors_ranked_by_papers_then_citations():
+def test_top_publishers_ranked_by_papers_then_citations():
     out = run(PUBS)
     assert out["status"] == "ready"
-    a = out["authors"]
+    a = out["publishers"]
     assert a["entries"][0] == {"rank": 1, "members": ["F1 L1"], "papers": 3, "citations": 6}
     assert a["entries"][1]["members"] == ["F2 L2"]
     assert a["entries"][2]["members"] == ["F3 L3"]  # 2 papers
     assert a["entries"][3]["members"] == ["F5 L5"]  # 1 paper, 2 citations beats F4
     assert a["publications"] == 5 and a["distinct"] == 5
+
+
+def test_top_cited_ranked_by_citations_then_papers():
+    c = run(PUBS + [pub("g", ["6"], 6)])["cited"]
+    # F1, F2: 6 citations over 3 papers; F6: 6 citations over 1 paper; F5: 2.
+    assert [e["members"][0] for e in c["entries"]] == ["F1 L1", "F2 L2", "F6 L6", "F5 L5"]
+    assert c["entries"][2] == {"rank": 3, "members": ["F6 L6"], "papers": 1, "citations": 6}
+    # F3 and F4 have no citations, so they are not listed; the denominator still counts every paper.
+    assert c["publications"] == 6 and c["distinct"] == 6
+
+
+def test_top_cited_reports_ties_at_cutoff():
+    c = run([pub(str(i), [str(i)], 3) for i in range(1, 5)], top_n=2)["cited"]
+    assert len(c["entries"]) == 2 and c["tied_beyond_cutoff"] == 2
 
 
 def test_duos_count_pairs_once_per_paper():
@@ -68,13 +82,14 @@ def test_ties_beyond_cutoff_reported():
 
 def test_duplicate_member_ids_on_one_paper_ignored():
     out = run([pub("a", ["1", "1", "2"])])
-    assert out["authors"]["entries"][0]["papers"] == 1
+    assert out["publishers"]["entries"][0]["papers"] == 1
     assert out["duos"]["distinct"] == 1
 
 
 def test_research_papers_only():
     out = run([pub("ed", ["1", "2", "3"], 9, doc_type="Editorial"), pub("a", ["1"])])
-    assert out["authors"]["publications"] == 1
+    assert out["publishers"]["publications"] == 1
+    assert out["cited"]["entries"] == []  # the editorial's citations don't count
     assert out["duos"]["entries"] == [] and out["trios"]["entries"] == []
 
 
