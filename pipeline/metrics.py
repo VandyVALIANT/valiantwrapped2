@@ -11,7 +11,7 @@ from collections import Counter
 from statistics import mean, median
 
 from .context import BuildContext
-from .doctypes import RESEARCH_LABEL, SHORT_FORM_LABEL
+from .doctypes import RESEARCH_LABEL, SHORT_FORM_LABEL, is_article
 
 
 def _share(part: int, whole: int) -> float:
@@ -28,7 +28,9 @@ def counting_rules(ctx: BuildContext) -> list[dict]:
     return [
         {"section": "Totals, papers by type, weekly pace, citations so far",
          "counts": "every item", "n": n_all},
-        {"section": "Most cited, subject areas, open access, team size, top authors, duos and trios",
+        {"section": "Most cited articles", "counts": "articles only (Scopus document type Article)",
+         "n": sum(1 for p in ctx.publications if is_article(p.document_type))},
+        {"section": "Subject areas, open access, team size, top authors, duos and trios",
          "counts": f"research papers, meaning {RESEARCH_LABEL}", "n": n_res},
         {"section": "Top journals", "counts": "journal articles, reviews and short surveys", "n": journal},
         {"section": "Top conference venues", "counts": "conference papers", "n": conf},

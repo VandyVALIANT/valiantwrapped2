@@ -1,12 +1,12 @@
-"""Top 5 most cited papers.
+"""Top 5 most cited articles.
 
-The five 2026 papers with the highest Scopus "Cited by" count, each shown with a Google
+The five 2026 articles with the highest Scopus "Cited by" count, each shown with a Google
 search button for its title (as in the original VALIANT Wrapped).
 
-Denominator: unique 2026 research papers (ctx.research: articles, reviews, short surveys,
-conference papers, books and chapters; see pipeline/doctypes.py). Editorials, notes and
-letters are left out. Already deduplicated, so a paper listed twice is counted once and its
-citations are never summed.
+Denominator: unique 2026 items whose Scopus "Document Type" is "Article" (Nick's choice,
+12-11). Reviews, conference papers, books, chapters, editorials, notes and letters are
+left out; see ARTICLE_TYPES in pipeline/doctypes.py. Already deduplicated, so a paper
+listed twice is counted once and its citations are never summed.
 Missing data: a blank "Cited by" cell counts as 0 citations. Papers with 0 citations are
 not listed, so fewer than five appear when fewer than five papers have been cited.
 Papers without a title are skipped because they can't be searched.
@@ -17,10 +17,11 @@ papers with equal counts share a rank, and a note says when a tie crosses the cu
 from __future__ import annotations
 
 from ..context import BuildContext
+from ..doctypes import is_article
 from ..normalize import Publication
 
 NAME = "top_cited"
-TITLE = "Top 5 most cited papers"
+TITLE = "Top 5 most cited articles"
 
 MAX_AUTHORS_SHOWN = 3
 
@@ -36,8 +37,8 @@ def _authors_display(pub: Publication) -> str:
 
 def build(ctx: BuildContext) -> dict:
     n = ctx.top_n
-    research = ctx.research
-    eligible = [p for p in research if p.title and p.cited_by > 0]
+    articles = [p for p in ctx.publications if is_article(p.document_type)]
+    eligible = [p for p in articles if p.title and p.cited_by > 0]
     eligible.sort(key=lambda p: (-p.cited_by, p.title.lower(), p.eid))
     top = eligible[:n]
 
@@ -67,13 +68,13 @@ def build(ctx: BuildContext) -> dict:
         "status": "ready",
         "title": TITLE,
         "papers": papers,
-        "denominator": len(research),
-        "left_out_short_form": len(ctx.publications) - len(research),
+        "denominator": len(articles),
+        "left_out_other_types": len(ctx.publications) - len(articles),
         "cited_publications": len(eligible),
         "tied_beyond_cutoff": tied_beyond,
         "note": (
-            "Scopus citation counts at export time, over unique research papers "
-            "(editorials, notes and letters left out). "
+            "Scopus citation counts at export time, over unique articles "
+            "(Scopus document type Article; reviews, conference papers and other types left out). "
             "Blank counts are treated as 0 and uncited papers are not listed. "
             "Equal counts share a rank and are ordered by title."
         ),
