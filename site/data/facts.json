@@ -1,36 +1,20 @@
 {
   "facts": [
     {
-      "id": "total",
-      "text": "VALIANT researchers published 485 papers in 2026."
+      "id": "biggest_team",
+      "text": "Our biggest team effort had 22,022 authors on a single paper."
     },
     {
-      "id": "weekly",
-      "text": "That's about 9.3 new papers every week of 2026."
+      "id": "solo",
+      "text": "1 research paper was written by a single author."
     },
     {
-      "id": "citations",
-      "text": "Those papers have already been cited 783 times."
+      "id": "active_members",
+      "text": "89 of the 109 people on the VALIANT roster appear on at least one 2026 paper."
     },
     {
-      "id": "team",
-      "text": "The typical paper had 10 authors, and the biggest team had 22,022."
-    },
-    {
-      "id": "conference",
-      "text": "24% of our papers were presented at conferences."
-    },
-    {
-      "id": "venues",
-      "text": "Our work appeared in 251 different journals and conferences."
-    },
-    {
-      "id": "open_access",
-      "text": "80% of our 2026 papers are free to read (open access)."
-    },
-    {
-      "id": "teamwork",
-      "text": "105 papers had two or more VALIANT members as coauthors."
+      "id": "green_oa",
+      "text": "323 research papers also have a free copy in a public repository (green open access)."
     }
   ]
 }

@@ -1,29 +1,40 @@
-// Headline slides from summary.json: total papers, impact tiles, document types chart.
+// Headline slides from summary.json: total papers and pace, document types chart, impact tiles.
 import { el, fmt, pct, slide } from "../util.js";
 
 function tile(value, label) {
   return el("div", { class: "tile" }, el("div", { class: "value" }, value), el("div", { class: "label" }, label));
 }
 
+// Each number here appears once on the whole site: the fun facts and feature slides
+// show other numbers (see pipeline/facts.py).
 export function render(s) {
   const out = [];
+  const through = s.pace.through
+    ? new Date(`${s.pace.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })
+    : null;
   out.push(el("section", { class: "slide", id: "numbers" },
     el("p", { class: "eyebrow" }, `${s.year} in numbers`),
     el("div", { class: "hero-number" }, fmt(s.publications)),
-    el("p", { class: "hero-caption" }, `papers published by ${s.center_name} researchers in ${s.year}`)));
+    el("p", { class: "hero-caption" }, `papers published by ${s.center_name} researchers in ${s.year}`),
+    s.pace.per_week
+      ? el("p", { class: "hero-sub" },
+          `That's about ${s.pace.per_week.toFixed(1)} a week${through && s.pace.weeks < 52 ? `, through ${through}` : ""}.`)
+      : null));
 
-  const tiles = [
-    tile(fmt(s.citations.total), "citations so far"),
-    tile(fmt(s.distinct_venues), "journals and conferences"),
-    tile(String(s.authors_per_paper.median), "authors on a typical paper"),
-  ];
-  if (s.open_access) tiles.push(tile(pct(s.open_access.share), "free to read (open access)"));
-  if (s.members) tiles.push(tile(fmt(s.members.multi_member_publications), "papers with 2+ VALIANT members"));
-  out.push(slide("impact", "Impact and teamwork", "Making it count", el("div", { class: "tiles" }, ...tiles)));
-
+  const shortForm = s.short_form_publications;
   out.push(slide("types", "What we wrote", "Papers by type",
     el("div", { class: "chart", id: "chart-types", role: "img",
-      "aria-label": s.document_types.map((d) => `${d.type}: ${d.count}`).join(", ") })));
+      "aria-label": s.document_types.map((d) => `${d.type}: ${d.count}`).join(", ") }),
+    shortForm
+      ? el("p", { class: "section-note" },
+          `${fmt(s.research_publications)} are research papers. Editorials, notes and letters count in the `,
+          `totals and in teamwork, but not in the most cited list, journals, subjects or open access.`)
+      : null));
+
+  const tiles = [tile(fmt(s.citations.total), "citations so far")];
+  if (s.open_access) tiles.push(tile(pct(s.open_access.share), "of research papers free to read (open access)"));
+  if (s.authors_per_paper.median) tiles.push(tile(String(s.authors_per_paper.median), "authors on a typical research paper"));
+  out.push(slide("impact", "Impact and teamwork", "Making it count", el("div", { class: "tiles" }, ...tiles)));
   return out;
 }
 

@@ -63,8 +63,9 @@
       "doi": "10.3847/1538-4365/ae4697"
     }
   ],
-  "denominator": 485,
-  "cited_publications": 187,
+  "denominator": 461,
+  "left_out_short_form": 24,
+  "cited_publications": 180,
   "tied_beyond_cutoff": 0,
-  "note": "Scopus citation counts at export time, over unique publications. Blank counts are treated as 0 and uncited papers are not listed. Equal counts share a rank and are ordered by title."
+  "note": "Scopus citation counts at export time, over unique research papers (editorials, notes and letters left out). Blank counts are treated as 0 and uncited papers are not listed. Equal counts share a rank and are ordered by title."
 }

@@ -104,7 +104,15 @@ def test_feature_stubs_written(fixtures, tmp_path):
 def test_facts_are_templated(fixtures, tmp_path):
     out, _ = run(fixtures, tmp_path)
     texts = [f["text"] for f in load(out, "facts")["facts"]]
-    assert "VALIANT researchers published 4 papers in 2026." in texts
+    assert "Our biggest team effort had 3 authors on a single paper." in texts
+    assert "3 of the 4 people on the VALIANT roster appear on at least one 2026 paper." in texts
+
+
+def test_facts_do_not_repeat_headline_numbers(fixtures, tmp_path):
+    out, _ = run(fixtures, tmp_path)
+    ids = {f["id"] for f in load(out, "facts")["facts"]}
+    # Shown on the headline slides or their own feature slides instead.
+    assert not ids & {"total", "weekly", "citations", "open_access", "venues", "teamwork", "conference"}
 
 
 def test_validate_detects_tampering(fixtures, tmp_path):

@@ -11,6 +11,7 @@ config.json          year, excluded document types, top-N size
 pipeline/            Scopus CSV -> site/data/*.json (standard library only)
   ingest.py          read + check CSV files
   normalize.py       clean fields into Publication records
+  doctypes.py        which document types count for which metric
   dedupe.py          one record per paper (EID, then DOI)
   roster.py          match authors to VALIANT members
   metrics.py         summary.json (headline numbers)
@@ -38,10 +39,25 @@ data/raw/            local, gitignored: Scopus export + roster go here
    python -m pipeline build --export data/raw/scopus_2026.csv --roster data/raw/roster.csv --export-date 2027-01-05
    python -m pytest -q
    ```
+   Always pass `--export-date`: while the year is still running, the weekly pace divides by
+   the weeks from January 1 to that date instead of 52.
 4. Look at the warnings and the numbers in `site/data/summary.json`, then commit `site/data/`
    on a branch and open a pull request. Merging to `main` deploys the site.
 
 If the build fails, `site/data/` is left exactly as it was.
+
+## Document types
+
+Errata and retractions are dropped. Everything else counts toward the totals, the type chart,
+the weekly pace, citations so far and teamwork (dynamic duos, members who published).
+Metrics about quality, reach and topic (most cited, journals, subjects, open access, team size)
+count research papers only: articles, reviews, short surveys, conference papers, books and
+chapters, so editorials, notes and letters are left out. Journals count journal research only;
+conference venues count conference papers only. The rules live in `pipeline/doctypes.py` and
+are listed on the site's methodology slide.
+
+Each number appears once on the site. Fun facts (`pipeline/facts.py`) only use numbers no
+other slide shows.
 
 ## Running the site locally
 

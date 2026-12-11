@@ -51,5 +51,5 @@
   "distinct_pairs": 325,
   "multi_member_publications": 105,
   "tied_beyond_cutoff": 2,
-  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Out of 105 papers with two or more members."
+  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Every document type counts, editorials and letters included."
 }

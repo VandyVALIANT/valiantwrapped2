@@ -2,12 +2,20 @@
   "year": 2026,
   "center_name": "VALIANT",
   "publications": 485,
+  "research_publications": 461,
+  "short_form_publications": 24,
+  "pace": {
+    "per_week": 9.84,
+    "weeks": 49.29,
+    "through": "2026-12-11",
+    "note": "Every item divided by the weeks from January 1 to the export date (52 once the year is over)."
+  },
   "citations": {
     "total": 783,
     "mean": 1.61,
     "median": 0,
     "cited_publications": 187,
-    "note": "Scopus citation counts as of the export date, summed over unique publications."
+    "note": "Scopus citation counts as of the export date, summed over unique items of every type."
   },
   "document_types": [
     {
@@ -48,38 +56,74 @@
     }
   ],
   "venue_mix": {
-    "journal_and_other": 367,
+    "research": 461,
     "conference": 118,
-    "conference_share": 0.2433
+    "conference_share": 0.256
   },
   "authors_per_paper": {
-    "mean": 63.31,
+    "papers": 461,
+    "mean": 66.36,
     "median": 10,
-    "max": 22022
+    "max": 22022,
+    "solo": 1,
+    "note": "Research papers that list their authors."
   },
-  "distinct_venues": 251,
+  "distinct_venues": 241,
+  "counting_rules": [
+    {
+      "section": "Totals, papers by type, weekly pace, citations so far",
+      "counts": "every item",
+      "n": 485
+    },
+    {
+      "section": "Most cited, subject areas, open access, team size",
+      "counts": "research papers, meaning articles, reviews, short surveys, conference papers, books and book chapters",
+      "n": 461
+    },
+    {
+      "section": "Top journals",
+      "counts": "journal articles, reviews and short surveys",
+      "n": 339
+    },
+    {
+      "section": "Top conference venues",
+      "counts": "conference papers",
+      "n": 118
+    },
+    {
+      "section": "Dynamic duos, members who published",
+      "counts": "every item, editorials, notes and letters included, since writing one together is still teamwork",
+      "n": 485
+    },
+    {
+      "section": "Music personality",
+      "counts": "every item for tempo and harmony, research papers for the other traits",
+      "n": null
+    }
+  ],
   "open_access": {
-    "count": 390,
-    "share": 0.8041,
+    "count": 377,
+    "of": 461,
+    "share": 0.8178,
     "by_kind": [
       {
         "kind": "Green Open Access",
-        "count": 335
+        "count": 323
       },
       {
         "kind": "Hybrid Gold Open Access",
-        "count": 153
+        "count": 149
       },
       {
         "kind": "Gold Open Access",
-        "count": 143
+        "count": 142
       },
       {
         "kind": "Bronze Open Access",
-        "count": 13
+        "count": 9
       }
     ],
-    "note": "A paper can be in more than one open access kind."
+    "note": "Research papers with an open access label in Scopus; a blank label counts as not open. A paper can be in more than one open access kind."
   },
   "members": {
     "roster_size": 109,

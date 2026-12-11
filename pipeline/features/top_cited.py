@@ -3,8 +3,10 @@
 The five 2026 papers with the highest Scopus "Cited by" count, each shown with a Google
 search button for its title (as in the original VALIANT Wrapped).
 
-Denominator: unique 2026 publications in ctx.publications (already deduplicated, so a
-paper listed twice is counted once and its citations are never summed).
+Denominator: unique 2026 research papers (ctx.research: articles, reviews, short surveys,
+conference papers, books and chapters; see pipeline/doctypes.py). Editorials, notes and
+letters are left out. Already deduplicated, so a paper listed twice is counted once and its
+citations are never summed.
 Missing data: a blank "Cited by" cell counts as 0 citations. Papers with 0 citations are
 not listed, so fewer than five appear when fewer than five papers have been cited.
 Papers without a title are skipped because they can't be searched.
@@ -34,7 +36,8 @@ def _authors_display(pub: Publication) -> str:
 
 def build(ctx: BuildContext) -> dict:
     n = ctx.top_n
-    eligible = [p for p in ctx.publications if p.title and p.cited_by > 0]
+    research = ctx.research
+    eligible = [p for p in research if p.title and p.cited_by > 0]
     eligible.sort(key=lambda p: (-p.cited_by, p.title.lower(), p.eid))
     top = eligible[:n]
 
@@ -64,11 +67,13 @@ def build(ctx: BuildContext) -> dict:
         "status": "ready",
         "title": TITLE,
         "papers": papers,
-        "denominator": len(ctx.publications),
+        "denominator": len(research),
+        "left_out_short_form": len(ctx.publications) - len(research),
         "cited_publications": len(eligible),
         "tied_beyond_cutoff": tied_beyond,
         "note": (
-            "Scopus citation counts at export time, over unique publications. "
+            "Scopus citation counts at export time, over unique research papers "
+            "(editorials, notes and letters left out). "
             "Blank counts are treated as 0 and uncited papers are not listed. "
             "Equal counts share a rank and are ordered by title."
         ),
