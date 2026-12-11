@@ -1,0 +1,84 @@
+{
+  "year": 2026,
+  "center_name": "VALIANT",
+  "publications": 146,
+  "citations": {
+    "total": 52,
+    "mean": 0.36,
+    "median": 0.0,
+    "cited_publications": 31,
+    "note": "Scopus citation counts as of the export date, summed over unique publications."
+  },
+  "document_types": [
+    {
+      "type": "Article",
+      "count": 112
+    },
+    {
+      "type": "Conference paper",
+      "count": 18
+    },
+    {
+      "type": "Editorial",
+      "count": 5
+    },
+    {
+      "type": "Review",
+      "count": 5
+    },
+    {
+      "type": "Note",
+      "count": 4
+    },
+    {
+      "type": "Letter",
+      "count": 1
+    },
+    {
+      "type": "Book chapter",
+      "count": 1
+    }
+  ],
+  "venue_mix": {
+    "journal_and_other": 128,
+    "conference": 18,
+    "conference_share": 0.1233
+  },
+  "authors_per_paper": {
+    "mean": 16.58,
+    "median": 10.0,
+    "max": 227
+  },
+  "distinct_venues": 99,
+  "open_access": {
+    "count": 107,
+    "share": 0.7329,
+    "by_kind": [
+      {
+        "kind": "Green Open Access",
+        "count": 77
+      },
+      {
+        "kind": "Gold Open Access",
+        "count": 51
+      },
+      {
+        "kind": "Hybrid Gold Open Access",
+        "count": 38
+      },
+      {
+        "kind": "Bronze Open Access",
+        "count": 5
+      }
+    ],
+    "note": "A paper can be in more than one open access kind."
+  },
+  "members": {
+    "roster_size": 170,
+    "with_scopus_id": 127,
+    "active": 70,
+    "multi_member_publications": 23,
+    "multi_member_share": 0.1575,
+    "publications_without_matched_member": 0
+  }
+}

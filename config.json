@@ -1,0 +1,6 @@
+{
+  "year": 2026,
+  "center_name": "VALIANT",
+  "exclude_document_types": ["Erratum", "Retracted"],
+  "top_n": 5
+}

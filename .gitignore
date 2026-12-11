@@ -1,0 +1,16 @@
+# Raw Scopus exports and the member roster are private. Never commit them.
+data/raw/
+*.xlsx
+
+# Build scratch
+site/.data-staging-*/
+site/data.previous/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+.DS_Store

@@ -1,0 +1,5 @@
+record_id,first_name,last_name,scopus,orcid
+1,Alice,Ada,11111111,
+2,Bob,Bell,22222222,
+3,Cara,Cole,33333333; 33330000,
+4,Dan,Dee,,
