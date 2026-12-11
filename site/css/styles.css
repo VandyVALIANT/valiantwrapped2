@@ -58,3 +58,20 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Music personality */
+.band-card { background: linear-gradient(135deg, var(--surface), #2a2418); border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem); }
+.band-genre { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; color: var(--accent); margin: 0; }
+.band-artist { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1.05; margin: .4rem 0; }
+.band-tagline { font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--ink-muted); font-style: italic; margin: 0 0 1rem; }
+.band-bio { font-size: 1.15rem; max-width: 60ch; margin: 0 0 .75rem; }
+.band-album { margin: 0; color: var(--ink-muted); }
+.band-album strong { color: var(--ink); }
+.band-features { margin-top: 1.5rem; }
+.band-features summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.traits { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.trait-head { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.trait-display { color: var(--ink-muted); font-weight: 400; text-align: right; }
+.trait-bar { height: 8px; background: #333; border-radius: 999px; overflow: hidden; margin: .35rem 0; }
+.trait-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.trait-detail { font-size: .85rem; color: var(--ink-muted); margin: 0; }
