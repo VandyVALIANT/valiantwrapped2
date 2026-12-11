@@ -18,10 +18,8 @@ function contrastCard(f, kind) {
   return el("div", { class: `contrast-card contrast-${kind}` },
     el("div", { class: "contrast-value" }, fmt(f.value)),
     el("div", { class: "contrast-label" }, f.label),
-    f.detail ? el("p", { class: "contrast-detail" }, f.detail) : null,
     ...(f.papers || []).map((p) => el("div", { class: "contrast-paper" },
-      el("p", { class: "contrast-title" }, p.title),
-      p.detail ? el("p", { class: "contrast-detail" }, p.detail) : null,
+      el("p", { class: "contrast-sentence" }, p.before || "", el("em", {}, `“${p.title}”`), p.after || ""),
       googleButton(p.title))));
 }
 

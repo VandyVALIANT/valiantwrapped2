@@ -116,9 +116,11 @@ def test_team_size_facts_carry_paper_titles(fixtures, tmp_path):
         assert facts[key]["papers"] and all(p["title"] for p in facts[key]["papers"])
     assert facts["biggest_team"]["value"] == 3 and facts["solo"]["value"] == 1
     assert facts["biggest_team"]["label"] and facts["solo"]["label"]
-    assert "didn't lead it" in facts["biggest_team"]["detail"]
+    big = facts["biggest_team"]["papers"][0]
+    assert "took part in" in big["before"] and "lead" not in big["before"] + big["after"]
     solo = facts["solo"]["papers"][0]
-    assert solo["author"] and solo["author"] in solo["detail"] and "2026" in solo["detail"]
+    assert solo["before"].startswith(solo["author"]) and "2026" in solo["after"]
+    assert "cited" not in solo["after"]
 
 
 def test_facts_do_not_repeat_headline_numbers(fixtures, tmp_path):
