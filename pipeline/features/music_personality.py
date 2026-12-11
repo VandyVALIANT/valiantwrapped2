@@ -76,6 +76,8 @@ GENRES = [
         "id": "indie_folk",
         "album": "Leave the Light On",
         "songs": ["Porch Song", "Open Door Waltz", "Free to Everyone", "Lanterns in the Field", "Ten Voices, One Chorus", "Back Roads and Footnotes", "The Long Way to Press", "Kitchen Table Harmony", "Wildflower Data", "Hold the Door", "Last Light Over the River"],
+        # One blurb per track, in order; {k} is the keyword behind the track.
+        "blurbs": ["A porch light left burning for everyone still up late working on {k}.", "Foot-stomping singalong for the night shift studying {k}.", "One-two-three, one step closer to understanding {k}.", "Open-access anthem: everything we learned about {k}, free to all.", "Carrying a light into the parts of {k} nobody has mapped yet.", "Big-team harmonies, every voice on {k}.", "A road trip through the footnotes of {k}.", "Revise, resubmit, repeat: the long road to a {k} paper.", "Late-night kitchen-table talk where the {k} data finally clicks.", "Messy, beautiful data on {k}, growing wild.", "Holding the door open for the next generation of {k} research.", "The closer: one last look at {k} before the year goes dark."],
         "genre": "Indie Folk Collective",
         "weights": {"openness": 2, "range": 1, "ensemble": -1},
         "artist": "The Open Doors",
@@ -239,9 +241,33 @@ def score_genres(scores: dict[str, float]) -> list[dict]:
 
 TRACKS = 12
 
+# Track blurbs for genres without their own "blurbs", in track order. {k} is the keyword
+# behind the track, in its most used spelling. Phrased around the research so any keyword
+# (including a disease) reads respectfully. Fixed text, no AI.
+DEFAULT_BLURBS = [
+    "The headliner: a whole year of {k}, in one song.",
+    "Upbeat number about the people pushing {k} forward.",
+    "Slow build toward a breakthrough in {k}.",
+    "A hook you can't shake, about {k}.",
+    "Big-chorus tribute to the teams behind {k}.",
+    "Late-night session spent deep in {k} data.",
+    "Every verse, a new question about {k}.",
+    "Mid-tempo groove for the long road of {k} research.",
+    "Call and response between {k} and the rest of the field.",
+    "Quiet interlude for the patience {k} takes.",
+    "Encore-worthy anthem for {k}.",
+    "The closer: one last word on {k} this year.",
+]
+
 def _title_case(word: str) -> str:
     """Capitalise all-lowercase words; leave mixed case like fMRI or MRI as written."""
     return " ".join(w[:1].upper() + w[1:] if w.islower() else w for w in word.split())
+
+
+def _mid_sentence(word: str) -> str:
+    """Lower-case Capitalised words for use mid-sentence; keep acronyms and possessives (Alzheimer's)."""
+    return " ".join(w.lower() if w[:1].isupper() and w[1:].islower() and "'" not in w else w
+                    for w in word.split())
 
 
 def _album(pubs, genre: dict) -> dict | None:
@@ -269,8 +295,9 @@ def _album(pubs, genre: dict) -> dict | None:
         keyword = _title_case(shown[key])
         # Track 1 is the title track; the rest take the genre's fixed song titles in order.
         song = genre["album"] if i == 1 else genre["songs"][i - 2]
-        tracks.append({"number": i, "title": song, "keyword": keyword, "papers": count,
-                       "plays": plays[key]})
+        blurb = genre.get("blurbs", DEFAULT_BLURBS)[i - 1].format(k=_mid_sentence(shown[key]))
+        tracks.append({"number": i, "title": song, "blurb": blurb, "keyword": keyword,
+                       "papers": count, "plays": plays[key]})
     return {
         "title": genre["album"],
         "keyword": tracks[0]["keyword"],
@@ -328,7 +355,7 @@ def build(ctx: BuildContext) -> dict:
         album["note"] = (
             f"Each track is inspired by one of the {len(album['tracks'])} most used author keywords across "
             f"{album['with_keywords']:,} research papers that list keywords, counted once per paper "
-            "(case ignored). Plays are the Scopus citations of those papers, summed once per paper; "
+            "(case ignored), which sets the order and the one-line blurb. Plays are the Scopus citations of those papers, summed once per paper; "
             "a blank citation count counts as 0. Song titles are fixed for each genre. "
             "Papers without keywords are left out."
         )

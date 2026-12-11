@@ -78,8 +78,7 @@ function albumSlide(data) {
     el("li", {},
       el("span", { class: "track-no" }, String(t.number).padStart(2, "0")),
       el("span", { class: "track-title" }, t.title,
-        t.number === 1 ? el("span", { class: "track-tag" }, "Title track") : null,
-        el("span", { class: "track-source" }, `inspired by ${t.keyword}`)),
+        el("span", { class: "track-source" }, t.blurb || "")),
       el("span", { class: "track-len", title: `${t.papers} ${t.papers === 1 ? "paper" : "papers"}` },
         `${fmt(t.plays ?? 0)} ${t.plays === 1 ? "play" : "plays"}`))));
 
