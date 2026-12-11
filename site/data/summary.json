@@ -82,11 +82,11 @@
     "note": "A paper can be in more than one open access kind."
   },
   "members": {
-    "roster_size": 170,
-    "with_scopus_id": 127,
-    "active": 101,
-    "multi_member_publications": 104,
-    "multi_member_share": 0.2144,
-    "publications_without_matched_member": 3
+    "roster_size": 109,
+    "with_scopus_id": 109,
+    "active": 89,
+    "multi_member_publications": 105,
+    "multi_member_share": 0.2165,
+    "publications_without_matched_member": 0
   }
 }
