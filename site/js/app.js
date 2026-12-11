@@ -43,7 +43,7 @@ async function main() {
   const slides = [
     ...core.render(summary, ctx),
     ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
-    facts.render(factData, ctx),
+    ...facts.render(factData, ctx),
   ];
   const about = el("section", { class: "slide methodology", id: "methodology" }, ...methodology.render(manifest, summary));
   story.append(...slides.filter(Boolean), about);

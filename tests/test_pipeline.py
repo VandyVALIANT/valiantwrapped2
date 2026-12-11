@@ -114,6 +114,8 @@ def test_team_size_facts_carry_paper_titles(fixtures, tmp_path):
     facts = {f["id"]: f for f in load(out, "facts")["facts"]}
     for key in ("biggest_team", "solo"):
         assert facts[key]["papers"] and all(p["title"] for p in facts[key]["papers"])
+    assert facts["biggest_team"]["value"] == 3 and facts["solo"]["value"] == 1
+    assert facts["biggest_team"]["label"] and facts["solo"]["label"]
 
 
 def test_facts_do_not_repeat_headline_numbers(fixtures, tmp_path):
