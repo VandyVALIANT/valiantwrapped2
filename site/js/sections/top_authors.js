@@ -143,8 +143,8 @@ function network(data) {
   return slide(id, eyebrow, "Teamwork makes the dream work",
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
-        `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing VALIANT members wrote a research paper ` +
-        `with another VALIANT member. Thicker lines mean more papers together.`),
+        `${fmt(net.nodes.length)} VALIANT members wrote a research paper with another VALIANT member. ` +
+        `Thicker lines mean more papers together.`),
       search(chartNode, net),
       chartNode,
       el("div", { class: "network-side" },
