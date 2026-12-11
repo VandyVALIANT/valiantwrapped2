@@ -14,8 +14,8 @@ export function render(s, manifest) {
     // No member count here: the roster only covers members who shared a Scopus ID,
     // far fewer than everyone in the center.
     el("p", { class: "thanks-body" },
-      `${fmt(s.publications)} papers, and countless late nights, whiteboard sessions and coffees in between. `
-        + `None of it happens without you.`),
+      `${fmt(s.publications)} papers and 365 days of hard work, late nights, whiteboard sessions `
+        + `and coffees in between. None of it happens without you.`),
     el("p", { class: "thanks-sign" }, `Here's to an even bigger ${next}.`),
     manifest
       ? el("details", { class: "thanks-about methodology", id: "methodology" },
