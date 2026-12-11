@@ -14,8 +14,8 @@
 - Network: who worked with whom. Nodes are members who share at least one research paper with
   another member (size = their research papers); edges join two members, weighted by the
   research papers they share. Members who published only without other members are counted
-  in `solo_members` but not drawn. The site draws it as the "Who works with whom" slide, with
-  the top duos and trios beside it.
+  in `solo_members` but not drawn. The site draws it as the "Teamwork makes the dream work"
+  ring; `duos` marks the top pairs in gold.
 
 Rules shared by all three lists:
 - Only roster members count: an author is a member when one of their Scopus author IDs is in

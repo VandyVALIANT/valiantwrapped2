@@ -1,4 +1,4 @@
-// Section for data/top_authors.json: Top publishers, Top cited authors, then "Who works with whom"
+// Section for data/top_authors.json: Top publishers, Top cited authors, then "Teamwork makes the dream work"
 // (co-authorship ring). Renders three slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
 
@@ -126,21 +126,21 @@ function drawTeamChart(node, team) {
   window.addEventListener("resize", () => chart.resize());
 }
 
-// ---- Who works with whom: co-authorship ring ----
+// ---- Teamwork makes the dream work: co-authorship ring ----
 
 function network(data) {
   const { network: net, duos } = data;
   const id = "who_works_with_whom";
   const eyebrow = "Top authors · Better together";
   if (!net || !net.edges.length) {
-    return slide(id, eyebrow, "Who works with whom",
+    return slide(id, eyebrow, "Teamwork makes the dream work",
       el("p", { class: "lede" }, "No research paper this year had two or more VALIANT members on it."));
   }
   const chartNode = el("div", { class: "chart network-chart", role: "img",
     "aria-label": `Co-authorship network of ${net.nodes.length} VALIANT members joined by ${net.edges.length} ` +
       `collaborations. Hover over or tap a name to list who they work with most.` });
   drawWhenVisible(chartNode, () => drawNetwork(chartNode, net, duos));
-  return slide(id, eyebrow, "Who works with whom",
+  return slide(id, eyebrow, "Teamwork makes the dream work",
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
         `${fmt(net.nodes.length)} of ${fmt(net.members_with_papers)} publishing VALIANT members wrote a research paper ` +
