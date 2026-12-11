@@ -29,6 +29,8 @@ NAME = "music_personality"
 TITLE = "VALIANT's music personality"
 
 WEEKS_PER_YEAR = 52
+# Papers a week that max out the tempo score (780 a year). Leaves headroom above 2026's ~9 a week.
+TEMPO_FULL = 15
 
 # Trait order is the order the site shows them.
 TRAIT_LABELS = {
@@ -131,8 +133,8 @@ def compute_traits(ctx: BuildContext) -> tuple[list[dict], list[dict]]:
 
     per_week = n / WEEKS_PER_YEAR
     traits.append(_trait(
-        "tempo", _scale(per_week, 0, 5), round(per_week, 2), f"{per_week:.1f} papers a week",
-        f"{n:,} papers divided by {WEEKS_PER_YEAR} weeks. 5 or more a week scores 100.",
+        "tempo", _scale(per_week, 0, TEMPO_FULL), round(per_week, 2), f"{per_week:.1f} papers a week",
+        f"{n:,} papers divided by {WEEKS_PER_YEAR} weeks. {TEMPO_FULL} or more a week scores 100.",
     ))
 
     sizes = [p.author_count for p in pubs if p.author_count]
@@ -248,8 +250,8 @@ def build(ctx: BuildContext) -> dict:
         "year": ctx.year,
         "papers": f"{n:,}",
         "per_week": f"{per_week:.1f}",
-        # Tempo in BPM: 60 at a standstill, +20 per weekly paper, capped at 200.
-        "bpm": min(200, round(60 + 20 * per_week)),
+        # Tempo in BPM: 60 at a standstill, +10 per weekly paper, capped at 200.
+        "bpm": min(200, round(60 + 10 * per_week)),
         "median_authors": f"{by_id['ensemble']['value']:g}" if "ensemble" in by_id else "many",
         "open_pct": _pct(by_id["openness"]["value"]) if "openness" in by_id else "much",
         "cited_pct": _pct(by_id["buzz"]["value"]),

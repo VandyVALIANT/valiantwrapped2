@@ -85,3 +85,9 @@ def test_album_is_most_common_keyword_once_per_paper():
 def test_build_is_deterministic():
     pubs = [pub(i, cited=i % 3, oa=i % 2 == 0) for i in range(20)]
     assert mp.build(ctx(pubs)) == mp.build(ctx(pubs))
+
+
+def test_full_year_volume_does_not_max_out_tempo():
+    traits = {t["id"]: t for t in mp.compute_traits(ctx([pub(i) for i in range(485)]))[0]}
+    assert 0.5 < traits["tempo"]["score"] < 0.75
+    assert mp.build(ctx([pub(i) for i in range(485)]))["bpm"] == 153
