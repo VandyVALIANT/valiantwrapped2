@@ -11,22 +11,61 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; overflow: hidden; }
 a { color: var(--accent); }
 
+/* Horizontal story: slides sit side by side and snap one per screen (swipe on phones). */
+#story {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+#story::-webkit-scrollbar { display: none; }
+
 .slide {
-  min-height: 100vh;
-  min-height: 100svh;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 6vh max(5vw, 1.25rem);
-  max-width: 1100px;
-  margin: 0 auto;
+  /* Room for the progress bar on top and the Previous/Next bar at the bottom. */
+  padding: calc(2.5rem + 3vh) max(5vw, 1.25rem, (100% - 1100px) / 2) calc(5rem + 3vh);
 }
-.slide + .slide { border-top: 1px solid #222; }
+/* Auto margins centre short slides vertically without clipping tall ones. */
+.slide > :first-child { margin-top: auto; }
+.slide > :last-child { margin-bottom: auto; }
+
+/* Progress segments across the top, one per slide. */
+.progress { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; gap: 4px;
+  padding: .75rem max(5vw, 1.25rem) .5rem; background: linear-gradient(var(--bg) 60%, transparent); }
+.progress-seg { flex: 1; height: 20px; padding: 8px 0; border: 0; background: none; cursor: pointer; }
+.progress-seg span { display: block; height: 4px; border-radius: 999px; background: #3a3a3a; transition: background .3s; }
+.progress-seg.done span, .progress-seg.active span { background: var(--accent); }
+.progress-seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Previous / Next controls along the bottom. */
+.nav-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center;
+  justify-content: space-between; gap: 1rem;
+  padding: .75rem max(5vw, 1.25rem) max(.9rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 1.25rem); }
+.nav-btn { font: inherit; font-weight: 700; padding: .7rem 1.3rem; min-width: 7.5rem; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.nav-btn.prev { background: transparent; color: var(--accent); }
+.nav-btn:hover:not(:disabled), .nav-btn:focus-visible { filter: brightness(1.1); }
+.nav-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+.nav-count { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .nav-btn { min-width: 0; padding: .55rem .95rem; font-size: .95rem; } }
 
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--ink-muted); margin: 0 0 .5rem; }
 h1 { font-size: clamp(2.6rem, 9vw, 6rem); line-height: 1; margin: 0 0 1rem; }
@@ -51,8 +90,9 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
 .facts li { background: var(--surface); border-left: 4px solid var(--accent); border-radius: 8px; padding: 1rem 1.25rem; font-size: 1.15rem; }
 
-.methodology { max-width: 1100px; margin: 0 auto; padding: 3rem max(5vw, 1.25rem) 4rem; color: var(--ink-muted); font-size: .9rem; border-top: 1px solid #222; }
-.methodology h2 { font-size: 1.2rem; color: var(--ink); }
+.methodology { color: var(--ink-muted); }
+.methodology h2 { color: var(--ink); }
+.methodology p { max-width: 70ch; }
 
 .button { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; }
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
@@ -68,7 +108,7 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 @media (max-width: 600px) { .duo { grid-template-columns: 2.5rem 1fr; } .duo-stats { grid-column: 2; text-align: left; } }
 .duos-note { color: var(--ink-muted); font-size: .85rem; max-width: 70ch; margin-top: 1.25rem; }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .progress-seg span { transition: none; } }
 
 /* Top subject areas */
 .subjects { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }

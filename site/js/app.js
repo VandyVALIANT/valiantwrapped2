@@ -8,6 +8,7 @@ import * as dynamicDuos from "./sections/dynamic_duos.js";
 import * as musicPersonality from "./sections/music_personality.js";
 import * as facts from "./sections/facts.js";
 import * as methodology from "./sections/methodology.js";
+import { initNav } from "./nav.js";
 
 // Order of slides after the intro. Each feature module exports NAME and render(data, ctx).
 const FEATURES = [topCited, topJournals, topSubjects, dynamicDuos, musicPersonality];
@@ -44,9 +45,10 @@ async function main() {
     ...FEATURES.map((f, i) => f.render(featureData[i], ctx)),
     facts.render(factData, ctx),
   ];
-  story.append(...slides.filter(Boolean));
-  document.getElementById("methodology").append(...methodology.render(manifest, summary));
+  const about = el("section", { class: "slide methodology", id: "methodology" }, ...methodology.render(manifest, summary));
+  story.append(...slides.filter(Boolean), about);
   core.drawCharts(summary);
+  initNav(story);
 }
 
 main();
