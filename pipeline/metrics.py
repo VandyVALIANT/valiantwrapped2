@@ -28,15 +28,14 @@ def counting_rules(ctx: BuildContext) -> list[dict]:
     return [
         {"section": "Totals, papers by type, weekly pace, citations so far",
          "counts": "every item", "n": n_all},
-        {"section": "Most cited, subject areas, open access, team size",
+        {"section": "Most cited, subject areas, open access, team size, dynamic duos",
          "counts": f"research papers, meaning {RESEARCH_LABEL}", "n": n_res},
         {"section": "Top journals", "counts": "journal articles, reviews and short surveys", "n": journal},
         {"section": "Top conference venues", "counts": "conference papers", "n": conf},
-        {"section": "Dynamic duos, members who published",
-         "counts": f"every item, {SHORT_FORM_LABEL} included, since writing one together is still teamwork",
-         "n": n_all},
+        {"section": "Members who published",
+         "counts": f"every item, {SHORT_FORM_LABEL} included", "n": n_all},
         {"section": "Music personality",
-         "counts": "every item for tempo and harmony, research papers for the other traits", "n": None},
+         "counts": "every item for tempo, research papers for the other traits", "n": None},
     ]
 
 
@@ -103,14 +102,15 @@ def summary(ctx: BuildContext) -> dict:
 
     if ctx.roster is not None:
         active = {m for p in pubs for m in p.member_ids}
-        multi = sum(1 for p in pubs if len(p.member_ids) >= 2)
+        # Same rule as Dynamic duos: research papers only.
+        multi = sum(1 for p in research if len(p.member_ids) >= 2)
         unmatched = sum(1 for p in pubs if not p.member_ids)
         out["members"] = {
             "roster_size": len(ctx.roster.members),
             "with_scopus_id": ctx.roster.with_scopus_id,
             "active": len(active),
             "multi_member_publications": multi,
-            "multi_member_share": _share(multi, n),
+            "multi_member_share": _share(multi, n_res),
             "publications_without_matched_member": unmatched,
         }
         if unmatched:

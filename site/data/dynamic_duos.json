@@ -8,7 +8,7 @@
         "Bennett Landman",
         "Kurt Schilling"
       ],
-      "papers": 19,
+      "papers": 18,
       "citations": 14
     },
     {
@@ -49,7 +49,7 @@
     }
   ],
   "distinct_pairs": 325,
-  "multi_member_publications": 105,
-  "tied_beyond_cutoff": 2,
-  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Every document type counts, editorials and letters included."
+  "multi_member_publications": 102,
+  "tied_beyond_cutoff": 1,
+  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Research papers only: editorials, notes and letters are left out."
 }

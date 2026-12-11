@@ -23,8 +23,8 @@ export function render(data) {
   if (data?.status !== "ready") return slide(NAME, "Better together", title, comingSoon(title));
   return slide(NAME, "Better together", title,
     el("p", { class: "lede" },
-      `The VALIANT pairs who wrote the most papers together, out of ${plural(data.multi_member_publications,
-        "paper", "papers")} with two or more members.`),
+      `The VALIANT pairs who wrote the most research papers together, out of ${plural(data.multi_member_publications,
+        "research paper", "research papers")} with two or more members.`),
     el("ol", { class: "duos" }, ...data.duos.map(duo)),
     el("p", { class: "duos-note" }, data.note));
 }
