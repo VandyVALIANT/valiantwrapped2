@@ -1,4 +1,4 @@
-// Headline slides from summary.json: total papers and pace, document types chart, impact tiles.
+// Headline slides from summary.json: total papers and pace (with the papers-by-type chart under it), impact tiles.
 import { el, fmt, pct, slide } from "../util.js";
 
 function tile(value, label) {
@@ -12,6 +12,7 @@ export function render(s) {
   const through = s.pace.through
     ? new Date(`${s.pace.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })
     : null;
+  const shortForm = s.short_form_publications;
   out.push(el("section", { class: "slide", id: "numbers" },
     el("p", { class: "eyebrow" }, `${s.year} in numbers`),
     el("div", { class: "hero-number" }, fmt(s.publications)),
@@ -19,17 +20,17 @@ export function render(s) {
     s.pace.per_week
       ? el("p", { class: "hero-sub" },
           `That's about ${s.pace.per_week.toFixed(1)} a week${through && s.pace.weeks < 52 ? `, through ${through}` : ""}.`)
-      : null));
-
-  const shortForm = s.short_form_publications;
-  out.push(slide("types", "What we wrote", "Papers by type",
-    el("div", { class: "chart", id: "chart-types", role: "img",
-      "aria-label": s.document_types.map((d) => `${d.type}: ${d.count}`).join(", ") }),
-    shortForm
-      ? el("p", { class: "section-note" },
-          `${fmt(s.research_publications)} are research papers. Editorials, notes and letters count in the `,
-          `totals, but not in the journals, subjects, open access or top authors.`)
-      : null));
+      : null,
+    // "Papers by type" is a subsection of the total, not a slide of its own.
+    el("div", { class: "subsection", id: "types" },
+      el("h3", {}, "Papers by type"),
+      el("div", { class: "chart chart-compact", id: "chart-types", role: "img",
+        "aria-label": s.document_types.map((d) => `${d.type}: ${d.count}`).join(", ") }),
+      shortForm
+        ? el("p", { class: "section-note" },
+            `${fmt(s.research_publications)} are research papers. Editorials, notes and letters count in the `,
+            `totals, but not in the journals, subjects, open access or top authors.`)
+        : null)));
 
   const tiles = [tile(fmt(s.citations.total), "citations so far")];
   if (s.open_access) tiles.push(tile(pct(s.open_access.share), "of research papers free to read (open access)"));
