@@ -86,7 +86,12 @@
       "n": 485
     },
     {
-      "section": "Most cited, subject areas, open access, team size, top authors, duos and trios",
+      "section": "Most cited articles",
+      "counts": "articles only (Scopus document type Article)",
+      "n": 315
+    },
+    {
+      "section": "Subject areas, open access, team size, top authors, duos and trios",
       "counts": "research papers, meaning articles, reviews, short surveys, conference papers, books and book chapters",
       "n": 461
     },

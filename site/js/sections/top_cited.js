@@ -1,10 +1,10 @@
-// Top cited papers from data/top_cited.json, each with a "Google it" button.
+// Top cited articles from data/top_cited.json, each with a "Google it" button.
 import { comingSoon, el, fmt, googleUrl, slide } from "../util.js";
 
 export const NAME = "top_cited";
 
 function paperCard(p) {
-  const meta = [p.source_title, p.document_type].filter(Boolean).join(" · ");
+  const meta = p.source_title;
   const members = p.member_count > 1 ? `${p.member_count} VALIANT members` : null;
   const doiUrl = p.doi ? `https://doi.org/${p.doi}` : null;
   return el("li", { class: "paper" },
@@ -31,15 +31,16 @@ export function render(data) {
   if (data?.status !== "ready") return slide(NAME, "Most cited", title, comingSoon(title));
   if (!data.papers.length) {
     return slide(NAME, "Most cited", title,
-      el("p", { class: "lede" }, "None of this year's papers have been cited yet. Check back soon!"));
+      el("p", { class: "lede" }, "None of this year's articles have been cited yet. Check back soon!"));
   }
-  const heading = data.papers.length < 5 ? `Our ${data.papers.length} most cited papers` : title;
+  const heading = data.papers.length < 5 ? `Our ${data.papers.length} most cited articles` : title;
   const tie = data.tied_beyond_cutoff
-    ? ` ${data.tied_beyond_cutoff} more ${data.tied_beyond_cutoff === 1 ? "paper is" : "papers are"} tied with the last one listed.`
+    ? ` ${data.tied_beyond_cutoff} more ${data.tied_beyond_cutoff === 1 ? "article is" : "articles are"} tied with the last one listed.`
     : "";
   return slide(NAME, "Most cited", heading,
     el("ol", { class: "papers" }, ...data.papers.map(paperCard)),
     el("p", { class: "papers-note" },
-      `Out of ${fmt(data.denominator)} research papers, ${fmt(data.cited_publications)} have been cited so far. `,
+      `Out of ${fmt(data.denominator)} articles, ${fmt(data.cited_publications)} have been cited so far. `,
+      `Reviews, conference papers and other types aren't included. `,
       `Scopus citation counts at export time.${tie}`));
 }

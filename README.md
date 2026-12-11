@@ -49,9 +49,10 @@ If the build fails, `site/data/` is left exactly as it was.
 ## Document types
 
 Errata and retractions are dropped. Everything else counts toward the totals, the type chart,
-the weekly pace, citations so far and members who published. Most cited, journals,
-subjects, open access, team size and top authors (with duos and trios) count research papers only: articles, reviews, short surveys, conference papers, books and
-chapters, so editorials, notes and letters are left out. Journals count journal research only;
+the weekly pace, citations so far and members who published. Most cited counts articles only
+(Scopus type Article). Journals, subjects, open access, team size and top authors (with duos
+and trios) count research papers only: articles, reviews, short surveys, conference papers,
+books and chapters, so editorials, notes and letters are left out. Journals count journal research only;
 conference venues count conference papers only. The rules live in `pipeline/doctypes.py` and
 are listed on the site's methodology slide.
 

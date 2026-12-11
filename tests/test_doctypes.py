@@ -38,11 +38,12 @@ def test_weeks_covered_uses_export_date_within_year():
     assert ctx([], export_date="not a date").weeks_covered == 52.0
 
 
-def test_editorials_left_out_of_top_cited():
-    pubs = [pub("ed", "Editorial", cited=99), pub("a", cited=5), pub("l", "Letter", cited=50)]
+def test_top_cited_counts_articles_only():
+    pubs = [pub("ed", "Editorial", cited=99), pub("a", cited=5), pub("l", "Letter", cited=50),
+            pub("r", "Review", cited=80), pub("c", "Conference paper", cited=70), pub("b", " article ", cited=4)]
     data = top_cited.build(ctx(pubs))
-    assert [p["title"] for p in data["papers"]] == ["Paper a"]
-    assert data["denominator"] == 1 and data["left_out_short_form"] == 2
+    assert [p["title"] for p in data["papers"]] == ["Paper a", "Paper b"]
+    assert data["denominator"] == 2 and data["left_out_other_types"] == 4
 
 
 def test_editorials_left_out_of_journals_and_conference_reviews_of_conferences():

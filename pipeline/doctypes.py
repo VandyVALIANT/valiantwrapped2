@@ -8,6 +8,8 @@ Groups (Scopus "Document Type", compared case-insensitively):
   and book chapters. These are the peer-reviewed or book-length research output.
 - Journal research: the research types published in journals (articles, reviews, short
   surveys, data papers). Used for the journal ranking.
+- Articles: Scopus "Article" only. Used for the most cited list, which Nick limited to
+  articles (12-11), so reviews and conference papers don't appear there.
 - Conference papers: "Conference paper" only. A Scopus "Conference review" is the summary
   record of a whole proceedings volume, not a paper by us, so it is not research.
 - Everything else (editorials, notes, letters, conference reviews, errata that slip
@@ -21,6 +23,7 @@ from __future__ import annotations
 JOURNAL_RESEARCH_TYPES = {"article", "review", "short survey", "data paper"}
 CONFERENCE_PAPER_TYPES = {"conference paper"}
 BOOK_TYPES = {"book", "book chapter"}
+ARTICLE_TYPES = {"article"}
 RESEARCH_TYPES = JOURNAL_RESEARCH_TYPES | CONFERENCE_PAPER_TYPES | BOOK_TYPES
 
 # Plain-language labels used on the site's methodology slide.
@@ -37,6 +40,10 @@ def kind(document_type: str) -> str:
     if t in BOOK_TYPES:
         return "book"
     return "short_form"
+
+
+def is_article(document_type: str) -> bool:
+    return (document_type or "").strip().lower() in ARTICLE_TYPES
 
 
 def is_research(document_type: str) -> bool:

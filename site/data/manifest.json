@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211162454-cda909f6",
-  "generated_at": "2026-12-11T16:24:54+00:00",
+  "dataset_version": "20261211162842-cda909f6",
+  "generated_at": "2026-12-11T16:28:42+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -34,9 +34,9 @@
     "top_subjects: 10 of 461 papers matched no subject theme."
   ],
   "files": {
-    "summary.json": "ea579776f8fe2d8d98b6adc65ca43cfbbcae9ec6b4bcfaea8aea840ef0021947",
+    "summary.json": "c236d546b4e61c51303a2a3356642f30203e705f01f9c15cc10c37d5aaabf3f9",
     "facts.json": "929994c72d5cabf198f98f0b995d5551a2e9063035dddd101066e296b776bba8",
-    "top_cited.json": "093607529a940b3edc0b2d76b8edc296d80198eb51bc236d2ec3beff998a5f0d",
+    "top_cited.json": "da5ae1fb76491490c5f0d0ebc752d20c5d089e0fab2f2101e1a2e26c08749c32",
     "top_journals.json": "05f1f748b052a3bff2667002419544d74dcceb1e19b4d57fcf1ac693a4a955b8",
     "top_subjects.json": "7dac1f8241bc4b59663cc6118fbf4b12849ccc3bae74e90535d2faaec2ac28cd",
     "top_authors.json": "a965360bd1b76add7bbb2de0837b8c8cc08033763dee2c14a375cf2d27eee52b",
