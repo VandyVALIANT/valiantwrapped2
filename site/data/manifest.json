@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211150716-f2c0e0d7",
-  "generated_at": "2026-12-11T15:07:16+00:00",
+  "dataset_version": "20261211151351-f2c0e0d7",
+  "generated_at": "2026-12-11T15:13:51+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -23,7 +23,7 @@
   },
   "features": {
     "top_cited": "coming_soon",
-    "top_journals": "coming_soon",
+    "top_journals": "ready",
     "top_subjects": "coming_soon",
     "dynamic_duos": "coming_soon",
     "music_personality": "coming_soon"
@@ -43,7 +43,7 @@
     "summary.json": "5b612f289c8b09d0bae02e682bc85796da71d234465e3d2868793d32ebecb64a",
     "facts.json": "368c7549a59b387b42c49bc292e5837b00bbaebdae2c9947fa5169175d167da6",
     "top_cited.json": "c540c9c81301199e0cfe7f2c2268656f271a1756652b35a54a6a41c321e8e48c",
-    "top_journals.json": "b899721475b8d7dbcc6906dc55a64df2692cf3232e9c2d7119967999f76e5d2b",
+    "top_journals.json": "2dfa729dc2a331bd8d67d7026900de303add64a79a27bffe8cf13b961a6314b4",
     "top_subjects.json": "a8c2b6e6da15eb56e39f80d3a12e8612fca58e50be428b65427b48fc12e9e647",
     "dynamic_duos.json": "b37022232450d3db476b39130e7abb1be3c2bc5b864544de6dd461b0e132b280",
     "music_personality.json": "c97e1440dba2cc4a827103cfa5cb9c328165ffce542f358d0ccb413e3ff42852"

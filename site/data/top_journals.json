@@ -1,4 +1,78 @@
 {
-  "status": "coming_soon",
-  "title": "Top 5 journals"
+  "status": "ready",
+  "title": "Top 5 journals",
+  "year": 2026,
+  "journals": {
+    "items": [
+      {
+        "name": "Alzheimer's and Dementia",
+        "papers": 5,
+        "citations": 0,
+        "rank": 1,
+        "share": 0.0394
+      },
+      {
+        "name": "Astronomy and Astrophysics",
+        "papers": 4,
+        "citations": 0,
+        "rank": 2,
+        "share": 0.0315
+      },
+      {
+        "name": "Journal of the American College of Radiology",
+        "papers": 4,
+        "citations": 9,
+        "rank": 2,
+        "share": 0.0315
+      },
+      {
+        "name": "Magnetic Resonance in Medicine",
+        "papers": 4,
+        "citations": 3,
+        "rank": 2,
+        "share": 0.0315
+      },
+      {
+        "name": "American Journal of Human Genetics",
+        "papers": 3,
+        "citations": 2,
+        "rank": 5,
+        "share": 0.0236
+      }
+    ],
+    "papers": 127,
+    "distinct": 96,
+    "missing_source": 0,
+    "tied_beyond": 5
+  },
+  "conferences": {
+    "items": [
+      {
+        "name": "Lecture Notes in Computer Science",
+        "papers": 9,
+        "citations": 3,
+        "rank": 1,
+        "share": 0.5
+      },
+      {
+        "name": "AIAA Science and Technology Forum and Exposition, AIAA SciTech Forum 2026",
+        "papers": 5,
+        "citations": 1,
+        "rank": 2,
+        "share": 0.2778
+      },
+      {
+        "name": "Proceedings of the AAAI Conference on Artificial Intelligence",
+        "papers": 4,
+        "citations": 0,
+        "rank": 3,
+        "share": 0.2222
+      }
+    ],
+    "papers": 18,
+    "distinct": 3,
+    "missing_source": 0,
+    "tied_beyond": 0
+  },
+  "note": "Counts unique papers per Source title. Journal list: all document types except conference papers, conference reviews, books and book chapters. Conference venues are listed separately. Share is out of journal (or conference) papers that have a Source title; papers without one are left out. Citations are Scopus counts as of the export date, each paper counted once."
 }
