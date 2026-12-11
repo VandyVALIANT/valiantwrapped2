@@ -1,4 +1,109 @@
 {
-  "status": "coming_soon",
-  "title": "VALIANT's music personality"
+  "status": "ready",
+  "title": "VALIANT's music personality",
+  "genre": "Indie Folk Collective",
+  "genre_id": "indie_folk",
+  "artist": "The Open Doors",
+  "tagline": "Songs for everyone, played on every porch in town.",
+  "bio": "The Open Doors dropped 485 tracks in 2026, about 9.3 a week, for a steady 153 BPM. 80% of the catalog is free to stream, so anyone can pull up a chair.",
+  "bpm": 153,
+  "traits": [
+    {
+      "id": "tempo",
+      "label": "Tempo",
+      "score": 0.6218,
+      "value": 9.33,
+      "display": "9.3 papers a week",
+      "detail": "485 papers divided by 52 weeks. 15 or more a week scores 100."
+    },
+    {
+      "id": "ensemble",
+      "label": "Ensemble size",
+      "score": 0.5943,
+      "value": 10,
+      "display": "10 authors on a typical paper",
+      "detail": "Median author count over the 485 papers that list authors. Log scale from 2 (scores 0) to 30 (scores 100)."
+    },
+    {
+      "id": "openness",
+      "label": "Free to stream",
+      "score": 0.8041,
+      "value": 0.8041,
+      "display": "80% open access",
+      "detail": "390 of 485 papers have an open access label in Scopus. A blank label counts as not open."
+    },
+    {
+      "id": "buzz",
+      "label": "Buzz",
+      "score": 0.3856,
+      "value": 0.3856,
+      "display": "39% already cited",
+      "detail": "187 of 485 papers cited at least once by the export date. A blank citation count counts as 0. Young papers have had little time to be cited."
+    },
+    {
+      "id": "range",
+      "label": "Range",
+      "score": 0.5175,
+      "value": 0.5175,
+      "display": "251 different venues",
+      "detail": "251 distinct journals and conferences for 485 papers with a source title. 100 means every paper went somewhere new."
+    },
+    {
+      "id": "stage",
+      "label": "Live shows",
+      "score": 0.4866,
+      "value": 0.2433,
+      "display": "24% conference papers",
+      "detail": "118 of 485 papers are conference papers or reviews. Half or more scores 100. A blank document type counts as not a conference paper."
+    },
+    {
+      "id": "harmony",
+      "label": "Harmony",
+      "score": 0.5412,
+      "value": 0.2165,
+      "display": "22% with 2+ members",
+      "detail": "105 of 485 papers have two or more VALIANT members as coauthors (matched by roster Scopus ID). 40% or more scores 100."
+    }
+  ],
+  "unavailable_traits": [],
+  "genre_scores": [
+    {
+      "id": "indie_folk",
+      "genre": "Indie Folk Collective",
+      "score": 0.5314
+    },
+    {
+      "id": "symphonic",
+      "genre": "Symphonic Orchestra",
+      "score": 0.3516
+    },
+    {
+      "id": "stadium_rock",
+      "genre": "Stadium Rock",
+      "score": -0.0127
+    },
+    {
+      "id": "jazz_fusion",
+      "genre": "Jazz Fusion",
+      "score": -0.0181
+    },
+    {
+      "id": "festival_electronic",
+      "genre": "Festival Electronica",
+      "score": -0.0194
+    },
+    {
+      "id": "lofi",
+      "genre": "Lo-fi Study Beats",
+      "score": -0.1158
+    }
+  ],
+  "denominator": "485 unique 2026 publications",
+  "method": "Each trait is scored 0-100 from fixed anchors. Each genre weights a few traits up or down, and the genre whose weights best fit the scores wins. Text comes from fixed templates; no AI.",
+  "album": {
+    "title": "Diffusion MRI",
+    "keyword": "Diffusion MRI",
+    "papers": 14,
+    "note": "Most common author keyword, counted once per paper. Papers without keywords are left out."
+  }
 }

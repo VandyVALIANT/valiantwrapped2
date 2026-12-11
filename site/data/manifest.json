@@ -1,52 +1,45 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211151458-f2c0e0d7",
-  "generated_at": "2026-12-11T15:14:58+00:00",
+  "dataset_version": "20261211152425-cda909f6",
+  "generated_at": "2026-12-11T15:24:25+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
-    "export_date": "2026-04-15",
+    "export_date": "2026-12-11",
     "files": [
       {
-        "name": "scopus_export_2026-04_from_valiantwrapped.csv",
-        "sha256": "011370c7537cde5a3463aeb65bb8d832cda83e5365eb8999e4ae12e01ad49018",
-        "rows": 6320
+        "name": "scopus_2026_full_2026-12-11.csv",
+        "sha256": "cffb43eff3b4835f940daad6b410a17bd820b6b249cf080387827eba23dbceb0",
+        "rows": 494
       }
     ]
   },
   "counts": {
-    "rows_read": 6320,
+    "rows_read": 494,
     "duplicate_eids": 0,
-    "duplicate_dois": 6,
-    "publications": 146
+    "duplicate_dois": 0,
+    "publications": 485
   },
   "features": {
-    "top_cited": "coming_soon",
-    "top_journals": "coming_soon",
+    "top_cited": "ready",
+    "top_journals": "ready",
     "top_subjects": "ready",
-    "dynamic_duos": "coming_soon",
-    "music_personality": "coming_soon"
+    "dynamic_duos": "ready",
+    "music_personality": "ready"
   },
   "warnings": [
-    "Optional column 'Affiliations' not in export; metrics that need it are skipped.",
-    "2-s2.0-105022180964 has the same DOI (10.1001/jamanetworkopen.2025.44086) as 2-s2.0-105022234665; counted once.",
-    "2-s2.0-85176304030 has the same DOI (10.1364/cleo_fs.2023.fth4c.1) as 2-s2.0-85190985896; counted once.",
-    "2-s2.0-85078648332 has the same DOI (10.1016/b978-0-12-801238-3.65482-x) as 2-s2.0-85174111170; counted once.",
-    "2-s2.0-85030751664 has the same DOI (10.1145/3119881.3119889) as 2-s2.0-85056780622; counted once.",
-    "2-s2.0-84855659071 has the same DOI (10.1145/2077451.2077486) as 2-s2.0-84855682419; counted once.",
-    "2-s2.0-85149085659 has the same DOI (10.1016/b978-012088592-3/50055-4) as 2-s2.0-84883929466; counted once.",
-    "6167 publications not from 2026 were left out.",
-    "1 publications of excluded document types were left out.",
-    "top_subjects: 5 of 146 papers matched no subject theme."
+    "Optional column 'Publisher' not in export; metrics that need it are skipped.",
+    "9 publications of excluded document types were left out.",
+    "top_subjects: 11 of 485 papers matched no subject theme."
   ],
   "files": {
-    "summary.json": "5b612f289c8b09d0bae02e682bc85796da71d234465e3d2868793d32ebecb64a",
-    "facts.json": "368c7549a59b387b42c49bc292e5837b00bbaebdae2c9947fa5169175d167da6",
-    "top_cited.json": "c540c9c81301199e0cfe7f2c2268656f271a1756652b35a54a6a41c321e8e48c",
-    "top_journals.json": "b899721475b8d7dbcc6906dc55a64df2692cf3232e9c2d7119967999f76e5d2b",
-    "top_subjects.json": "e88d037a4870aa8fa543b558e05cbc03e1f47335ec6dfe5e2d496b009b33728a",
-    "dynamic_duos.json": "b37022232450d3db476b39130e7abb1be3c2bc5b864544de6dd461b0e132b280",
-    "music_personality.json": "c97e1440dba2cc4a827103cfa5cb9c328165ffce542f358d0ccb413e3ff42852"
+    "summary.json": "8d7e23d9a766a1b8f8da25ed7183e719c8a0c9fc8222cf530711f5192fe86c56",
+    "facts.json": "62e7fc40d7767f38d720afc5e50d81052c3c3af0613ebb908ea5b7de859a97fc",
+    "top_cited.json": "c6cd90ecac02cf24f65cbb0550524edc68cbe58317decab0d1ce87791bfe8959",
+    "top_journals.json": "3104daf90b06ed6a434c5038d1195a21045e8daf262a43789f6809b7485a0d02",
+    "top_subjects.json": "e48d16bfef921c70428e86bc82090bfe27f57a657037bfe409dad273e2a8dd73",
+    "dynamic_duos.json": "3ee6a8696555246b5296004aed9eaaffa6f340f2d888f9aa2062d189db787550",
+    "music_personality.json": "e0317388a9a58d471ae8745df728dc2b2fc2a0c8a10f4140ec639aa187d6d710"
   }
 }
