@@ -1,4 +1,55 @@
 {
-  "status": "coming_soon",
-  "title": "Dynamic duos"
+  "status": "ready",
+  "title": "Dynamic duos",
+  "duos": [
+    {
+      "rank": 1,
+      "members": [
+        "Bennett Landman",
+        "Kurt Schilling"
+      ],
+      "papers": 4,
+      "citations": 0
+    },
+    {
+      "rank": 2,
+      "members": [
+        "Bennett Landman",
+        "Michael Kim"
+      ],
+      "papers": 3,
+      "citations": 1
+    },
+    {
+      "rank": 3,
+      "members": [
+        "Catie Chang",
+        "Roza Bayrak"
+      ],
+      "papers": 3,
+      "citations": 0
+    },
+    {
+      "rank": 4,
+      "members": [
+        "Catie Chang",
+        "Yamin Li"
+      ],
+      "papers": 3,
+      "citations": 0
+    },
+    {
+      "rank": 5,
+      "members": [
+        "Roza Bayrak",
+        "Yamin Li"
+      ],
+      "papers": 3,
+      "citations": 0
+    }
+  ],
+  "distinct_pairs": 133,
+  "multi_member_publications": 23,
+  "tied_beyond_cutoff": 0,
+  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Out of 23 papers with two or more members."
 }
