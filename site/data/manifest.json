@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211151327-f2c0e0d7",
-  "generated_at": "2026-12-11T15:13:27+00:00",
+  "dataset_version": "20261211151736-cda909f6",
+  "generated_at": "2026-12-11T15:17:36+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
-    "export_date": "2026-04",
+    "export_date": "2026-12-11",
     "files": [
       {
-        "name": "scopus_export_2026-04_from_valiantwrapped.csv",
-        "sha256": "011370c7537cde5a3463aeb65bb8d832cda83e5365eb8999e4ae12e01ad49018",
-        "rows": 6320
+        "name": "scopus_2026_full_2026-12-11.csv",
+        "sha256": "cffb43eff3b4835f940daad6b410a17bd820b6b249cf080387827eba23dbceb0",
+        "rows": 494
       }
     ]
   },
   "counts": {
-    "rows_read": 6320,
+    "rows_read": 494,
     "duplicate_eids": 0,
-    "duplicate_dois": 6,
-    "publications": 146
+    "duplicate_dois": 0,
+    "publications": 485
   },
   "features": {
     "top_cited": "ready",
@@ -29,20 +29,14 @@
     "music_personality": "coming_soon"
   },
   "warnings": [
-    "Optional column 'Affiliations' not in export; metrics that need it are skipped.",
-    "2-s2.0-105022180964 has the same DOI (10.1001/jamanetworkopen.2025.44086) as 2-s2.0-105022234665; counted once.",
-    "2-s2.0-85176304030 has the same DOI (10.1364/cleo_fs.2023.fth4c.1) as 2-s2.0-85190985896; counted once.",
-    "2-s2.0-85078648332 has the same DOI (10.1016/b978-0-12-801238-3.65482-x) as 2-s2.0-85174111170; counted once.",
-    "2-s2.0-85030751664 has the same DOI (10.1145/3119881.3119889) as 2-s2.0-85056780622; counted once.",
-    "2-s2.0-84855659071 has the same DOI (10.1145/2077451.2077486) as 2-s2.0-84855682419; counted once.",
-    "2-s2.0-85149085659 has the same DOI (10.1016/b978-012088592-3/50055-4) as 2-s2.0-84883929466; counted once.",
-    "6167 publications not from 2026 were left out.",
-    "1 publications of excluded document types were left out."
+    "Optional column 'Publisher' not in export; metrics that need it are skipped.",
+    "9 publications of excluded document types were left out.",
+    "3 publications have no author matching a roster Scopus ID."
   ],
   "files": {
-    "summary.json": "5b612f289c8b09d0bae02e682bc85796da71d234465e3d2868793d32ebecb64a",
-    "facts.json": "368c7549a59b387b42c49bc292e5837b00bbaebdae2c9947fa5169175d167da6",
-    "top_cited.json": "861d7226e008d5effdd93fff2fd11cb6a0eeec96e6cb3fd71ff8cbffafe6aa5f",
+    "summary.json": "f4f91f83b65699cab506b09f9a720f803e8cd4eb179a0af0d1b4150a15ff1e6d",
+    "facts.json": "1c92020c10e60965b8f6008a1d3693f76f2d71881424e9bbf5155385bb39e63e",
+    "top_cited.json": "c6cd90ecac02cf24f65cbb0550524edc68cbe58317decab0d1ce87791bfe8959",
     "top_journals.json": "b899721475b8d7dbcc6906dc55a64df2692cf3232e9c2d7119967999f76e5d2b",
     "top_subjects.json": "a8c2b6e6da15eb56e39f80d3a12e8612fca58e50be428b65427b48fc12e9e647",
     "dynamic_duos.json": "b37022232450d3db476b39130e7abb1be3c2bc5b864544de6dd461b0e132b280",
