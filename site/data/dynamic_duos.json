@@ -6,50 +6,50 @@
       "rank": 1,
       "members": [
         "Bennett Landman",
-        "Kurt Schilling"
+        "Michael Kim"
       ],
-      "papers": 4,
-      "citations": 0
+      "papers": 23,
+      "citations": 13
     },
     {
       "rank": 2,
       "members": [
         "Bennett Landman",
-        "Michael Kim"
+        "Kurt Schilling"
       ],
-      "papers": 3,
-      "citations": 1
+      "papers": 19,
+      "citations": 14
     },
     {
       "rank": 3,
       "members": [
-        "Catie Chang",
-        "Roza Bayrak"
+        "Bennett Landman",
+        "Gaurav Rudravaram"
       ],
-      "papers": 3,
-      "citations": 0
+      "papers": 17,
+      "citations": 12
     },
     {
       "rank": 4,
       "members": [
-        "Catie Chang",
-        "Yamin Li"
+        "Gaurav Rudravaram",
+        "Michael Kim"
       ],
-      "papers": 3,
-      "citations": 0
+      "papers": 15,
+      "citations": 12
     },
     {
       "rank": 5,
       "members": [
-        "Roza Bayrak",
-        "Yamin Li"
+        "Kurt Schilling",
+        "Michael Kim"
       ],
-      "papers": 3,
-      "citations": 0
+      "papers": 14,
+      "citations": 12
     }
   ],
-  "distinct_pairs": 133,
-  "multi_member_publications": 23,
+  "distinct_pairs": 443,
+  "multi_member_publications": 104,
   "tied_beyond_cutoff": 0,
-  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Out of 23 papers with two or more members."
+  "note": "Pairs of VALIANT roster members, matched by Scopus author ID, ranked by papers written together this year, then by those papers' combined citations. Each paper counts once per pair. Out of 104 papers with two or more members."
 }
