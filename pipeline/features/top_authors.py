@@ -1,6 +1,9 @@
-"""Top authors, with Dynamic duos and Terrific trios as subsections.
+"""Top authors: Top publishers and Top cited authors, then Dynamic duos and Terrific trios.
 
-- Top authors: VALIANT members ranked by the research papers they authored this year.
+- Top publishers: VALIANT members ranked by the research papers they authored this year.
+- Top cited authors: VALIANT members ranked by the citations those research papers have so
+  far (sum of Scopus "Cited by" over each member's distinct papers, as of the export date).
+  Ties go to more papers, then name. Members with 0 citations are not listed.
 - Dynamic duos: pairs of members ranked by research papers written together.
 - Terrific trios: groups of three members ranked by research papers all three wrote together.
 
@@ -12,7 +15,7 @@ Rules shared by all three lists:
   see pipeline/doctypes.py).
 - Each deduplicated paper counts once per member or group. A paper with k members adds one
   paper to each of its k authors, k*(k-1)/2 pairs and k*(k-1)*(k-2)/6 trios.
-- Ties on paper count are broken by combined citations (the sum of Scopus "Cited by" over the
+- Except for Top cited authors, ties on paper count are broken by combined citations (the sum of Scopus "Cited by" over the
   distinct papers counted), then alphabetically by name so output is stable.
 - Denominators: research papers with at least one, two or three roster members. Authors
   without a Scopus ID in the roster can't be matched and are left out.
@@ -31,7 +34,7 @@ NAME = "top_authors"
 TITLE = "Top authors"
 
 
-def _rank(ctx: BuildContext, size: int) -> dict:
+def _rank(ctx: BuildContext, size: int, by_citations: bool = False) -> dict:
     roster = ctx.roster
     papers: dict[tuple[str, ...], int] = {}
     citations: dict[tuple[str, ...], int] = {}
@@ -48,12 +51,18 @@ def _rank(ctx: BuildContext, size: int) -> dict:
     def names(group: tuple[str, ...]) -> list[str]:
         return sorted(roster.by_record_id[rid].display_name for rid in group)
 
-    ranked = sorted(papers, key=lambda g: (-papers[g], -citations[g], names(g)))
+    if by_citations:
+        ranked = sorted((g for g in papers if citations[g] > 0),
+                        key=lambda g: (-citations[g], -papers[g], names(g)))
+        tie_key = lambda g: (citations[g], papers[g])  # noqa: E731
+    else:
+        ranked = sorted(papers, key=lambda g: (-papers[g], -citations[g], names(g)))
+        tie_key = lambda g: (papers[g], citations[g])  # noqa: E731
     top = ranked[: ctx.top_n]
     tied_out = 0
     if top:
-        cutoff = papers[top[-1]], citations[top[-1]]
-        tied_out = sum(1 for g in ranked[ctx.top_n:] if (papers[g], citations[g]) == cutoff)
+        cutoff = tie_key(top[-1])
+        tied_out = sum(1 for g in ranked[ctx.top_n:] if tie_key(g) == cutoff)
     return {
         "entries": [
             {"rank": i, "members": names(g), "papers": papers[g], "citations": citations[g]}
@@ -73,8 +82,9 @@ def build(ctx: BuildContext) -> dict:
             "reason": "No member roster was supplied, so authors can't be matched to VALIANT members.",
         }
 
-    authors, duos, trios = _rank(ctx, 1), _rank(ctx, 2), _rank(ctx, 3)
-    if not authors["entries"]:
+    publishers, cited = _rank(ctx, 1), _rank(ctx, 1, by_citations=True)
+    duos, trios = _rank(ctx, 2), _rank(ctx, 3)
+    if not publishers["entries"]:
         return {
             "status": "unavailable",
             "title": TITLE,
@@ -84,12 +94,20 @@ def build(ctx: BuildContext) -> dict:
     return {
         "status": "ready",
         "title": TITLE,
-        "authors": {
-            "title": "Top authors",
-            **authors,
+        "publishers": {
+            "title": "Top publishers",
+            **publishers,
             "note": "VALIANT roster members, matched by Scopus author ID, ranked by research papers "
                     "they authored this year, then by those papers' combined citations. "
                     "Research papers only: editorials, notes and letters are left out.",
+        },
+        "cited": {
+            "title": "Top cited authors",
+            **cited,
+            "note": "VALIANT roster members ranked by Scopus citations so far on the research papers "
+                    "they authored this year, summed over each member's distinct papers; ties go to "
+                    "more papers. A paper by several members counts in full for each of them. "
+                    "Members with no citations yet are not listed.",
         },
         "duos": {
             "title": "Dynamic duos",

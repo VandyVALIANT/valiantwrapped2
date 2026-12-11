@@ -1,5 +1,5 @@
-// Section for data/top_authors.json: top VALIANT authors, then Dynamic duos and Terrific trios.
-// Renders three slides that share the "Top authors" eyebrow.
+// Section for data/top_authors.json: Top publishers, Top cited authors, Dynamic duos, Terrific trios.
+// Renders four slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, slide } from "../util.js";
 
 export const NAME = "top_authors";
@@ -15,7 +15,15 @@ function names(members) {
   return out;
 }
 
-function row(d, together) {
+function row(d, together, citedFirst) {
+  if (citedFirst) {
+    return el("li", { class: "duo" },
+      el("span", { class: "duo-rank", "aria-hidden": "true" }, `#${d.rank}`),
+      el("span", { class: "duo-names" }, ...names(d.members)),
+      el("span", { class: "duo-stats" },
+        el("strong", {}, plural(d.citations, "citation", "citations")),
+        ` · ${plural(d.papers, "paper", "papers")}`));
+  }
   return el("li", { class: "duo" },
     el("span", { class: "duo-rank", "aria-hidden": "true" }, `#${d.rank}`),
     el("span", { class: "duo-names" }, ...names(d.members)),
@@ -24,7 +32,7 @@ function row(d, together) {
       d.citations ? ` · ${plural(d.citations, "citation", "citations")}` : ""));
 }
 
-function list(id, eyebrow, block, lede, together) {
+function list(id, eyebrow, block, lede, together, citedFirst = false) {
   if (!block.entries.length) {
     return slide(id, eyebrow, block.title,
       el("p", { class: "lede" }, `No research paper this year had enough VALIANT members on it for this list.`));
@@ -34,7 +42,7 @@ function list(id, eyebrow, block, lede, together) {
     : "";
   return slide(id, eyebrow, block.title,
     el("p", { class: "lede" }, lede),
-    el("ol", { class: "duos" }, ...block.entries.map((d) => row(d, together))),
+    el("ol", { class: "duos" }, ...block.entries.map((d) => row(d, together, citedFirst))),
     el("p", { class: "duos-note" }, block.note + tied));
 }
 
@@ -44,11 +52,14 @@ export function render(data) {
     return slide(NAME, "Top authors", title, el("p", { class: "lede" }, data.reason));
   }
   if (data?.status !== "ready") return slide(NAME, "Top authors", title, comingSoon(title));
-  const { authors, duos, trios } = data;
+  const { publishers, cited, duos, trios } = data;
   return [
-    list(NAME, "Top authors", authors,
-      `The VALIANT members on the most research papers this year, out of ${plural(authors.publications,
+    list(NAME, "Top authors · Most papers", publishers,
+      `The VALIANT members on the most research papers this year, out of ${plural(publishers.publications,
         "research paper", "research papers")} with a VALIANT author.`, false),
+    list("top_cited_authors", "Top authors · Most cited", cited,
+      `The VALIANT members whose research papers from this year have been cited the most so far, out of ${plural(
+        cited.publications, "research paper", "research papers")} with a VALIANT author.`, false, true),
     list("dynamic_duos", "Top authors · Better together", duos,
       `The VALIANT pairs who wrote the most research papers together, out of ${plural(duos.publications,
         "research paper", "research papers")} with two or more members.`, true),

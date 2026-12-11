@@ -1,8 +1,8 @@
 {
   "status": "ready",
   "title": "Top authors",
-  "authors": {
-    "title": "Top authors",
+  "publishers": {
+    "title": "Top publishers",
     "entries": [
       {
         "rank": 1,
@@ -49,6 +49,55 @@
     "publications": 461,
     "tied_beyond_cutoff": 0,
     "note": "VALIANT roster members, matched by Scopus author ID, ranked by research papers they authored this year, then by those papers' combined citations. Research papers only: editorials, notes and letters are left out."
+  },
+  "cited": {
+    "title": "Top cited authors",
+    "entries": [
+      {
+        "rank": 1,
+        "members": [
+          "Keivan Stassun"
+        ],
+        "papers": 40,
+        "citations": 161
+      },
+      {
+        "rank": 2,
+        "members": [
+          "Fabien Maldonado"
+        ],
+        "papers": 30,
+        "citations": 106
+      },
+      {
+        "rank": 3,
+        "members": [
+          "Soheil Kolouri"
+        ],
+        "papers": 9,
+        "citations": 56
+      },
+      {
+        "rank": 4,
+        "members": [
+          "Bennett Landman"
+        ],
+        "papers": 61,
+        "citations": 39
+      },
+      {
+        "rank": 5,
+        "members": [
+          "Kurt Schilling"
+        ],
+        "papers": 32,
+        "citations": 37
+      }
+    ],
+    "distinct": 89,
+    "publications": 461,
+    "tied_beyond_cutoff": 0,
+    "note": "VALIANT roster members ranked by Scopus citations so far on the research papers they authored this year, summed over each member's distinct papers; ties go to more papers. A paper by several members counts in full for each of them. Members with no citations yet are not listed."
   },
   "duos": {
     "title": "Dynamic duos",
