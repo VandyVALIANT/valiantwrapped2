@@ -12,7 +12,6 @@ const EYEBROW = "What we studied";
 const COLORS = ["#d28e05", "#338ced", "#e76624", "#9887ef", "#00a888"];
 
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 export function render(data) {
   const title = data?.title || NAME;
@@ -33,25 +32,24 @@ function chordSlide(data, title) {
   const chartNode = el("div", { class: "chart subjects-chord", role: "img",
     "aria-label": `Chord diagram of how the top ${items.length} themes share papers. ` +
       overlap.pairs.map((p) => `${p.a} and ${p.b}: ${p.count} papers`).join("; ") + "." });
+  // Details open in this panel (beside the diagram on desktop, under it on phones) instead of a
+  // floating tooltip, so they never cover the diagram. Same look as the co-authorship ring's card.
+  const panel = el("div", { class: "network-card subjects-card", "aria-live": "polite", hidden: "" });
+  const ctl = panelControls(panel, chartNode, data);
 
   const legend = el("ol", { class: "subjects-legend" }, ...items.map((d, i) => {
     const li = el("li", { tabindex: "0", "data-name": d.name },
       el("span", { class: "swatch", style: `background:${color.get(d.name)}`, "aria-hidden": "true" }),
       el("span", { class: "subjects-legend-name" }, d.name),
-      el("span", { class: "subjects-legend-count" }, `${fmt(d.count)} papers`, el("small", {}, ` ${pct(d.share)}`)),
-      el("span", { class: "subjects-legend-only" },
-        d.count - d.only === 0 ? "No papers shared with the other four"
-          : `${fmt(d.count - d.only)} shared with another top theme`));
-    const on = () => focusTheme(chartNode, i, true);
-    const off = () => focusTheme(chartNode, i, false);
-    li.addEventListener("mouseenter", on);
-    li.addEventListener("focus", on);
-    li.addEventListener("mouseleave", off);
-    li.addEventListener("blur", off);
+      el("span", { class: "subjects-legend-count" }, `${fmt(d.count)} papers`, el("small", {}, ` ${pct(d.share)}`)));
+    li.addEventListener("mouseenter", () => ctl.hoverTheme(i));
+    li.addEventListener("mouseleave", () => ctl.leaveTheme(i));
+    li.addEventListener("focus", () => ctl.pinTheme(i));
+    li.addEventListener("click", () => ctl.pinTheme(i));
     return li;
   }));
 
-  drawWhenVisible(chartNode, () => drawChord(chartNode, data, color));
+  drawWhenVisible(chartNode, () => { drawChord(chartNode, data, color); ctl.attach(); });
   return slide(NAME, EYEBROW, title,
     el("div", { class: "subjects-overlap" },
       el("p", { class: "subjects-lede" },
@@ -61,52 +59,92 @@ function chordSlide(data, title) {
         ` are both ${top.a.toLowerCase()} and ${top.b.toLowerCase()}.`),
       chartNode,
       el("div", { class: "subjects-side" },
+        panel,
         legend,
         el("p", { class: "section-note" },
           `Each arc is a theme and each ribbon the papers two themes share; wider means more. ` +
-          `Hover over or tap the diagram for counts. ${fmt(overlap.multi)} of the ${fmt(overlap.papers)} papers ` +
+          `Hover over or tap a theme or ribbon for counts. ${fmt(overlap.multi)} of the ${fmt(overlap.papers)} papers ` +
           `in these five themes are in two or more. ${data.note || ""}`))));
 }
 
-function focusTheme(chartNode, index, on) {
-  const chart = window.echarts?.getInstanceByDom(chartNode);
-  if (!chart) return;
-  chart.dispatchAction({ type: on ? "highlight" : "downplay", seriesIndex: 0, dataType: "node", dataIndex: index });
-  chart.dispatchAction(on ? { type: "showTip", seriesIndex: 0, dataType: "node", dataIndex: index } : { type: "hideTip" });
+// Fills the detail panel. Hovering shows a theme or ribbon; a click or tap pins it (and keeps the
+// diagram highlighted) until another click, a tap on empty space, or the × button.
+function panelControls(panel, chartNode, data) {
+  const { items, overlap } = data;
+  const close = el("button", { type: "button", class: "card-close", "aria-label": "Close" }, "×");
+  const body = el("div", { class: "card-body" });
+  panel.append(close, body);
+  const chart = () => window.echarts?.getInstanceByDom(chartNode);
+  let pinned = null; // {dataType, dataIndex}
+
+  const themeCard = (d) => {
+    const shared = overlap.pairs.filter((p) => p.a === d.name || p.b === d.name)
+      .map((p) => [p.a === d.name ? p.b : p.a, p.count]);
+    return [
+      el("p", { class: "card-title" }, el("strong", {}, d.name), " ",
+        el("span", { class: "card-meta" }, `· ${plural(d.count, "paper", "papers")} (${pct(d.share)})`)),
+      el("p", { class: "card-label" }, "Papers shared with"),
+      el("table", {}, el("tbody", {}, ...shared.map(([other, n]) =>
+        el("tr", {}, el("td", {}, other), el("td", { class: "card-count" }, plural(n, "paper", "papers")))))),
+      el("p", { class: "card-meta subjects-card-alone" }, `${plural(d.only, "paper", "papers")} in this theme alone`),
+    ];
+  };
+  const ribbonCard = (a, b, n) => [
+    el("p", { class: "card-title" }, el("strong", {}, plural(n, "paper", "papers")), " are both"),
+    el("p", { class: "subjects-card-pair" }, a, el("span", { class: "card-meta" }, " and "), b),
+  ];
+  const open = (content) => { body.replaceChildren(...content); panel.hidden = false; };
+  const show = (p) => {
+    if (p.dataType === "edge") open(ribbonCard(p.data.source, p.data.target, p.data.value));
+    else open(themeCard(items[p.dataIndex]));
+  };
+  const unpin = () => {
+    if (pinned) chart()?.dispatchAction({ type: "downplay", seriesIndex: 0, ...pinned });
+    pinned = null;
+  };
+  const pin = (p) => {
+    unpin();
+    pinned = { dataType: p.dataType === "edge" ? "edge" : "node", dataIndex: p.dataIndex };
+    chart()?.dispatchAction({ type: "highlight", seriesIndex: 0, ...pinned });
+    show(p);
+  };
+  close.addEventListener("click", () => { unpin(); panel.hidden = true; body.replaceChildren(); });
+
+  return {
+    attach() {
+      const c = chart();
+      if (!c) return;
+      c.on("mouseover", (p) => { if (!pinned) show(p); });
+      c.on("click", (p) => {
+        pin(p);
+        if (chartNode.clientWidth < 520) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      c.getZr().on("click", (e) => { if (!e.target) unpin(); });
+    },
+    hoverTheme(i) {
+      if (pinned) return;
+      chart()?.dispatchAction({ type: "highlight", seriesIndex: 0, dataType: "node", dataIndex: i });
+      open(themeCard(items[i]));
+    },
+    leaveTheme(i) {
+      if (!pinned) chart()?.dispatchAction({ type: "downplay", seriesIndex: 0, dataType: "node", dataIndex: i });
+    },
+    pinTheme(i) { pin({ dataType: "node", dataIndex: i }); },
+  };
 }
 
 function drawChord(node, data, color) {
   const css = getComputedStyle(document.documentElement);
   const ink = css.getPropertyValue("--ink").trim();
   const muted = css.getPropertyValue("--ink-muted").trim();
-  const surface = css.getPropertyValue("--surface").trim();
   const bg = css.getPropertyValue("--bg").trim();
   const { items, overlap } = data;
-  const byName = new Map(items.map((d) => [d.name, d]));
   const small = node.clientWidth < 520;
-
-  const nodeTip = (d) => {
-    const pairs = overlap.pairs.filter((p) => p.a === d.name || p.b === d.name)
-      .map((p) => [p.a === d.name ? p.b : p.a, p.count]);
-    const rows = pairs.map(([other, n]) =>
-      `<tr><td style="padding-right:12px">${esc(other)}</td><td style="text-align:right;color:${muted}">${fmt(n)}</td></tr>`).join("");
-    return `<b>${esc(d.name)}</b> <span style="color:${muted}">· ${plural(d.count, "paper", "papers")} (${pct(d.share)})</span>` +
-      `<div style="margin:6px 0 2px;color:${muted};font-size:12px;text-transform:uppercase;letter-spacing:.08em">Papers shared with</div>` +
-      `<table style="border-collapse:collapse">${rows}</table>` +
-      `<div style="color:${muted};margin-top:4px">${plural(d.only, "paper", "papers")} in this theme alone</div>`;
-  };
 
   const chart = window.echarts.init(node, null, { renderer: "svg" });
   chart.setOption({
-    tooltip: {
-      confine: true, backgroundColor: surface, borderColor: "#333", textStyle: { color: ink },
-      extraCssText: "max-width:320px;white-space:normal",
-      formatter: (p) => p.dataType === "edge"
-        ? `<b>${plural(p.data.value, "paper", "papers")}</b> are both<br>${esc(p.data.source)}<br>and ${esc(p.data.target)}`
-        : nodeTip(byName.get(p.name)),
-    },
     series: [{
-      type: "chord", startAngle: 90, padAngle: 3, minAngle: 8,
+      type: "chord", startAngle: 90, padAngle: 3, minAngle: 8, cursor: "pointer",
       left: small ? 8 : 120, right: small ? 8 : 120, top: small ? 8 : 40, bottom: small ? 8 : 40,
       itemStyle: { borderColor: bg, borderWidth: 2, borderRadius: 4 },
       label: { show: !small, position: "outside", color: muted, fontSize: 13, width: 110, overflow: "break" },
