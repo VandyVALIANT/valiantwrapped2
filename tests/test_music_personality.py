@@ -138,8 +138,8 @@ def test_artist_portraits_belong_to_known_genres():
     from pathlib import Path
     covers = Path(__file__).parent.parent / "site" / "img" / "bands"
     ids = {g["id"] for g in mp.GENRES}
-    portraits = sorted(covers.glob("*-artist.svg"))
+    portraits = sorted(covers.glob("*-artist.*"))
     assert portraits, "expected at least one band portrait"
     for f in portraits:
-        assert f.name.removesuffix("-artist.svg") in ids
-        assert "<title" in f.read_text(encoding="utf-8")
+        assert f.suffix == ".jpg" and f.name.removesuffix("-artist.jpg") in ids
+        assert f.stat().st_size < 300_000  # keep the page light
