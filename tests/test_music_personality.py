@@ -71,15 +71,38 @@ def test_genres_follow_the_data():
     assert mp.build(ctx(quiet))["genre_id"] == "lofi"
 
 
-def test_album_is_most_common_keyword_once_per_paper():
+def test_album_tracks_follow_keywords_once_per_paper():
     pubs = [
         pub(1, keywords=["machine learning", "Machine Learning", "MRI"]),
         pub(2, keywords=["MRI"]),
         pub(3, keywords=["machine learning"]),
         pub(4, keywords=["MRI"]),
     ]
-    album = mp.build(ctx(pubs))["album"]
-    assert album == {"title": "MRI", "keyword": "MRI", "papers": 3, "note": album["note"]}
+    data = mp.build(ctx(pubs))
+    album = data["album"]
+    genre = next(g for g in mp.GENRES if g["id"] == data["genre_id"])
+    assert album["title"] == genre["album"] and album["keyword"] == "MRI" and album["papers"] == 3
+    assert [(t["number"], t["title"], t["keyword"], t["papers"]) for t in album["tracks"]] == [
+        (1, genre["album"], "MRI", 3), (2, genre["songs"][0], "Machine Learning", 2)]
+    assert album["with_keywords"] == 4 and "2 most used" in album["note"]
+
+
+def test_every_genre_has_an_album_and_enough_song_titles():
+    for g in mp.GENRES:
+        assert g["album"] and len(g["songs"]) == mp.TRACKS - 1
+        assert len({g["album"], *g["songs"]}) == mp.TRACKS
+
+
+def test_tracklist_caps_at_twelve_and_ties_are_alphabetical():
+    pubs = [pub(i, keywords=[f"topic {chr(97 + k)}" for k in range(15)]) for i in range(3)]
+    tracks = mp.build(ctx(pubs))["album"]["tracks"]
+    assert len(tracks) == mp.TRACKS == 12
+    assert [t["keyword"] for t in tracks[:2]] == ["Topic A", "Topic B"]
+    assert len({t["title"] for t in tracks}) == 12
+
+
+def test_no_keywords_means_no_album():
+    assert "album" not in mp.build(ctx([pub(1), pub(2)]))
 
 
 def test_build_is_deterministic():
@@ -96,3 +119,16 @@ def test_full_year_volume_does_not_max_out_tempo():
 def test_band_names_leave_out_the_center_name():
     for g in mp.GENRES:
         assert "{center}" not in g["artist"] and "VALIANT" not in g["artist"]
+
+
+def test_every_genre_has_a_cover():
+    from pathlib import Path
+    covers = Path(__file__).parent.parent / "site" / "img" / "bands"
+    for g in mp.GENRES:
+        svg = (covers / f"{g['id']}.svg").read_text(encoding="utf-8")
+        assert svg.lstrip().startswith("<svg") and "<title" in svg
+
+
+def test_track_titles_keep_the_most_used_spelling():
+    pubs = [pub(1, keywords=["fMRI"]), pub(2, keywords=["fMRI"]), pub(3, keywords=["fmri"])]
+    assert mp.build(ctx(pubs))["album"]["tracks"][0]["keyword"] == "fMRI"

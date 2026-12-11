@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t">
+  <title id="t">Album cover: bold overlapping circles and a swooping line, like a melody that never takes the same path twice</title>
+  <rect width="400" height="400" fill="#10303a"/>
+  <circle cx="140" cy="150" r="95" fill="#e0703a" opacity=".9"/>
+  <circle cx="250" cy="210" r="110" fill="#cfae70" opacity=".8" style="mix-blend-mode:multiply"/>
+  <circle cx="190" cy="290" r="60" fill="#f5f2ea" opacity=".85"/>
+  <rect x="290" y="40" width="70" height="70" fill="#0a1d24"/>
+  <path d="M30 360 C100 240 160 380 220 270 S330 120 380 210" fill="none" stroke="#0a1d24" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#0a1d24"><circle cx="320" cy="320" r="6"/><circle cx="345" cy="300" r="6"/><circle cx="360" cy="335" r="6"/></g>
+</svg>

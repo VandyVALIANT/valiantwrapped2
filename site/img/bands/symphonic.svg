@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t">
+  <title id="t">Album cover: rows of a concert hall curve around a conductor's baton, with a musical staff rising above</title>
+  <rect width="400" height="400" fill="#1a0f0f"/>
+  <g fill="none" stroke="#cfae70">
+    <path d="M40 330 A160 160 0 0 1 360 330" stroke-width="14" stroke-opacity=".25"/>
+    <path d="M70 330 A130 130 0 0 1 330 330" stroke-width="12" stroke-opacity=".4"/>
+    <path d="M100 330 A100 100 0 0 1 300 330" stroke-width="10" stroke-opacity=".6"/>
+    <path d="M130 330 A70 70 0 0 1 270 330" stroke-width="8" stroke-opacity=".85"/>
+  </g>
+  <g stroke="#f5f2ea" stroke-opacity=".5" stroke-width="1.5">
+    <path d="M30 70 Q200 20 370 70"/><path d="M30 82 Q200 32 370 82"/><path d="M30 94 Q200 44 370 94"/><path d="M30 106 Q200 56 370 106"/><path d="M30 118 Q200 68 370 118"/>
+  </g>
+  <g fill="#cfae70">
+    <ellipse cx="90" cy="96" rx="8" ry="6" transform="rotate(-20 90 96)"/><rect x="96" y="60" width="2.5" height="36"/>
+    <ellipse cx="160" cy="70" rx="8" ry="6" transform="rotate(-20 160 70)"/><rect x="166" y="34" width="2.5" height="36"/>
+    <ellipse cx="240" cy="78" rx="8" ry="6" transform="rotate(-20 240 78)"/><rect x="246" y="42" width="2.5" height="36"/>
+    <ellipse cx="310" cy="92" rx="8" ry="6" transform="rotate(-20 310 92)"/><rect x="316" y="56" width="2.5" height="36"/>
+  </g>
+  <path d="M200 330 L268 180" stroke="#f5f2ea" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="200" cy="330" r="9" fill="#f5f2ea"/>
+  <path d="M268 180 q20 -30 50 -20" fill="none" stroke="#cfae70" stroke-width="2" stroke-dasharray="4 6"/>
+  <rect y="330" width="400" height="70" fill="#0d0808"/>
+</svg>

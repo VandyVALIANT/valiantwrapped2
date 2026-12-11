@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t">
+  <title id="t">Album cover: a desk by a night window with a crescent moon, a lamp, a steaming mug and a stack of papers</title>
+  <rect width="400" height="400" fill="#2a2440"/>
+  <rect x="60" y="40" width="200" height="190" rx="6" fill="#151230"/>
+  <path d="M160 40 V230 M60 135 H260" stroke="#3e3760" stroke-width="8"/>
+  <path d="M215 70 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40Z" fill="#f3e3b0"/>
+  <g fill="#f3e3b0" opacity=".7"><circle cx="90" cy="70" r="1.6"/><circle cx="125" cy="100" r="1.2"/><circle cx="95" cy="180" r="1.4"/><circle cx="230" cy="190" r="1.2"/></g>
+  <rect y="280" width="400" height="120" fill="#4a3428"/>
+  <rect y="276" width="400" height="8" fill="#5e4433"/>
+  <!-- lamp -->
+  <path d="M310 276 V170 L280 140" fill="none" stroke="#1a1626" stroke-width="6"/>
+  <path d="M250 150 L300 120 L312 150Z" fill="#cfae70"/>
+  <path d="M256 150 L312 150 L340 276 H200Z" fill="#ffe3a0" opacity=".18"/>
+  <!-- papers -->
+  <g fill="#efe8d8" stroke="#b7ab92" stroke-width="1"><rect x="70" y="256" width="110" height="10" transform="rotate(-2 125 261)"/><rect x="66" y="264" width="110" height="10"/><rect x="72" y="244" width="110" height="10" transform="rotate(3 127 249)"/></g>
+  <!-- mug -->
+  <rect x="210" y="240" width="40" height="38" rx="4" fill="#cfae70"/>
+  <path d="M250 250 h8 a8 8 0 0 1 0 16 h-8" fill="none" stroke="#cfae70" stroke-width="5"/>
+  <path d="M222 230 q-8 -12 0 -24 t0 -24 M238 230 q-8 -12 0 -24 t0 -24" fill="none" stroke="#f5f2ea" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+  <!-- headphones -->
+  <path d="M300 300 a30 30 0 0 1 60 0" fill="none" stroke="#1a1626" stroke-width="6"/>
+  <rect x="292" y="296" width="14" height="22" rx="5" fill="#1a1626"/><rect x="354" y="296" width="14" height="22" rx="5" fill="#1a1626"/>
+</svg>

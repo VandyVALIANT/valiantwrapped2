@@ -25,16 +25,20 @@ export function render(data) {
   }
   if (data?.status !== "ready") return slide(NAME, EYEBROW, title, comingSoon(title));
 
-  const card = el("div", { class: "band-card" },
+  // One hand-drawn SVG cover per genre in site/img/bands/<genre_id>.svg (static, no AI).
+  const cover = el("img", { class: "band-cover", src: `img/bands/${data.genre_id}.svg`,
+    alt: `Album cover for ${data.artist}, ${data.genre}`, width: "400", height: "400" });
+  cover.addEventListener("error", () => cover.remove());
+
+  const card = el("div", { class: "band-card" }, cover, el("div", { class: "band-text" },
     el("p", { class: "band-genre" }, data.genre),
     el("p", { class: "band-artist" }, data.artist),
     el("p", { class: "band-tagline" }, data.tagline),
     el("p", { class: "band-bio" }, data.bio),
     data.album
-      ? el("p", { class: "band-album" }, "Debut album: ",
-          el("strong", {}, `“${data.album.title}”`),
-          ` (the keyword on ${data.album.papers} papers)`)
-      : null);
+      ? el("p", { class: "band-album" }, "Latest release: ",
+          el("strong", {}, `“${data.album.title}”`), " (tracklist on the next slide)")
+      : null));
 
   const missing = data.unavailable_traits?.length
     ? el("p", { class: "trait-detail" }, "Not scored: ",
@@ -47,5 +51,34 @@ export function render(data) {
     missing,
     el("p", { class: "trait-detail" }, `${data.method} Based on ${data.denominator}.`));
 
-  return slide(NAME, EYEBROW, title, card, features);
+  const out = [slide(NAME, EYEBROW, title, card, features)];
+  if (data.album?.tracks?.length) out.push(albumSlide(data));
+  return out;
+}
+
+// "Recently released": the band's album, with the top author keywords as its tracklist.
+function albumSlide(data) {
+  const a = data.album;
+  const cover = el("img", { class: "album-cover", src: `img/bands/${data.genre_id}.svg`,
+    alt: `Cover of “${a.title}” by ${data.artist}`, width: "400", height: "400" });
+  cover.addEventListener("error", () => cover.remove());
+
+  const tracks = el("ol", { class: "tracklist" }, ...a.tracks.map((t) =>
+    el("li", {},
+      el("span", { class: "track-no" }, String(t.number).padStart(2, "0")),
+      el("span", { class: "track-title" }, t.title,
+        t.number === 1 ? el("span", { class: "track-tag" }, "Title track") : null,
+        el("span", { class: "track-source" }, `inspired by ${t.keyword}`)),
+      el("span", { class: "track-len" }, `${t.papers} ${t.papers === 1 ? "paper" : "papers"}`))));
+
+  const info = el("div", { class: "album-info" },
+    el("p", { class: "band-genre" }, "Album"),
+    el("p", { class: "album-title" }, a.title),
+    el("p", { class: "album-meta" },
+      [data.artist, data.year, `${a.tracks.length} tracks`, data.genre].filter(Boolean).join(" · ")),
+    tracks,
+    el("p", { class: "trait-detail" }, a.note));
+
+  return slide(`${NAME}_album`, "Recently released", `New from ${data.artist}`,
+    el("div", { class: "album" }, cover, info));
 }
