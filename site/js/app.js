@@ -8,6 +8,7 @@ import * as topAuthors from "./sections/top_authors.js";
 import * as musicPersonality from "./sections/music_personality.js";
 import * as facts from "./sections/facts.js";
 import * as methodology from "./sections/methodology.js";
+import * as thanks from "./sections/thanks.js";
 import { applyInitialLayout, initNav } from "./nav.js";
 
 applyInitialLayout();
@@ -46,6 +47,8 @@ async function main() {
     ...core.render(summary, ctx),
     ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
     facts.render(factData, ctx),
+    // The thank-you closes the story; "About these numbers" follows as an appendix.
+    thanks.render(summary),
   ];
   const about = el("section", { class: "slide methodology", id: "methodology" }, ...methodology.render(manifest, summary));
   story.append(...slides.filter(Boolean), about);

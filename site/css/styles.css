@@ -254,3 +254,11 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .intro-brand h1 { margin: 0; }
 .intro-logo { flex: none; width: clamp(80px, 16vw, 200px); height: auto; }
 @media (max-height: 560px) { .intro-logo { width: 72px; } }
+
+/* Closing thank-you slide */
+.thanks { align-items: center; text-align: center; }
+.thanks-logo { width: clamp(88px, 14vw, 160px); height: auto; margin-bottom: 1.25rem; }
+.thanks-title { font-size: clamp(3rem, 11vw, 6.5rem); line-height: 1; margin: 0 0 1.25rem; }
+.thanks-lede { font-size: clamp(1.15rem, 2.6vw, 1.6rem); max-width: 34ch; margin: 0 auto 1rem; }
+.thanks-body { color: var(--ink-muted); font-size: clamp(1rem, 2vw, 1.2rem); max-width: 46ch; margin: 0 auto 1.5rem; }
+.thanks-sign { color: var(--accent); font-weight: 700; font-size: clamp(1.1rem, 2.4vw, 1.4rem); margin: 0; }
