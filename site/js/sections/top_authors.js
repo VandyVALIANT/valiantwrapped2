@@ -217,6 +217,9 @@ function drawNetwork(node, net, duos) {
     };
   });
 
+  // Dragging to pan the ring would swallow the swipe that moves to the next slide on touch
+  // screens, so pan and zoom only with a mouse or trackpad. Tapping a name still works.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const chart = window.echarts.init(node, null, { renderer: "canvas" });
   chart.setOption({
     tooltip: {
@@ -227,7 +230,7 @@ function drawNetwork(node, net, duos) {
         : p.data.card,
     },
     series: [{
-      type: "graph", layout: "circular", circular: { rotateLabel: true }, roam: true,
+      type: "graph", layout: "circular", circular: { rotateLabel: true }, roam: !touch,
       left: small ? 88 : 130, right: small ? 88 : 130, top: small ? 80 : 115, bottom: small ? 80 : 115,
       data: nodes, links,
       itemStyle: { color: accent, borderColor: bg, borderWidth: 1 },

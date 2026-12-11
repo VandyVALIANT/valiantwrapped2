@@ -1,9 +1,11 @@
 // Section for data/top_journals.json: top journals by 2026 paper count, conference venues alongside.
-import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
+import { comingSoon, el, fmt, pct, slide } from "../util.js";
 
 export const NAME = "top_journals";
 
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+// One decimal under 10% so close journals (3.8% vs 3.2%) don't all read "3%".
+const sharePct = (x) => (x < 0.1 ? `${(x * 100).toFixed(1)}%` : pct(x));
 
 function venueList(block, kind) {
   const max = Math.max(...block.items.map((v) => v.papers), 1);
@@ -12,14 +14,16 @@ function venueList(block, kind) {
       el("span", { class: "venue-rank", "aria-hidden": "true" }, v.rank),
       el("div", { class: "venue-body" },
         el("div", { class: "venue-head" },
-          el("strong", { class: "venue-name" }, v.name),
-          el("a", { class: "button small", href: googleUrl(v.name), target: "_blank", rel: "noopener",
-            "aria-label": `Search Google for ${v.name}` }, "Google it")),
+          el("strong", { class: "venue-name" }, v.name)),
         el("div", { class: "venue-bar", role: "presentation" },
           el("span", { style: `width:${Math.max(4, (v.papers / max) * 100)}%` })),
         el("p", { class: "venue-meta" },
-          `${plural(v.papers, "paper", "papers")} (${pct(v.share)} of our ${kind} papers)`,
-          v.citations ? ` · ${plural(v.citations, "citation", "citations")} so far` : "")))));
+          plural(v.papers, "paper", "papers"),
+          v.citations ? ` · ${plural(v.citations, "citation", "citations")} so far` : "")),
+      // Share of our journal (or conference) papers, shown big on the right.
+      el("div", { class: "venue-share" },
+        el("span", { class: "value" }, sharePct(v.share)),
+        el("span", { class: "label" }, `of our ${kind} papers`)))));
 }
 
 function tieNote(block, kind) {
