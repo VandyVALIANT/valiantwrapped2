@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "dataset_version": "20261211180359-cda909f6",
-  "generated_at": "2026-12-11T18:03:59+00:00",
+  "dataset_version": "20261211180631-cda909f6",
+  "generated_at": "2026-12-11T18:06:31+00:00",
   "year": 2026,
   "source": {
     "kind": "scopus_csv_export",
@@ -35,7 +35,7 @@
   ],
   "files": {
     "summary.json": "85ea851e740f1f058a5d1defc105a4a4a36229d4cfcb6638e0ff4f62930cb461",
-    "facts.json": "78ae9908043b768906a585f440e9597bad3ac7b59deca2accd30dd08fd4b2a46",
+    "facts.json": "c85a6a50a52449f41fa90a0c93ce00276621ec5c99110ebc23f1496a9dc32db2",
     "top_cited.json": "da5ae1fb76491490c5f0d0ebc752d20c5d089e0fab2f2101e1a2e26c08749c32",
     "top_journals.json": "05f1f748b052a3bff2667002419544d74dcceb1e19b4d57fcf1ac693a4a955b8",
     "top_subjects.json": "f840134c0ce565b23c96a7dd3f613d06fe5fde0a4be76f7b384d477b17b96d1f",
