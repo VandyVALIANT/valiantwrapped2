@@ -91,3 +91,8 @@ def test_full_year_volume_does_not_max_out_tempo():
     traits = {t["id"]: t for t in mp.compute_traits(ctx([pub(i) for i in range(485)]))[0]}
     assert 0.5 < traits["tempo"]["score"] < 0.75
     assert mp.build(ctx([pub(i) for i in range(485)]))["bpm"] == 153
+
+
+def test_band_names_leave_out_the_center_name():
+    for g in mp.GENRES:
+        assert "{center}" not in g["artist"] and "VALIANT" not in g["artist"]
