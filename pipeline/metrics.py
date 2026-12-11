@@ -7,6 +7,7 @@ mix use research papers only, so a two-line editorial doesn't count as a "paper"
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from statistics import mean, median
 
@@ -39,6 +40,38 @@ def counting_rules(ctx: BuildContext) -> list[dict]:
         {"section": "Music personality",
          "counts": "every item for tempo, research papers for the other traits", "n": None},
     ]
+
+
+def _author_name(ctx: BuildContext, pub) -> str:
+    """Single author's name: the roster's display name for a VALIANT member, else Scopus's full name."""
+    if ctx.roster is not None and pub.member_ids:
+        return ctx.roster.by_record_id[pub.member_ids[0]].display_name
+    if pub.author_full_names:
+        full = pub.author_full_names[0].split(" (")[0]  # drop "(Scopus ID)"
+        last, _, first = full.partition(", ")
+        return f"{first} {last}".strip()
+    return pub.authors[0] if pub.authors else ""
+
+
+_MONTH_YEAR = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|"
+                         r"November|December)\s+(\d{4})\b")
+
+
+def conference_month(text: str) -> str:
+    """'17 February 2026 through 19 February 2026' -> 'February 2026' (start month); '' if none."""
+    m = _MONTH_YEAR.search(text or "")
+    return f"{m.group(1)} {m.group(2)}" if m else ""
+
+
+def _paper_brief(pub) -> dict:
+    """Public metadata for a fun-fact card. Scopus exports have no publication date, only the
+    year, so a date is only given for conference papers (the conference's start month)."""
+    out = {"title": pub.title, "doi": pub.doi, "source_title": pub.source_title,
+           "cited_by": pub.cited_by, "year": pub.year}
+    if pub.is_conference and pub.conference_name:
+        out["conference"] = {"name": pub.conference_name, "location": pub.conference_location,
+                             "month": conference_month(pub.conference_date)}
+    return out
 
 
 def summary(ctx: BuildContext) -> dict:
@@ -87,8 +120,11 @@ def summary(ctx: BuildContext) -> dict:
             "max": max(author_counts) if author_counts else 0,
             "solo": len(solo),
             # Titles only (public metadata), for the fun facts' "Google it" buttons.
-            "biggest_paper": {"title": biggest.title, "doi": biggest.doi} if biggest else None,
-            "solo_papers": [{"title": p.title, "doi": p.doi} for p in solo[:3] if p.title],
+            "biggest_paper": (
+                {**_paper_brief(biggest),
+                 "members": len(biggest.member_ids) if ctx.roster is not None else None}
+                if biggest else None),
+            "solo_papers": [{**_paper_brief(p), "author": _author_name(ctx, p)} for p in solo[:3] if p.title],
             "note": "Research papers that list their authors.",
         },
         "distinct_venues": len({p.source_title.lower() for p in research if p.source_title}),
