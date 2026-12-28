@@ -42,10 +42,15 @@ async function main() {
   document.getElementById("intro-year").textContent = summary.year;
   document.title = `VALIANT Wrapped ${summary.year}`;
 
+  // "Go big or go solo" sets up the teamwork slides, so it goes right before "Better together"
+  // (or after the features when that slide isn't there).
+  const featureSlides = FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)).filter(Boolean);
+  const teamworkAt = featureSlides.findIndex((s) => s.id === "teamwork");
+  featureSlides.splice(teamworkAt < 0 ? featureSlides.length : teamworkAt, 0, ...facts.render(factData, ctx));
+
   const slides = [
     ...core.render(summary, ctx),
-    ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
-    ...facts.render(factData, ctx),
+    ...featureSlides,
     // The thank-you closes the story; "About these numbers" is a collapsible section inside it.
     thanks.render(summary, manifest, Object.fromEntries(FEATURES.map((f, i) => [f.NAME, featureData[i]]))),
   ];
