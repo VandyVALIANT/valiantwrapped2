@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .build import build
 from .ingest import ValidationError
+from .stamp import stamp_site
 from .validate import validate_data_dir
 
 
@@ -22,6 +23,10 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, default=Path("site/data"))
     b.add_argument("--export-date", help="Date the Scopus export was made, YYYY-MM-DD")
 
+    s = sub.add_parser("stamp", help="Deploy only: add ?v=<version> to the site's CSS/JS URLs")
+    s.add_argument("--site", type=Path, default=Path("site"))
+    s.add_argument("--version", required=True, help="Usually the commit SHA")
+
     v = sub.add_parser("validate", help="Check a built data folder")
     v.add_argument("--data", type=Path, default=Path("site/data"))
 
@@ -32,6 +37,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Built {m['counts']['publications']} publications -> {args.out} ({m['dataset_version']})")
             for w in m["warnings"]:
                 print(f"  warning: {w}")
+        elif args.cmd == "stamp":
+            n = stamp_site(args.site, args.version)
+            print(f"Stamped {n} files in {args.site} with ?v={args.version}")
         else:
             m = validate_data_dir(args.data)
             print(f"{args.data} OK ({m['dataset_version']}, {len(m['files'])} files)")
