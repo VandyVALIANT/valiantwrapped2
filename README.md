@@ -70,3 +70,15 @@ Then open http://localhost:8000 (opening the file directly won't load the data).
 
 CSV with `record_id, first_name, last_name, scopus, orcid`. `scopus` may hold several IDs
 separated by `;`. Members without a Scopus ID can't be matched.
+
+## Songs on the album slide
+
+`site/audio/<genre_id>/tracks.json` maps song titles to audio files in the same folder, and
+`site/js/player.js` adds a play button to each track that has one. Tracks without a song just
+show no button. Songs come from Pixabay, whose license does not allow passing tracks on as
+standalone files, and this repo is public: commit only short clips, never the full downloads.
+To make a 30-second clip with even loudness and fades:
+
+    ffmpeg -i song.mp3 -t 30 -map_metadata -1 -vn \
+      -af "silenceremove=start_periods=1:start_threshold=-40dB,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.3,afade=t=out:st=27:d=3" \
+      -ar 44100 -b:a 128k 02-porch-song.mp3
