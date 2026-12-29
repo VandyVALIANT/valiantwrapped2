@@ -221,7 +221,7 @@ const say = (text) => el("p", { class: "story-say", "aria-live": "polite" }, tex
 function question(papers, year) {
   let lastCol = -1;
   return interlude("story-question", `What did our ${year} sound like?`,
-    say("Let's play the year back. Every dot is a paper we published."),
+    say("Every dot is a paper we published. Collect the clues along the way, and they'll reveal our fictional music persona."),
     [soundButton()], flock(papers, waveTarget(papers, () => 0.45), { shy: 70 }), {
       cue: `${TOUCH ? "Slide your finger" : "Move your cursor"} across the dots to play them. Turn the sound on to hear it.`,
       demo: (t, w, h) => [w * (0.5 - 0.36 * Math.cos(t * 0.9)), h * (0.5 + 0.05 * Math.sin(t * 2.3))],
@@ -437,18 +437,18 @@ function together(papers, music, year) {
   const clues = ["A steady rhythm", "Songs that blend styles", "Harmony", "A door left open"];
   const on = new Set();
   let level = 0.08;
-  const text = say("You've heard every clue the year left us.");
-  const reveal = el("a", { class: "button story-reveal", href: "#music_personality", hidden: "" }, "Meet the band");
+  const text = say("You've collected every clue. Together, they add up to our fictional music persona.");
+  const reveal = el("a", { class: "button story-reveal", href: "#music_personality", hidden: "" }, "Meet our persona");
   const left = () => clues.length - on.size;
   const togetherCue = () => (!left() ? null : on.size
-    ? `${left()} more to go.` : `${TAP} all four clues to add them to the song.`);
+    ? `${left()} more to go.` : `${TAP} all four clues to bring our persona to life.`);
   const chips = clues.map((c, i) => {
     const b = button(c, () => {
       if (on.has(i)) on.delete(i); else on.add(i);
       b.setAttribute("aria-pressed", String(on.has(i)));
       const done = on.size === clues.length;
       text.textContent = done ? `So if our ${year} were a band, who would it be?`
-        : on.size ? "It's starting to sound like something..." : "You've heard every clue the year left us.";
+        : on.size ? "Somebody's starting to take shape..." : "You've collected every clue. Together, they add up to our fictional music persona.";
       reveal.hidden = !done;
       page.cue(togetherCue());
       strum(...(done ? [0, 2, 4, 7, 9] : [i * 2, i * 2 + 2]));

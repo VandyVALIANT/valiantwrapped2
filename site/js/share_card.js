@@ -151,7 +151,7 @@ async function drawBand(ctx, c, logo) {
   header(ctx, logo, c.year);
 
   if (c.band) {
-    centredLabel(ctx, "If our year were a band", 1120);
+    centredLabel(ctx, "Our fictional music persona", 1120);
     centre(ctx, c.band.artist, 1236, 900, 110, GOLD, 64);
     if (c.band.tagline) centre(ctx, c.band.tagline, 1306, 500, 34, INK, 26);
   }
@@ -216,7 +216,7 @@ function drawRing(ctx, c, logo) {
     centredLabel(ctx, "Pairs of us wrote together", 1466);
   }
   centre(ctx, `${fmt(c.papers)} papers. One song.`, 1590, 700, 54, INK);
-  if (c.band) centre(ctx, `If our year were a band: ${c.band.artist}`, 1668, 500, 34, MUTED, 26);
+  if (c.band) centre(ctx, `Our fictional music persona: ${c.band.artist}`, 1668, 500, 34, MUTED, 26);
 }
 
 // Five themes: the top themes as coloured waves of dots weaving through each other. Each wave's
@@ -289,7 +289,8 @@ function altText(id, c) {
   if (id === "constellation") {
     return [head, "A ring of gold dots joined by threads: VALIANT members who wrote papers together, without names.",
       c.pairs != null ? `${fmt(c.pairs)} pairs of us wrote together.` : "",
-      `${fmt(c.papers)} papers. One song.`, LINK_TEXT].filter(Boolean).join(" ");
+      `${fmt(c.papers)} papers. One song.`,
+      c.band ? `Our fictional music persona: ${c.band.artist}.` : "", LINK_TEXT].filter(Boolean).join(" ");
   }
   if (id === "themes") {
     return [head, "Coloured waves of dots weaving together, one per theme.",
@@ -297,7 +298,7 @@ function altText(id, c) {
       `${fmt(c.papers)} papers.`, LINK_TEXT].join(" ");
   }
   return [head,
-    c.band ? `If our year were a band: ${c.band.artist}, shown as a band playing on a porch. ${c.band.tagline || ""}`.trim() : "",
+    c.band ? `Our fictional music persona: ${c.band.artist}, shown as a band playing on a porch. ${c.band.tagline || ""}`.trim() : "",
     `${fmt(c.papers)} papers`
       + (c.teamSize != null ? `, ${fmt(c.teamSize)} authors on a typical paper` : "")
       + (c.openShare != null ? `, ${Math.round(c.openShare * 100)}% free to read.` : "."),
@@ -343,6 +344,7 @@ export function renderShare(summary, sections) {
     try {
       await navigator.share({ files: [r.file], title: `VALIANT Wrapped ${c.year}`,
         text: `VALIANT Wrapped ${c.year}: ${fmt(c.papers)} papers, played together by all of us. `
+          + (c.band ? `Our fictional music persona: ${c.band.artist}. ` : "")
           + `For VALIANT's full year in review, visit https://${SITE_URL}/` });
     } catch (err) {
       // Closing the share sheet is not an error; anything else falls back to the download.

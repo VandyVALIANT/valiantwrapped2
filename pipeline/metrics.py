@@ -37,7 +37,7 @@ def counting_rules(ctx: BuildContext) -> list[dict]:
         {"section": "Top conference venues", "counts": "conference papers", "n": conf},
         {"section": "Members who published",
          "counts": f"every item, {SHORT_FORM_LABEL} included", "n": n_all},
-        {"section": "Music personality",
+        {"section": "Fictional music persona",
          "counts": "every item for tempo, research papers for the other traits", "n": None},
     ]
 

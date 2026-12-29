@@ -2,7 +2,8 @@
 // opens the story, comes back along the way, and the band is the answer.
 // Slides are grouped into chapters. Interactive transition pages (interludes.js, ids "story-...")
 // open each new idea; other slides end with a line that leads into the next one. Seven clues (the
-// traits the pipeline uses to pick the genre) light up one by one until the band is revealed.
+// traits the pipeline uses to pick the genre) light up one by one until the band, our
+// "fictional music persona" (the name used in last year's VALIANT Wrapped), is revealed.
 // Fixed text only; bar heights come from music_personality.json. No AI.
 import { el } from "./util.js";
 
@@ -73,7 +74,7 @@ export function tellStory(slides, music, year) {
 
   const clueText = (i) => {
     const names = clues[i].fresh.map((id) => traits.get(id).label.toLowerCase());
-    return names.length ? `${names.length > 1 ? "New clues" : "New clue"}: ${names.join(" + ")}` : "";
+    return names.length ? `${names.length > 1 ? "New persona clues" : "New persona clue"}: ${names.join(" + ")}` : "";
   };
   const plans = slides.map((s, i) => {
     const at = PLAN.findIndex((p) => p.id === s.id);
