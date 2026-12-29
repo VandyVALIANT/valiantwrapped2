@@ -7,7 +7,7 @@ function tile(value, label) {
 
 // Each number here appears once on the whole site: the fun facts and feature slides
 // show other numbers (see pipeline/facts.py).
-export function render(s) {
+export function render(s, { teamSizeTile = true } = {}) {
   const out = [];
   const through = s.pace.through
     ? new Date(`${s.pace.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })
@@ -34,8 +34,8 @@ export function render(s) {
 
   const tiles = [tile(fmt(s.citations.total), "citations so far")];
   if (s.open_access) tiles.push(tile(pct(s.open_access.share), "of research papers free to read (open access)"));
-  if (s.authors_per_paper.median) tiles.push(tile(String(s.authors_per_paper.median), "authors on a typical research paper"));
-  out.push(slide("impact", "Impact and teamwork", "Making it count", el("div", { class: "tiles" }, ...tiles)));
+  if (teamSizeTile && s.authors_per_paper.median) tiles.push(tile(String(s.authors_per_paper.median), "authors on a typical research paper"));
+  out.push(slide("impact", "Impact", "Making it count", el("div", { class: "tiles" }, ...tiles)));
   return out;
 }
 

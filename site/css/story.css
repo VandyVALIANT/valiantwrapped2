@@ -1,0 +1,39 @@
+/* The storyline between slides (js/story.js): clue meter, lead-in lines, chapter gaps. */
+.story-strip { display: flex; align-items: center; justify-content: center; gap: .6rem 1rem; min-height: 32px; }
+.clue-meter { display: flex; align-items: flex-end; gap: 4px; height: 28px; flex: none; }
+.clue-meter i { width: 6px; height: 100%; border-radius: 3px; background: #3a3a3a; transform: scaleY(.15);
+  transform-origin: bottom; transition: transform .6s cubic-bezier(.2, .8, .2, 1) .25s, background .4s .25s; }
+.clue-meter i.lit { transform: scaleY(var(--h)); background: var(--accent); }
+.clue-meter i.fresh { background: var(--ink); }
+.clue-label { color: var(--ink-muted); font-size: .9rem; white-space: nowrap; }
+.clue-label:empty { display: none; }
+.story-next { color: var(--ink); font-weight: 600; font-size: 1.1rem; text-decoration: none; }
+.story-next[hidden] { display: none; }
+.story-next:hover { color: var(--accent); }
+.intro .story-question { margin: .75rem 0 0; font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 600; max-width: 36ch; }
+
+/* Chapters show as gaps in the progress bar. */
+.progress-seg.chapter-start { margin-left: 12px; }
+
+/* Sideways: the strip sits above the buttons, always in view. */
+html[data-layout="horizontal"] .story-foot { display: none; }
+html[data-layout="horizontal"] .nav-bar { flex-wrap: wrap; row-gap: .5rem; }
+html[data-layout="horizontal"] .story-strip { order: -1; flex: 0 0 100%; }
+html[data-layout="horizontal"] .slide { padding-bottom: calc(8rem + 3vh); }
+
+/* Stacked: the line ends each slide, and only the meter stays with the buttons. */
+html[data-layout="vertical"] .story-strip > .clue-label,
+html[data-layout="vertical"] .story-strip > .story-next { display: none; }
+html[data-layout="vertical"] .story-strip { min-height: 0; }
+html[data-layout="vertical"] .clue-meter { height: 22px; }
+.story-foot { display: grid; gap: .35rem; justify-items: start; padding-top: 1.75rem; }
+.story-foot .story-next { font-size: 1.3rem; line-height: 1.3; }
+.story-foot .story-next::after { content: " ↓"; color: var(--accent); }
+
+@media (max-width: 700px) {
+  html[data-layout="horizontal"] .story-strip { flex-wrap: wrap; text-align: center; }
+  html[data-layout="horizontal"] .story-strip > .clue-label { display: none; }
+  .story-next { font-size: 1rem; }
+  .progress-seg.chapter-start { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .clue-meter i { transition: none; } }

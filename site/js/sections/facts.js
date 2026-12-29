@@ -16,8 +16,9 @@ function contrastCard(f, kind) {
       googleButton(p.title))));
 }
 
-function contrastSlide(big, solo) {
+function contrastSlide(big, solo, typical) {
   return slide("team-extremes", "Fun fact", "Go big or go solo",
+    typical ? el("p", { class: "lede" }, `A typical research paper of ours has ${fmt(typical)} authors. Not these two.`) : null,
     el("div", { class: "contrast" },
       contrastCard(big, "big"),
       el("div", { class: "contrast-vs", "aria-hidden": "true" }, "vs"),
@@ -25,9 +26,9 @@ function contrastSlide(big, solo) {
     el("p", { class: "section-note" }, "The largest and smallest author lists among this year's research papers."));
 }
 
-export function render(data) {
+export function render(data, ctx) {
   const byId = Object.fromEntries((data?.facts || []).map((f) => [f.id, f]));
   const big = byId.biggest_team;
   const solo = byId.solo;
-  return big?.value != null && solo?.value != null ? [contrastSlide(big, solo)] : [];
+  return big?.value != null && solo?.value != null ? [contrastSlide(big, solo, ctx?.summary?.authors_per_paper?.median)] : [];
 }

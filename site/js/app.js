@@ -8,11 +8,12 @@ import * as topAuthors from "./sections/top_authors.js";
 import * as musicPersonality from "./sections/music_personality.js";
 import * as facts from "./sections/facts.js";
 import * as thanks from "./sections/thanks.js";
+import { orderSlides, tellStory } from "./story.js";
 import { applyInitialLayout, initNav } from "./nav.js";
 
 applyInitialLayout();
 
-// Order of slides after the intro. Each feature module exports NAME and render(data, ctx).
+// Slide order is set in story.js. Each feature module exports NAME and render(data, ctx).
 const FEATURES = [topCited, topJournals, topSubjects, topAuthors, musicPersonality];
 
 async function getJson(name, version) {
@@ -42,21 +43,21 @@ async function main() {
   document.getElementById("intro-year").textContent = summary.year;
   document.title = `VALIANT Wrapped ${summary.year}`;
 
-  // "Go big or go solo" sets up the teamwork slides, so it goes right before "Better together"
-  // (or after the features when that slide isn't there).
-  const featureSlides = FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)).filter(Boolean);
-  const teamworkAt = featureSlides.findIndex((s) => s.id === "teamwork");
-  featureSlides.splice(teamworkAt < 0 ? featureSlides.length : teamworkAt, 0, ...facts.render(factData, ctx));
-
+  const factSlides = facts.render(factData, ctx);
+  // The typical team size is told on the "Go big or go solo" slide when there is one.
   const slides = [
-    ...core.render(summary, ctx),
-    ...featureSlides,
+    ...orderSlides([
+      ...core.render(summary, { teamSizeTile: !factSlides.length }),
+      ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
+      ...factSlides,
+    ].filter(Boolean)),
     // The thank-you closes the story; "About these numbers" is a collapsible section inside it.
     thanks.render(summary, manifest, Object.fromEntries(FEATURES.map((f, i) => [f.NAME, featureData[i]]))),
   ];
   story.append(...slides.filter(Boolean));
   core.drawCharts(summary);
-  initNav(story);
+  const music = featureData[FEATURES.indexOf(musicPersonality)];
+  initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], music));
 }
 
 main();
