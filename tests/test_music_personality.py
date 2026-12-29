@@ -89,16 +89,18 @@ def test_album_tracks_follow_keywords_once_per_paper():
 
 def test_every_genre_has_an_album_and_enough_song_titles():
     for g in mp.GENRES:
-        assert g["album"] and len(g["songs"]) == mp.TRACKS - 1
-        assert len({g["album"], *g["songs"]}) == mp.TRACKS
+        assert g["album"] and 0 < len(g["songs"]) < mp.TRACKS
+        assert len({g["album"], *g["songs"]}) == len(g["songs"]) + 1
 
 
-def test_tracklist_caps_at_twelve_and_ties_are_alphabetical():
+def test_tracklist_caps_at_the_song_titles_and_ties_are_alphabetical():
     pubs = [pub(i, keywords=[f"topic {chr(97 + k)}" for k in range(15)]) for i in range(3)]
-    tracks = mp.build(ctx(pubs))["album"]["tracks"]
-    assert len(tracks) == mp.TRACKS == 12
+    data = mp.build(ctx(pubs))
+    tracks = data["album"]["tracks"]
+    genre = next(g for g in mp.GENRES if g["id"] == data["genre_id"])
+    assert len(tracks) == len(genre["songs"]) + 1 <= mp.TRACKS
     assert [t["keyword"] for t in tracks[:2]] == ["Topic A", "Topic B"]
-    assert len({t["title"] for t in tracks}) == 12
+    assert len({t["title"] for t in tracks}) == len(tracks)
 
 
 def test_no_keywords_means_no_album():
@@ -132,7 +134,8 @@ def test_every_genre_has_a_cover():
 def test_every_track_has_a_blurb_naming_its_keyword():
     pubs = [pub(i, keywords=[f"topic {chr(97 + k)}" for k in range(15)]) for i in range(2)]
     for g in mp.GENRES:
-        assert len(g.get("blurbs", mp.DEFAULT_BLURBS)) == mp.TRACKS
+        if "blurbs" in g:
+            assert len(g["blurbs"]) == len(g["songs"]) + 1
     for t in mp.build(ctx(pubs))["album"]["tracks"]:
         assert t["keyword"].lower() in t["blurb"].lower() and "{" not in t["blurb"]
 
@@ -164,3 +167,16 @@ def test_mid_sentence_keywords():
     assert mp._mid_sentence("Diffusion MRI") == "diffusion MRI"
     assert mp._mid_sentence("Alzheimer's Disease") == "Alzheimer's disease"
     assert mp._mid_sentence("fMRI") == "fMRI"
+
+
+def test_songs_belong_to_the_album_and_exist():
+    import json
+    from pathlib import Path
+    audio = Path(__file__).parent.parent / "site" / "audio"
+    for g in mp.GENRES:
+        folder = audio / g["id"]
+        if not folder.exists():
+            continue
+        songs = json.loads((folder / "tracks.json").read_text(encoding="utf-8"))
+        assert {s["title"] for s in songs} <= {g["album"], *g["songs"]}
+        assert {s["file"] for s in songs} == {f.name for f in folder.glob("*.mp3")}

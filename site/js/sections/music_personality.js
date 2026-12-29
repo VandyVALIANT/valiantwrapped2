@@ -1,6 +1,7 @@
 // "If our year were a band": genre, artist name, bio and audio-feature bars from
 // data/music_personality.json. All text is templated by the pipeline (no AI).
 import { comingSoon, el, fmt, slide } from "../util.js";
+import { addPlayButtons } from "../player.js";
 
 export const NAME = "music_personality";
 const EYEBROW = "If our year were a band";
@@ -94,6 +95,8 @@ function albumSlide(data) {
     tracks,
     el("p", { class: "trait-detail" }, a.note));
 
-  return slide(`${NAME}_album`, "Recently released", `New from ${data.artist}`,
+  const out = slide(`${NAME}_album`, "Recently released", `New from ${data.artist}`,
     el("div", { class: "album" }, cover, info));
+  addPlayButtons(out, [...tracks.children], a.tracks, data.genre_id);
+  return out;
 }
