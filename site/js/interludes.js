@@ -385,7 +385,7 @@ function door(papers, summary) {
     knob.textContent = open ? "Close the door" : "Open the door";
     knob.classList.toggle("primary", !open);
     page.showCue(null);
-    if (open) strum(0, 2, 4, 7);
+    strum(...(open ? [0, 2, 4, 7] : [7, 4, 2, 0]));
     page.redrawStill();
   };
   const knob = button("Open the door", toggle, "story-choice primary");
@@ -446,7 +446,7 @@ function people() {
     b.textContent = lights ? "Turn off the lights" : "Turn on all the lights";
     page.showCue(null);
     text.textContent = lights ? "There they are, the people behind our year. Let's meet a few." : "Somebody had to play all of this. Can you find them in the dark?";
-    if (lights) strum(0, 4, 7);
+    strum(...(lights ? [0, 4, 7] : [7, 4, 0]));
     page.redrawStill();
   });
   const at = { x: 0, y: 0 };
