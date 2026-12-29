@@ -32,8 +32,8 @@ function chordSlide(data, title) {
   const chartNode = el("div", { class: "chart subjects-chord", role: "img",
     "aria-label": `Chord diagram of how the top ${items.length} themes share papers. ` +
       overlap.pairs.map((p) => `${p.a} and ${p.b}: ${p.count} papers`).join("; ") + "." });
-  // Details open in this panel (beside the diagram on desktop, under it on phones) instead of a
-  // floating tooltip, so they never cover the diagram. Same look as the co-authorship ring's card.
+  // Details open in this panel (beside the diagram on desktop, in place of the intro line, and under
+  // it on phones) instead of a floating tooltip, so they never cover the diagram. Same look as the co-authorship ring's card.
   const panel = el("div", { class: "network-card subjects-card", "aria-live": "polite", hidden: "" });
   const ctl = panelControls(panel, chartNode, data);
 
@@ -42,8 +42,11 @@ function chordSlide(data, title) {
       el("span", { class: "swatch", style: `background:${color.get(d.name)}`, "aria-hidden": "true" }),
       el("span", { class: "subjects-legend-name" }, d.name),
       el("span", { class: "subjects-legend-count" }, `${fmt(d.count)} papers`, el("small", {}, ` ${pct(d.share)}`)));
-    li.addEventListener("mouseenter", () => ctl.hoverTheme(i));
-    li.addEventListener("mouseleave", () => ctl.leaveTheme(i));
+    // Touch screens fake a hover before the tap, which would open the panel and move the list.
+    if (window.matchMedia("(hover: hover)").matches) {
+      li.addEventListener("mouseenter", () => ctl.hoverTheme(i));
+      li.addEventListener("mouseleave", () => ctl.leaveTheme(i));
+    }
     li.addEventListener("focus", () => ctl.pinTheme(i));
     li.addEventListener("click", () => ctl.pinTheme(i));
     return li;
@@ -52,18 +55,21 @@ function chordSlide(data, title) {
   drawWhenVisible(chartNode, () => { drawChord(chartNode, data, color); ctl.attach(); });
   return slide(NAME, EYEBROW, title,
     el("div", { class: "subjects-overlap" },
+      el("p", { class: "subjects-cue" }, window.matchMedia("(pointer: coarse)").matches
+        ? "Tap a color, ribbon or theme name to see how our themes overlap."
+        : "Hover over or click a color, ribbon or theme name to see how our themes overlap."),
       el("p", { class: "subjects-lede" },
         el("strong", { class: "accent" }, pct(overlap.multi / overlap.papers)),
         ` of our papers in these themes cross into another one. The biggest crossover: `,
         el("strong", {}, plural(top.count, "paper", "papers")),
         ` are both ${top.a.toLowerCase()} and ${top.b.toLowerCase()}.`),
       chartNode,
+      panel,
       el("div", { class: "subjects-side" },
-        panel,
         legend,
         el("p", { class: "section-note" },
           `Each arc is a theme and each ribbon the papers two themes share; wider means more. ` +
-          `Hover over or tap a theme or ribbon for counts. ${fmt(overlap.multi)} of the ${fmt(overlap.papers)} papers ` +
+          `${fmt(overlap.multi)} of the ${fmt(overlap.papers)} papers ` +
           `in these five themes are in two or more. ${data.note || ""}`))));
 }
 
@@ -94,6 +100,8 @@ function panelControls(panel, chartNode, data) {
     el("p", { class: "subjects-card-pair" }, a, el("span", { class: "card-meta" }, " and "), b),
   ];
   const open = (content) => { body.replaceChildren(...content); panel.hidden = false; };
+  // Filled in while hidden: on desktop the panel holds its space, so opening it moves nothing.
+  body.replaceChildren(...themeCard(items[0]));
   const show = (p) => {
     if (p.dataType === "edge") open(ribbonCard(p.data.source, p.data.target, p.data.value));
     else open(themeCard(items[p.dataIndex]));
@@ -108,7 +116,11 @@ function panelControls(panel, chartNode, data) {
     chart()?.dispatchAction({ type: "highlight", seriesIndex: 0, ...pinned });
     show(p);
   };
-  close.addEventListener("click", () => { unpin(); panel.hidden = true; body.replaceChildren(); });
+  // On phones the panel is under the diagram, so bring it into view.
+  const reveal = () => {
+    if (window.matchMedia("(max-width: 800px)").matches) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  close.addEventListener("click", () => { unpin(); panel.hidden = true; });
 
   return {
     attach() {
@@ -117,7 +129,7 @@ function panelControls(panel, chartNode, data) {
       c.on("mouseover", (p) => { if (!pinned) show(p); });
       c.on("click", (p) => {
         pin(p);
-        if (chartNode.clientWidth < 520) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        reveal();
       });
       c.getZr().on("click", (e) => { if (!e.target) unpin(); });
     },
@@ -129,7 +141,7 @@ function panelControls(panel, chartNode, data) {
     leaveTheme(i) {
       if (!pinned) chart()?.dispatchAction({ type: "downplay", seriesIndex: 0, dataType: "node", dataIndex: i });
     },
-    pinTheme(i) { pin({ dataType: "node", dataIndex: i }); },
+    pinTheme(i) { pin({ dataType: "node", dataIndex: i }); reveal(); },
   };
 }
 
