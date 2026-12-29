@@ -247,13 +247,20 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
   .subject-bar { grid-column: 2 / -1; grid-row: 2; }
 }
 .subjects-lede { grid-area: lede; font-size: clamp(1rem, 1.6vw, 1.15rem); margin: 0; }
+.subjects-cue { grid-area: cue; margin: 0; color: var(--accent); font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.15rem); }
 .subjects-lede .accent { font-size: 1.2em; }
-.subjects-overlap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-rows: auto 1fr;
-  grid-template-areas: "chart lede" "chart side"; gap: 1rem 2rem; }
-.subjects-chord { grid-area: chart; height: clamp(380px, calc(100vh - 230px), 640px); }
+.subjects-overlap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-rows: auto auto 1fr;
+  grid-template-areas: "cue cue" "chart lede" "chart side"; gap: 1rem 2rem; }
+.subjects-chord { grid-area: chart; height: clamp(360px, calc(100vh - 290px), 640px); }
 .subjects-side { grid-area: side; display: flex; flex-direction: column; gap: .75rem; }
-.subjects-side .subjects-card { order: 2; }
-.subjects-side .section-note { order: 3; }
+/* On desktop the details take the place of the intro line, so they are always in view. */
+@media (min-width: 801px) {
+  .subjects-overlap .subjects-card { grid-area: lede; align-self: start; min-height: 15.5rem; }
+  .subjects-lede { align-self: center; }
+  .subjects-legend { font-size: .9rem; }
+  .subjects-overlap .subjects-card[hidden] { display: block; visibility: hidden; }
+  .subjects-overlap:has(.subjects-card:not([hidden])) .subjects-lede { visibility: hidden; }
+}
 .subjects-card .subjects-card-alone { margin-top: .5rem; }
 @media (pointer: coarse) { .subjects-card .card-close { width: 40px; height: 40px; line-height: 40px; font-size: 26px; top: .2rem; right: .2rem; } }
 .subjects-card .subjects-card-pair { margin-top: .25rem; font-size: 1.05rem; }
@@ -267,8 +274,8 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .subjects-legend-count small { color: var(--ink-muted); }
 .subjects-side .section-note { margin: 0; font-size: .8rem; }
 @media (max-width: 800px) {
-  .subjects-overlap { grid-template-columns: 1fr; grid-template-areas: "lede" "chart" "side"; }
-  .subjects-side .subjects-card { order: 0; } /* right under the diagram on phones */
+  .subjects-overlap { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "lede" "cue" "chart" "card" "side"; }
+  .subjects-overlap .subjects-card { grid-area: card; scroll-margin: 4rem 0 7rem; } /* right under the diagram on phones */
   .subjects-chord { height: min(80vw, 420px); }
 }
 
