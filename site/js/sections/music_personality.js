@@ -43,11 +43,7 @@ export function render(data) {
     el("p", { class: "band-genre" }, data.genre),
     el("p", { class: "band-artist" }, data.artist),
     el("p", { class: "band-tagline" }, data.tagline),
-    el("p", { class: "band-bio" }, data.bio),
-    data.album
-      ? el("p", { class: "band-album" }, "Latest release: ",
-          el("strong", {}, `“${data.album.title}”`), " (tracklist on the next slide)")
-      : null));
+    el("p", { class: "band-bio" }, data.bio)));
 
   const missing = data.unavailable_traits?.length
     ? el("p", { class: "trait-detail" }, "Not scored: ",

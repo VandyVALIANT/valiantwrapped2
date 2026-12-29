@@ -38,7 +38,15 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
   audio.preload = "none";
   let current = null;
 
+  // Visitors may not expect real songs, so say so at the top, with a button that starts the album.
+  const tap = window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";
+  const listen = el("button", { class: "button listen-button", type: "button" });
+  const hint = el("div", { class: "listen" }, listen,
+    el("p", {}, `These songs really play. ${tap} the play button next to any song to hear our sound.`));
+
   function show() {
+    const on = current && !audio.paused;
+    listen.replaceChildren(icon(on ? "pause" : "play"), on ? "Pause" : "Hear our sound");
     for (const it of items) {
       const on = it === current;
       const playing = on && !audio.paused;
@@ -47,6 +55,10 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
       it.button.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${it.title}`);
       if (!on) it.row.style.removeProperty("--played");
     }
+  }
+
+  function toggle(it) {
+    if (it === current && !audio.paused) audio.pause(); else play(it);
   }
 
   function play(it) {
@@ -68,14 +80,15 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
 
   for (const it of items) {
     it.button = el("button", { class: "track-play", type: "button" });
-    it.button.addEventListener("click", () => {
-      if (it === current && !audio.paused) audio.pause(); else play(it);
-    });
+    it.button.addEventListener("click", () => toggle(it));
     it.row.querySelector(".track-no").after(it.button);
   }
-  root.querySelector(".album").classList.add("has-audio");
+  listen.addEventListener("click", () => toggle(current || items[0]));
+  const album = root.querySelector(".album");
+  album.classList.add("has-audio");
+  album.before(hint);
 
-  audio.addEventListener("play", show);
+  audio.addEventListener("play", () => { root.classList.add("heard"); show(); });
   audio.addEventListener("pause", show);
   audio.addEventListener("timeupdate", () => {
     if (current && audio.duration) {
@@ -91,7 +104,7 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
   // Stop the music when the visitor leaves the album slide or the tab.
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) audio.pause();
-  }).observe(root.querySelector(".tracklist"));
+  }, { rootMargin: "-10%" }).observe(root); // the margin ignores a neighbour slide touching the edge
   document.addEventListener("visibilitychange", () => { if (document.hidden) audio.pause(); });
 
   root.querySelector(".tracklist").after(el("p", { class: "trait-detail" },

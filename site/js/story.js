@@ -36,7 +36,7 @@ const CHAPTERS = [
   ] },
   { name: "The sound", slides: [
     { id: "story-together" },
-    { id: "music_personality", next: "Every band needs a record. This one is our year." },
+    { id: "music_personality", next: "Want to hear what our year sounds like?" },
     { id: "music_personality_album" },
     { id: "story-band" },
   ] },
