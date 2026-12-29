@@ -47,16 +47,6 @@ function fitText(ctx, text, maxWidth, weight, size, minSize = size * 0.75) {
   return `${cut.trimEnd()}…`;
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
 function label(ctx, text, x, y) {
   ctx.fillStyle = MUTED;
   ctx.font = font(700, 28);
@@ -65,92 +55,28 @@ function label(ctx, text, x, y) {
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 }
 
-// A short numbered list (top 3): gold rank, then the names, all at one size that fits the
-// longest (down to 30px); anything still too long is ellipsised.
-function rankedList(ctx, title, names, x, y, width, count = 3) {
-  label(ctx, title, x, y);
-  const top = names.slice(0, count);
-  const nameW = width - 50;
-  let size = 42;
-  ctx.font = font(700, size);
-  while (size > 30 && top.some((n) => ctx.measureText(n).width > nameW)) ctx.font = font(700, --size);
-  top.forEach((name, i) => {
-    const rowY = y + 70 + i * 62;
-    ctx.fillStyle = GOLD;
-    ctx.font = font(800, 42);
-    ctx.fillText(String(i + 1), x, rowY);
-    ctx.fillStyle = INK;
-    ctx.fillText(fitText(ctx, name, nameW, 700, size, size), x + 50, rowY);
-  });
-}
-
-// How many dots each column of the sound wave gets: a fixed, music-like envelope scaled so the
-// columns add up to exactly `total` (one dot per paper), capped at `maxPerCol`.
-function waveColumns(total, cols, maxPerCol) {
-  const shape = Array.from({ length: cols }, (_, i) => {
-    const t = i / (cols - 1);
-    const env = Math.sin(Math.PI * t) ** 0.6; // quiet at the ends, loud in the middle
-    const beat = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.23));
-    return 0.15 + env * beat;
-  });
-  const sum = shape.reduce((a, b) => a + b, 0);
-  const exact = shape.map((v) => (v / sum) * total);
-  const out = exact.map((v) => Math.min(maxPerCol, Math.floor(v)));
-  // Hand out what is left, biggest remainders first, without passing the cap.
-  let left = total - out.reduce((a, b) => a + b, 0);
-  const order = exact.map((v, i) => [v - Math.floor(v), i]).sort((p, q) => q[0] - p[0]).map((p) => p[1]);
-  while (left > 0) {
-    let placed = false;
-    for (const i of order) {
-      if (left === 0) break;
-      if (out[i] < maxPerCol) { out[i]++; left--; placed = true; }
-    }
-    if (!placed) break; // more papers than the wave can hold; the caption still gives the count
-  }
-  return out;
-}
-
-// One gold dot per paper, stacked into a sound wave centred on cy.
-function drawWave(ctx, total, cy) {
-  const pitch = 14;
-  const cols = Math.floor((W - 2 * PAD) / pitch);
-  const maxPerCol = 15;
-  const counts = waveColumns(total, cols, maxPerCol);
-  const x0 = (W - (cols - 1) * pitch) / 2;
-  counts.forEach((n, i) => {
-    const x = x0 + i * pitch;
-    for (let k = 0; k < n; k++) {
-      const y = cy + (k - (n - 1) / 2) * pitch;
-      const fade = 1 - Math.abs(k - (n - 1) / 2) / (maxPerCol / 2 + 1);
-      ctx.globalAlpha = 0.45 + 0.55 * fade;
-      ctx.fillStyle = GOLD;
-      ctx.beginPath();
-      ctx.arc(x, y, 4.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
-  ctx.globalAlpha = 1;
-}
-
-// Pulls what the card shows out of the section JSON. Any missing section is just left off.
+// Pulls what the card shows out of the JSON. Anything missing is just left off the card.
 export function cardContent(summary, sections) {
-  const authors = sections.top_authors?.status === "ready" ? sections.top_authors : null;
-  const subjects = sections.top_subjects?.status === "ready" ? sections.top_subjects.items : null;
   const band = sections.music_personality?.status === "ready" ? sections.music_personality : null;
-  const names = (list) => list?.entries?.map((e) => e.members.join(" & ")) || [];
   return {
     year: summary.year,
     papers: summary.publications,
-    citations: summary.citations?.total,
+    teamSize: summary.authors_per_paper?.median,
     openShare: summary.open_access?.share,
-    through: summary.pace?.through,
-    publishers: names(authors?.publishers),
-    cited: names(authors?.cited),
-    theme: subjects?.[0]?.name || "",
-    band: band && { artist: band.artist, genre: band.genre, genreId: band.genre_id },
+    band: band && { artist: band.artist, tagline: band.tagline, genreId: band.genre_id },
   };
 }
 
+// Draw an image to cover the box (like CSS object-fit: cover).
+function cover(ctx, img, x, y, w, h) {
+  const iw = img.naturalWidth || w, ih = img.naturalHeight || h; // an SVG may report no size
+  const s = Math.max(w / iw, h / ih);
+  const sw = w / s, sh = h / s;
+  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+}
+
+// The community as one band: the band photo full width, the band's name and tagline, three
+// numbers about all of us, and the link to the full year in review. No individual names.
 export async function drawCard(c) {
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -158,19 +84,36 @@ export async function drawCard(c) {
   const ctx = canvas.getContext("2d");
   ctx.textBaseline = "alphabetic";
 
-  const [logo, art] = await Promise.all([
+  const id = c.band?.genreId;
+  const [logo, photo] = await Promise.all([
     loadImage("img/valiant-logo.png"),
-    c.band ? firstImage(`img/bands/${c.band.genreId}-album.jpg`, `img/bands/${c.band.genreId}.svg`) : null,
+    id ? firstImage(`img/bands/${id}-artist.jpg`, `img/bands/${id}-album.jpg`, `img/bands/${id}.svg`) : null,
   ]);
 
-  // Background: black with a warm gold glow behind the album art.
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, 520, 40, W / 2, 520, 820);
-  glow.addColorStop(0, "rgba(207,175,114,0.40)");
-  glow.addColorStop(1, "rgba(207,175,114,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+
+  // Photo from under the header down to where the band name sits, fading into the black.
+  const top = 150;
+  if (photo) {
+    cover(ctx, photo, 0, top, W, W);
+    const fadeIn = ctx.createLinearGradient(0, top, 0, top + 150);
+    fadeIn.addColorStop(0, "rgba(13,13,13,1)");
+    fadeIn.addColorStop(1, "rgba(13,13,13,0)");
+    ctx.fillStyle = fadeIn;
+    ctx.fillRect(0, top, W, 150);
+    const fadeOut = ctx.createLinearGradient(0, top + W - 370, 0, top + W);
+    fadeOut.addColorStop(0, "rgba(13,13,13,0)");
+    fadeOut.addColorStop(1, "rgba(13,13,13,1)");
+    ctx.fillStyle = fadeOut;
+    ctx.fillRect(0, top + W - 370, W, 370);
+  } else {
+    const glow = ctx.createRadialGradient(W / 2, 640, 40, W / 2, 640, 760);
+    glow.addColorStop(0, "rgba(207,175,114,0.38)");
+    glow.addColorStop(1, "rgba(207,175,114,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   // Header: logo + "VALIANT Wrapped 2026", centred.
   ctx.font = font(800, 50);
@@ -185,107 +128,56 @@ export async function drawCard(c) {
     x += ctx.measureText(t).width;
   }
 
-  // Album art, big, with the band under it.
-  let y = 180;
+  ctx.textAlign = "center";
   if (c.band) {
-    const size = 600;
-    const ax = (W - size) / 2;
-    if (art) {
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.65)";
-      ctx.shadowBlur = 70;
-      ctx.shadowOffsetY = 24;
-      roundRect(ctx, ax, y, size, size, 28);
-      ctx.fillStyle = BG;
-      ctx.fill();
-      ctx.restore();
-      ctx.save();
-      roundRect(ctx, ax, y, size, size, 28);
-      ctx.clip();
-      ctx.drawImage(art, ax, y, size, size);
-      ctx.restore();
-      y += size;
-    }
-    ctx.textAlign = "center";
-    label(ctx, "If our year were a band", W / 2, y + 72);
+    label(ctx, "If our year were a band", W / 2, 1120);
     ctx.fillStyle = GOLD;
-    ctx.fillText(fitText(ctx, c.band.artist, W - 2 * PAD, 800, 84, 52), W / 2, y + 152);
-    ctx.textAlign = "left";
-    y += 190;
+    ctx.fillText(fitText(ctx, c.band.artist, W - 2 * PAD, 900, 110, 64), W / 2, 1236);
+    if (c.band.tagline) {
+      ctx.fillStyle = INK;
+      ctx.fillText(fitText(ctx, c.band.tagline, W - 2 * PAD, 500, 34, 26), W / 2, 1306);
+    }
   }
 
-  // The year as a sound wave: one dot per paper.
-  drawWave(ctx, c.papers, y + 112);
-  y += 230;
-
-  // Three big numbers.
+  // Three numbers about all of us.
   const stats = [
-    [fmt(c.papers), "Papers"],
-    c.citations != null ? [fmt(c.citations), "Citations"] : null,
-    c.openShare != null ? [`${Math.round(c.openShare * 100)}%`, "Open access"] : null,
+    [fmt(c.papers), ["papers"]],
+    c.teamSize != null ? [fmt(c.teamSize), ["authors on a", "typical paper"]] : null,
+    c.openShare != null ? [`${Math.round(c.openShare * 100)}%`, ["free to", "read"]] : null,
   ].filter(Boolean);
   const tileW = (W - 2 * PAD) / stats.length;
-  ctx.textAlign = "center";
-  stats.forEach(([value, name], i) => {
+  stats.forEach(([value, lines], i) => {
     const cx = PAD + tileW * (i + 0.5);
     ctx.fillStyle = GOLD;
-    ctx.fillText(fitText(ctx, value, tileW - 20, 900, 108, 72), cx, y + 100);
-    label(ctx, name, cx, y + 150);
+    ctx.fillText(fitText(ctx, value, tileW - 20, 900, 96, 64), cx, 1490);
+    ctx.fillStyle = MUTED;
+    ctx.font = font(600, 28);
+    lines.forEach((line, k) => ctx.fillText(line, cx, 1542 + k * 36));
   });
-  ctx.textAlign = "left";
-  y += 220;
 
-  // Top 3 authors, two ways.
-  const colW = (W - 2 * PAD - 60) / 2;
-  if (c.publishers.length) rankedList(ctx, "Top publishers", c.publishers, PAD, y, colW);
-  if (c.cited.length) rankedList(ctx, "Most cited per paper", c.cited, PAD + colW + 60, y, colW);
-  if (c.publishers.length || c.cited.length) y += 70 + 2 * 62 + 70;
+  ctx.fillStyle = INK;
+  ctx.font = font(700, 44);
+  ctx.fillText("Played together, by all of us.", W / 2, 1690);
 
-  // Top theme as a gold pill.
-  if (c.theme) {
-    const pre = "Top theme  ";
-    const maxText = W - 2 * PAD - 80;
-    ctx.font = font(500, 32);
-    const preW = ctx.measureText(pre).width;
-    const theme = fitText(ctx, c.theme, maxText - preW, 700, 34, 28);
-    const themeFont = ctx.font;
-    const themeW = ctx.measureText(theme).width;
-    const pillW = preW + themeW + 72;
-    const px = (W - pillW) / 2;
-    roundRect(ctx, px, y, pillW, 72, 36);
-    ctx.fillStyle = GOLD;
-    ctx.fill();
-    ctx.fillStyle = BG;
-    ctx.font = font(500, 32);
-    ctx.fillText(pre, px + 36, y + 47);
-    ctx.font = themeFont;
-    ctx.fillText(theme, px + 36 + preW, y + 47);
-  }
-
-  // Footer.
-  ctx.textAlign = "center";
+  // Footer: where to see the rest.
   ctx.fillStyle = MUTED;
-  ctx.font = font(500, 24);
-  const asOf = c.through
-    ? `Scopus data as of ${new Date(`${c.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
-    : "Scopus data";
-  ctx.fillText(asOf, W / 2, H - 96);
+  ctx.font = font(500, 30);
+  ctx.fillText("For VALIANT’s full year in review, visit:", W / 2, 1800);
   ctx.fillStyle = GOLD;
-  ctx.font = font(700, 30);
-  ctx.fillText(SITE_URL, W / 2, H - 54);
+  ctx.font = font(700, 34);
+  ctx.fillText(SITE_URL, W / 2, 1852);
+  ctx.textAlign = "left";
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
 function altText(c) {
-  const parts = [`VALIANT Wrapped ${c.year} summary card.`];
-  if (c.band) parts.push(`If our year were a band: ${c.band.artist}.`);
-  parts.push(`A sound wave of gold dots, one per paper. ${fmt(c.papers)} papers`
-    + (c.citations != null ? `, ${fmt(c.citations)} citations` : "")
-    + (c.openShare != null ? `, ${Math.round(c.openShare * 100)}% open access.` : "."));
-  if (c.publishers.length) parts.push(`Top publishers: ${c.publishers.slice(0, 3).join(", ")}.`);
-  if (c.cited.length) parts.push(`Most cited per paper: ${c.cited.slice(0, 3).join(", ")}.`);
-  if (c.theme) parts.push(`Top theme: ${c.theme}.`);
+  const parts = [`VALIANT Wrapped ${c.year} card.`];
+  if (c.band) parts.push(`If our year were a band: ${c.band.artist}, shown as a folk band playing on a porch. ${c.band.tagline || ""}`.trim());
+  parts.push(`${fmt(c.papers)} papers`
+    + (c.teamSize != null ? `, ${fmt(c.teamSize)} authors on a typical paper` : "")
+    + (c.openShare != null ? `, ${Math.round(c.openShare * 100)}% free to read.` : "."));
+  parts.push(`Played together, by all of us. For VALIANT's full year in review, visit ${SITE_URL}.`);
   return parts.join(" ");
 }
 
@@ -322,7 +214,8 @@ export function renderShare(summary, sections) {
         share.addEventListener("click", async () => {
           try {
             await navigator.share({ files: [file], title: `VALIANT Wrapped ${c.year}`,
-              text: `VALIANT Wrapped ${c.year}: ${fmt(c.papers)} papers. https://${SITE_URL}/` });
+              text: `VALIANT Wrapped ${c.year}: ${fmt(c.papers)} papers, played together by all of us. `
+                + `For VALIANT's full year in review, visit https://${SITE_URL}/` });
           } catch (err) {
             // Closing the share sheet is not an error; anything else falls back to the download.
             if (err?.name !== "AbortError") download.click();
