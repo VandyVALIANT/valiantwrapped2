@@ -23,7 +23,8 @@ export function applyInitialLayout() {
   document.documentElement.dataset.layout = savedLayout() || autoLayout();
 }
 
-export function initNav(story) {
+// storyline: { strip, onSlide } from story.js, the clue meter and lead-in line shown with the buttons.
+export function initNav(story, storyline = null) {
   const slides = [...story.querySelectorAll(":scope > .slide")];
   if (!slides.length) return;
   const root = document.documentElement;
@@ -32,7 +33,8 @@ export function initNav(story) {
   let current = 0;
 
   const segments = slides.map((s, i) => el("button", {
-    class: "progress-seg", type: "button", "aria-label": `Go to slide ${i + 1}`,
+    class: `progress-seg${"chapterStart" in s.dataset ? " chapter-start" : ""}`, type: "button",
+    "aria-label": `Go to slide ${i + 1}${s.dataset.chapter ? `, ${s.dataset.chapter}` : ""}`,
   }, el("span")));
   const progress = el("nav", { class: "progress", "aria-label": "Slides" }, ...segments);
 
@@ -49,6 +51,10 @@ export function initNav(story) {
     modeBtns.horizontal, modeBtns.vertical);
   const bar = el("div", { class: "nav-bar" }, prev,
     el("div", { class: "nav-center" }, counter, toggle), next);
+  const placeStrip = () => {
+    if (storyline) (vertical() ? bar.querySelector(".nav-center") : bar).prepend(storyline.strip);
+  };
+  placeStrip();
   document.body.append(progress, bar);
 
   const offset = (s) => (vertical() ? s.offsetTop : s.offsetLeft);
@@ -95,6 +101,7 @@ export function initNav(story) {
       if (hide) s.setAttribute("aria-hidden", "true"); else s.removeAttribute("aria-hidden");
     });
     labels();
+    storyline?.onSlide(i);
     const hash = `#${slides[i].id}`;
     if (slides[i].id && location.hash !== hash) history.replaceState(null, "", hash);
   }
@@ -104,6 +111,7 @@ export function initNav(story) {
     if (root.dataset.layout === mode) return;
     const keep = current;
     root.dataset.layout = mode;
+    placeStrip();
     update(keep);
     goTo(keep, false);
     // Charts size themselves on resize; the slide box may have changed.
@@ -136,6 +144,10 @@ export function initNav(story) {
     else if (e.key === "Home") { e.preventDefault(); goTo(0); }
     else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
   });
+
+  // The opening page's Start link goes to whichever slide comes second.
+  const hint = document.querySelector(".scroll-hint");
+  if (hint && slides[1]) hint.setAttribute("href", `#${slides[1].id}`);
 
   // In-page links to a slide (such as the intro's Start link) use the same navigation.
   document.addEventListener("click", (e) => {

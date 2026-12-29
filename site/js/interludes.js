@@ -1,0 +1,451 @@
+// Interactive transition pages between the data slides (see story.js for where each one goes).
+// They carry the story, not the numbers: every stat still appears once, on its own slide. Nothing
+// here has to be played with to move on. Drawn on canvas; motion stops off screen and is reduced
+// when the visitor asks for that. Sounds are synthesised in the browser and off until switched on.
+import { el } from "./util.js";
+
+const GOLD = "#cfaf72";
+const INK = "#f5f2ea";
+const DIM = "#4a463f";
+const THEME_COLORS = ["#d28e05", "#338ced", "#e76624", "#9887ef", "#00a888"]; // same as top_subjects.js
+const STILL = window.matchMedia("(prefers-reduced-motion: reduce)");
+// Same scatter on every visit, with no visible pattern.
+const rand = (i) => {
+  let x = Math.imul(i + 1, 0x9e3779b1);
+  x = Math.imul(x ^ (x >>> 15), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
+const clamp = (x) => Math.max(0, Math.min(1, x));
+
+// ---- sound: soft plucks on a pentatonic scale ----
+
+let audio = null;
+let soundOn = false;
+const soundButtons = [];
+const NOTES = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
+
+function pluck(step, delay = 0) {
+  if (!soundOn || !audio) return;
+  const t = audio.currentTime + delay;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = NOTES[((step % NOTES.length) + NOTES.length) % NOTES.length];
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.14, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + 1);
+}
+const strum = (...steps) => steps.forEach((s, i) => pluck(s, i * 0.07));
+
+function soundButton() {
+  const b = el("button", { class: "story-sound", type: "button" });
+  const label = () => {
+    b.textContent = soundOn ? "♪ Turn sound off" : "♪ Turn sound on";
+    b.classList.toggle("on", soundOn);
+  };
+  soundButtons.push(label);
+  label();
+  b.addEventListener("click", () => {
+    soundOn = !soundOn;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (soundOn && !audio && Ctx) audio = new Ctx();
+    if (soundOn) audio?.resume();
+    soundButtons.forEach((f) => f());
+    strum(0, 2, 5);
+  });
+  return b;
+}
+
+// ---- the page and its animated stage ----
+
+// draw(g, {w, h, t, dt, pointer, still}) runs every frame while the page is on screen.
+function interlude(id, title, text, controls, draw, { onPointer, onClick } = {}) {
+  const canvas = el("canvas", { "aria-hidden": "true" });
+  const stage = el("div", { class: "story-stage" }, canvas);
+  const section = el("section", { class: "slide interlude", id },
+    el("h2", {}, title), text, stage, el("div", { class: "story-controls" }, ...controls));
+
+  const g = canvas.getContext("2d");
+  const pointer = { x: -999, y: -999, on: false };
+  let w = 0;
+  let h = 0;
+  let frame = 0;
+  let last = 0;
+  let clock = 0;
+
+  const paint = (dt) => {
+    clock += dt;
+    g.clearRect(0, 0, w, h);
+    draw(g, { w, h, t: clock, dt, pointer, still: STILL.matches });
+    g.globalAlpha = 1;
+  };
+  const loop = (now) => {
+    paint(Math.min(0.05, (now - last) / 1000));
+    last = now;
+    frame = requestAnimationFrame(loop);
+  };
+  const size = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = stage.clientWidth;
+    h = stage.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (w && STILL.matches) section.refresh();
+  };
+  // Without motion, jump straight to where everything would settle.
+  section.refresh = () => { if (STILL.matches && w) { clock = 0; paint(10); } };
+  new ResizeObserver(size).observe(stage);
+  new IntersectionObserver(([e]) => {
+    cancelAnimationFrame(frame);
+    if (!e.isIntersecting) return;
+    if (STILL.matches) { section.refresh(); return; }
+    last = performance.now();
+    frame = requestAnimationFrame(loop);
+  }, { threshold: 0.15 }).observe(stage);
+
+  const move = (e) => {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left;
+    pointer.y = e.clientY - r.top;
+    pointer.on = true;
+    onPointer?.(pointer, w);
+    section.refresh();
+  };
+  stage.addEventListener("pointermove", move);
+  stage.addEventListener("pointerdown", move);
+  if (onClick) stage.addEventListener("click", onClick); // a click, so swiping past doesn't count
+  const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.refresh(); };
+  stage.addEventListener("pointerleave", leave);
+  stage.addEventListener("pointercancel", leave);
+  return section;
+}
+
+// One dot per paper. target(i, scene) says where dot i wants to be: [x, y, radius, colour, alpha].
+// Dots drift there, each at its own pace, and make way for the pointer.
+function flock(n, target, { shy = 46 } = {}) {
+  const dots = Array.from({ length: n }, () => null);
+  return (g, s) => {
+    for (let i = 0; i < n; i++) {
+      const [tx, ty, r, color, alpha] = target(i, s);
+      const d = dots[i] || (dots[i] = { x: rand(i) * s.w, y: rand(i + 5000) * s.h, a: 0 });
+      let gx = tx;
+      let gy = ty;
+      const dx = tx - s.pointer.x;
+      const dy = ty - s.pointer.y;
+      const near = Math.hypot(dx, dy);
+      if (shy && near < shy) {
+        gx += (dx / (near || 1)) * (shy - near);
+        gy += (dy / (near || 1)) * (shy - near);
+      }
+      const k = 1 - Math.exp(-s.dt * (3 + 4 * rand(i + 99)));
+      d.x += (gx - d.x) * k;
+      d.y += (gy - d.y) * k;
+      d.a += (alpha - d.a) * k;
+      g.globalAlpha = clamp(d.a);
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(d.x, d.y, r, 0, 7);
+      g.fill();
+    }
+  };
+}
+
+// A sound wave five dots tall. level 0 is nearly flat, 1 fills the stage.
+function waveTarget(n, level) {
+  const cols = Math.ceil(n / 5);
+  return (i, { w, h, t, still }) => {
+    const u = Math.floor(i / 5) / (cols - 1);
+    const row = (i % 5) - 2;
+    const time = still ? 1 : t;
+    const env = Math.sin(Math.PI * u);
+    const swing = env * (0.35 + 0.65 * Math.abs(Math.sin(u * 23 + time * 1.7) * Math.sin(u * 9 - time * 1.1)));
+    const r = Math.max(1.6, Math.min(4.5, w / 290));
+    return [w * (0.02 + 0.96 * u), h / 2 + row * (r * 1.9 + swing * level() * h * 0.2), r, GOLD, 1];
+  };
+}
+
+const button = (text, onClick, cls = "story-choice") => {
+  const b = el("button", { class: cls, type: "button" }, text);
+  if (onClick) b.addEventListener("click", () => onClick(b));
+  return b;
+};
+const say = (text) => el("p", { class: "story-say", "aria-live": "polite" }, text);
+
+// ---- the pages ----
+
+function question(papers, year) {
+  let lastCol = -1;
+  return interlude("story-question", `What did our ${year} sound like?`,
+    say("Let's play the year back. Every dot is a paper we published. Run your cursor or finger across them."),
+    [soundButton()], flock(papers, waveTarget(papers, () => 0.45), { shy: 70 }), {
+      onPointer(p, w) {
+        const col = Math.floor((p.x / w) * 24);
+        if (col !== lastCol) { lastCol = col; pluck(Math.abs(((col + 9) % 18) - 9)); }
+      },
+    });
+}
+
+function songs(papers, subjects) {
+  if (subjects?.status !== "ready" || subjects.items?.length < 3) return null;
+  const items = subjects.items.slice(0, 5);
+  const [first, second] = items;
+  const total = items.reduce((a, d) => a + d.count, 0);
+  let picked = false;
+  // Which cluster each dot joins, in proportion to the size of the themes.
+  const home = [];
+  items.forEach((d, c) => {
+    const size = c === items.length - 1 ? papers - home.length : Math.round((papers * d.count) / total);
+    for (let k = 0; k < size; k++) home.push([c, k]);
+  });
+  const text = say("Which theme did we write about most this year? Take a guess.");
+  const color = (d) => THEME_COLORS[items.indexOf(d) % THEME_COLORS.length];
+  const choices = [...items].sort((a, b) => a.name.localeCompare(b.name)).map((d) => {
+    const b = button(d.name, () => {
+      if (picked) return;
+      picked = true;
+      const close = first.count - second.count < first.count * 0.1;
+      text.textContent = `${d === first ? "Good ear!" : "Good guess, but not quite."} It's ${first.name.toLowerCase()}, `
+        + `${close ? "just ahead of" : "ahead of"} ${second.name.toLowerCase()}. Plenty of papers belong to more than one.`;
+      choices.forEach((c) => {
+        c.setAttribute("aria-disabled", "true");
+        c.classList.toggle("answer", c.dataset.name === first.name);
+      });
+      b.classList.add("picked");
+      strum(...(d === first ? [2, 4, 7] : [4, 2]));
+      page.classList.add("sorted");
+      page.refresh();
+    });
+    b.dataset.name = d.name;
+    b.style.setProperty("--theme", color(d));
+    return b;
+  });
+  const wave = waveTarget(papers, () => 0.6);
+  const page = interlude("story-songs", "Every song is about something.", text, choices,
+    flock(papers, (i, s) => {
+      if (!picked) return wave(i, s);
+      const [c, k] = home[i];
+      const gap = Math.min(s.w / items.length / 13, s.h / 14.5, 13);
+      const r = gap * 0.58 * Math.sqrt(k + 0.5);
+      const a = k * 2.39996;
+      return [(s.w * (c + 0.5)) / items.length + r * Math.cos(a), s.h / 2 + r * Math.sin(a), gap * 0.36, THEME_COLORS[c], 1];
+    }));
+  return page;
+}
+
+function door(papers, summary) {
+  const share = summary.open_access?.share;
+  if (!(share > 0.5)) return null; // the line below would not be true
+  let open = false;
+  let swing = 0;
+  const text = say("There's something behind this door. Go ahead.");
+  const toggle = () => {
+    open = !open;
+    text.textContent = open
+      ? "Most of what we published this year is free for anyone to read. So who was listening?"
+      : "There's something behind this door. Go ahead.";
+    knob.textContent = open ? "Close the door" : "Open the door";
+    if (open) strum(0, 2, 4, 7);
+    page.refresh();
+  };
+  const knob = button("Open the door", toggle);
+  const fly = flock(papers, (i, { w, h, t, still }) => {
+    const a = rand(i);
+    const b = rand(i + 400);
+    if (!open) return [w / 2 + (a - 0.5) * h * 0.3, h * (0.45 + b * 0.4), 2, GOLD, 0];
+    const time = still ? 0 : t;
+    return [w * (0.02 + 0.96 * a) + Math.sin(time * 0.6 + i) * 8, h * (0.06 + 0.88 * b) + Math.cos(time * 0.5 + i) * 8,
+      1.8 + 2.2 * rand(i + 70), GOLD, 0.35 + 0.65 * rand(i + 30)];
+  });
+  const page = interlude("story-door", "We left the door open all year.", text, [knob], (g, s) => {
+    const { w, h } = s;
+    swing += ((open ? 1 : 0) - swing) * (1 - Math.exp(-s.dt * 4));
+    const dh = h * 0.86;
+    const dw = dh * 0.5;
+    const x = (w - dw) / 2;
+    const y = h * 0.1;
+    if (swing > 0.01) {
+      // An ellipse that fades out before the edges of the stage.
+      g.save();
+      g.translate(w / 2, h / 2);
+      g.scale(Math.max(1, w / h), 1);
+      const glow = g.createRadialGradient(0, 0, 0, 0, 0, h / 2);
+      glow.addColorStop(0, `rgba(255, 205, 120, ${0.55 * swing})`);
+      glow.addColorStop(1, "rgba(255, 205, 120, 0)");
+      g.fillStyle = glow;
+      g.fillRect(-h / 2, -h / 2, h, h);
+      g.restore();
+    }
+    g.fillStyle = swing > 0.01 ? `rgba(255, 224, 165, ${0.25 + 0.7 * swing})` : "#241f16";
+    g.fillRect(x, y, dw, dh);
+    // The door itself, hinged on the left and seen from slightly further away as it opens.
+    const lw = dw * Math.cos(swing * 1.25);
+    const lean = dh * 0.09 * Math.sin(swing * 1.25);
+    g.beginPath();
+    g.moveTo(x, y); g.lineTo(x + lw, y - lean); g.lineTo(x + lw, y + dh + lean); g.lineTo(x, y + dh);
+    g.closePath();
+    g.fillStyle = "#3a2f1f"; g.fill();
+    g.strokeStyle = GOLD; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.arc(x + lw * 0.86, y + dh * 0.53, Math.max(3, dh * 0.014), 0, 7); g.fillStyle = GOLD; g.fill();
+    // A line of light under the closed door invites a click.
+    g.fillStyle = `rgba(255, 205, 120, ${0.55 + 0.25 * Math.sin(s.t * 2)})`;
+    g.fillRect(x, y + dh, dw, 3);
+    g.strokeStyle = GOLD; g.lineWidth = 3; g.strokeRect(x, y, dw, dh);
+    fly(g, s);
+  }, { onClick: toggle });
+  page.classList.add("clickable");
+  return page;
+}
+
+function people() {
+  let lights = false;
+  let glow = 0;
+  const text = say("Somebody had to play all of this. Move the spotlight to find them.");
+  const b = button("Lights up", () => {
+    lights = !lights;
+    b.textContent = lights ? "Lights down" : "Lights up";
+    text.textContent = lights ? "There they are, the people behind our year. Let's meet a few." : "Somebody had to play all of this. Move the spotlight to find them.";
+    if (lights) strum(0, 4, 7);
+    page.refresh();
+  });
+  const at = { x: 0, y: 0 };
+  // A decorative crowd: it fills the stage and does not stand for a number of people.
+  const page = interlude("story-people", "Meet the players.", text, [b], (g, s) => {
+    const { w, h, t, pointer } = s;
+    glow += ((lights ? 1 : 0) - glow) * (1 - Math.exp(-s.dt * 3));
+    const tx = pointer.on ? pointer.x : w * (0.5 + 0.38 * Math.sin(t * 0.6));
+    const ty = pointer.on ? pointer.y : h * (0.5 + 0.15 * Math.sin(t * 0.9));
+    const k = 1 - Math.exp(-s.dt * 9);
+    at.x += (tx - at.x) * k;
+    at.y += (ty - at.y) * k;
+    const R = Math.max(80, Math.min(w, h) * 0.32);
+    const light = g.createRadialGradient(at.x, at.y, 0, at.x, at.y, R);
+    light.addColorStop(0, "rgba(207, 175, 114, .28)");
+    light.addColorStop(1, "rgba(207, 175, 114, 0)");
+    g.fillStyle = light;
+    g.fillRect(0, 0, w, h);
+    const size = Math.max(13, Math.min(24, h / 13));
+    const rows = Math.max(2, Math.floor(h / (size * 3.1)));
+    const step = size * 2.7;
+    for (let row = 0; row < rows; row++) {
+      const cols = Math.floor(w / step - 0.5);
+      const left = (w - (cols - 0.5) * step) / 2;
+      for (let c = 0; c < cols; c++) {
+        const i = row * 97 + c;
+        const x = left + (c + (row % 2) / 2) * step;
+        const sway = s.still ? 0 : Math.sin(t * 2 + i) * 2 * glow;
+        const y = ((row + 0.42) * h) / rows + sway;
+        const lit = Math.max(glow, clamp(1.15 - Math.hypot(x - at.x, y - at.y) / R));
+        g.globalAlpha = 0.07 + 0.93 * lit;
+        g.fillStyle = lit < 0.08 ? DIM : rand(i) > 0.75 ? INK : GOLD;
+        g.beginPath(); g.arc(x, y, size * 0.45, 0, 7); g.fill();
+        g.beginPath(); g.arc(x, y + size * 1.45, size * 0.85, Math.PI, 0); g.fill();
+      }
+    }
+  });
+  return page;
+}
+
+function harmony(papers) {
+  const names = ["one voice", "two voices", "three voices", "four voices"];
+  const colors = [GOLD, INK, "#e2a93b", "#b98f4a"];
+  const level = [1, 0, 0, 0];
+  let voices = 1;
+  const text = say("This is one voice. Add another.");
+  const b = button("Add a voice", () => {
+    voices = voices === 4 ? 1 : voices + 1;
+    text.textContent = voices === 4 ? "Four voices, one song. So how often did we play together this year?"
+      : voices === 1 ? "This is one voice. Add another." : `Now it's ${names[voices - 1]}. Keep going.`;
+    b.textContent = voices === 4 ? "Start again" : "Add a voice";
+    strum(...[0, 2, 4, 7].slice(0, voices));
+    page.refresh();
+  });
+  const per = Math.ceil(papers / 4);
+  const dots = flock(papers, (i, { w, h, t, still }) => {
+    const v = i % 4;
+    const u = Math.floor(i / 4) / (per - 1);
+    const time = still ? 0.6 : t;
+    const y = Math.sin(u * Math.PI * 2 * (1.5 + v * 0.5) + time * (1.2 + v * 0.25) + v) * Math.sin(Math.PI * u);
+    return [w * (0.02 + 0.96 * u), h / 2 + y * h * (0.36 - v * 0.05), Math.max(2.2, Math.min(5, w / 240)), colors[v], level[v]];
+  });
+  const page = interlude("story-harmony", "But the best part is the harmony.", text, [b, soundButton()], (g, s) => {
+    level.forEach((_, v) => { level[v] = v < voices ? 1 : 0; });
+    dots(g, s);
+  });
+  return page;
+}
+
+function together(papers, music, year) {
+  if (music?.status !== "ready") return null;
+  const clues = ["A steady rhythm", "Songs that blend styles", "Harmony", "A door left open"];
+  const on = new Set();
+  let level = 0.08;
+  const text = say("You've heard every clue the year left us. Add them one by one.");
+  const reveal = el("a", { class: "button story-reveal", href: "#music_personality", hidden: "" }, "Meet the band");
+  const chips = clues.map((c, i) => {
+    const b = button(c, () => {
+      if (on.has(i)) on.delete(i); else on.add(i);
+      b.setAttribute("aria-pressed", String(on.has(i)));
+      const done = on.size === clues.length;
+      text.textContent = done ? `So if our ${year} were a band, who would it be?`
+        : on.size ? "It's starting to sound like something..." : "You've heard every clue the year left us. Add them one by one.";
+      reveal.hidden = !done;
+      strum(...(done ? [0, 2, 4, 7, 9] : [i * 2, i * 2 + 2]));
+      page.refresh();
+    });
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  });
+  const dots = flock(papers, waveTarget(papers, () => level));
+  const page = interlude("story-together", "Put the whole year together.", text, [...chips, reveal, soundButton()], (g, s) => {
+    level += (0.08 + on.size * 0.25 - level) * (1 - Math.exp(-s.dt * 4));
+    dots(g, s);
+  });
+  return page;
+}
+
+function band(papers) {
+  let points = null;
+  const img = new Image();
+  img.onload = () => {
+    // Sample the logo into one point per paper.
+    const W = 220;
+    const H = Math.round((W * img.height) / img.width);
+    const c = el("canvas", { width: W, height: H });
+    const x = c.getContext("2d");
+    x.drawImage(img, 0, 0, W, H);
+    const px = x.getImageData(0, 0, W, H).data;
+    for (let step = 14; step > 3; step -= 0.1) {
+      const found = [];
+      for (let y = step / 2; y < H; y += step) {
+        for (let q = step / 2; q < W; q += step) {
+          const o = (Math.floor(y) * W + Math.floor(q)) * 4;
+          if (px[o + 3] > 128 && px[o] > 90) found.push([q / W - 0.5, y / W - H / W / 2, px[o + 2] > 190 ? INK : GOLD, step / W]);
+        }
+      }
+      if (found.length >= papers) { points = found; break; }
+    }
+    page.refresh();
+  };
+  const wave = waveTarget(papers, () => 0.5);
+  const page = interlude("story-band", "And to everyone who played this year...",
+    say("Every paper of the year, back together. Go on, scatter them. They always come back."), [],
+    flock(papers, (i, s) => {
+      if (!points || (!s.still && s.t < 1.2)) return wave(i, s);
+      const [x, y, color, step] = points[Math.floor((i * points.length) / papers)];
+      const size = Math.min(s.w, s.h) * 0.96;
+      return [s.w / 2 + x * size, s.h / 2 + y * size, step * size * 0.44, color, 1];
+    }, { shy: 48 }));
+  img.src = "img/valiant-logo.png";
+  return page;
+}
+
+// summary, subjects and music are the site's JSON. A page whose data is missing is left out.
+export function render(summary, subjects, music) {
+  const n = Math.min(600, Math.max(100, summary.publications));
+  return [question(n, summary.year), songs(n, subjects), door(n, summary), people(), harmony(n), together(n, music, summary.year), band(n)].filter(Boolean);
+}

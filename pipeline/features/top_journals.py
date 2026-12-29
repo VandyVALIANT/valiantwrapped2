@@ -14,6 +14,9 @@ Rules:
 - Source titles are grouped case-insensitively, ignoring "&" vs "and", a leading
   "The" and punctuation. The spelling used most often is the one shown.
 - Papers with no Source title are left out and counted in ``missing_source``.
+- Conference map (``conferences.map``): the same conference papers by the city in Scopus's
+  "Conference location", with coordinates from places.py. Papers whose city is blank or not in that
+  table are left off and counted in ``unmapped``. A city's date is its earliest conference there.
 - Ties: venues are ordered by papers, then by name. Ranks are shared on ties, and
   ``tied_beyond`` says how many venues outside the list have the same count as the last one.
 """
@@ -26,6 +29,7 @@ from collections import Counter, defaultdict
 from ..context import BuildContext
 from ..doctypes import JOURNAL_RESEARCH_TYPES
 from ..normalize import Publication
+from ..places import find_place, start_date
 
 NAME = "top_journals"
 TITLE = "Top 5 journals"
@@ -88,6 +92,44 @@ def rank_venues(pubs: list[Publication], top_n: int) -> dict:
     }
 
 
+def conference_map(pubs: list[Publication], warnings: list[str]) -> dict:
+    """Conference papers by city: one item per city, biggest first, with the conferences held there."""
+    cities: dict[tuple, list[Publication]] = defaultdict(list)
+    unmapped = 0
+    unknown = set()
+    for pub in pubs:
+        place = find_place(pub.conference_location)
+        if place is None:
+            unmapped += 1
+            if pub.conference_location:
+                unknown.add(pub.conference_location)
+            continue
+        cities[place].append(pub)
+    if unknown:
+        warnings.append("top_journals: conference cities not in pipeline/places.py, left off the map: "
+                        + ", ".join(sorted(unknown)) + ".")
+
+    items = []
+    for (city, region, continent, lat, lon), papers in cities.items():
+        names = Counter(p.conference_name for p in papers if p.conference_name)
+        dates = [d for d in (start_date(p.conference_date) for p in papers) if d]
+        items.append({
+            "city": city, "region": region, "continent": continent, "lat": lat, "lon": lon,
+            "papers": len(papers),
+            "first": min(dates).isoformat() if dates else None,
+            "conferences": [{"name": n, "papers": c}
+                            for n, c in sorted(names.items(), key=lambda x: (-x[1], x[0]))],
+        })
+    items.sort(key=lambda c: (-c["papers"], c["city"]))
+    return {
+        "items": items,
+        "papers": len(pubs) - unmapped,
+        "unmapped": unmapped,
+        "cities": len(items),
+        "continents": len({c["continent"] for c in items}),
+    }
+
+
 def build(ctx: BuildContext) -> dict:
     if not ctx.has_column("Source title"):
         return {"status": "unavailable", "title": TITLE,
@@ -100,6 +142,7 @@ def build(ctx: BuildContext) -> dict:
         return {"status": "unavailable", "title": TITLE,
                 "reason": f"No {ctx.year} journal papers with a Source title in the export."}
     conferences = rank_venues(conference_pubs, ctx.top_n)
+    conferences["map"] = conference_map(conference_pubs, ctx.warnings)
 
     return {
         "status": "ready",

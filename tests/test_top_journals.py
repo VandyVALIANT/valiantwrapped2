@@ -75,3 +75,22 @@ def test_unavailable_without_column_or_journals():
     assert data["status"] == "unavailable" and data["reason"]
     data = top_journals.build(ctx([pub("1", "P", "Conference paper")]))
     assert data["status"] == "unavailable"
+
+
+def test_conference_map_groups_by_city_and_reports_unknown():
+    def conf(eid, city, name, when):
+        p = pub(eid, "Proc", "Conference paper")
+        p.conference_location, p.conference_name, p.conference_date = city, name, when
+        return p
+    pubs = [pub("j", "Journal A"),
+            conf("1", "Vancouver", "Imaging A", "17 February 2026 through 19 February 2026"),
+            conf("2", "Vancouver, BC", "Imaging B", "15 February 2026 through 18 February 2026"),
+            conf("3", "Chientan", "MIDL", "8 July 2026 through 10 July 2026"),
+            conf("4", "Atlantis", "Lost", ""), conf("5", "", "", "")]
+    c = ctx(pubs)
+    m = top_journals.build(c)["conferences"]["map"]
+    assert [(i["city"], i["papers"], i["first"]) for i in m["items"]] == [
+        ("Vancouver", 2, "2026-02-15"), ("Taipei", 1, "2026-07-08")]
+    assert [x["name"] for x in m["items"][0]["conferences"]] == ["Imaging A", "Imaging B"]
+    assert (m["papers"], m["unmapped"], m["cities"], m["continents"]) == (3, 2, 2, 2)
+    assert any("Atlantis" in w for w in c.warnings)
