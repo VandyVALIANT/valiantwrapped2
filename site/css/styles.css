@@ -365,9 +365,8 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .band-genre { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; color: var(--accent); margin: 0; }
 .band-artist { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1.05; margin: .4rem 0; }
 .band-tagline { font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--ink-muted); font-style: italic; margin: 0 0 1rem; }
-.band-bio { font-size: 1.15rem; max-width: 60ch; margin: 0 0 .75rem; }
-.band-album { margin: 0; color: var(--ink-muted); }
-.band-album strong { color: var(--ink); }
+.band-story-label { margin: 0 0 .25rem; font-weight: 700; color: var(--accent); }
+.band-bio { font-size: 1.08rem; line-height: 1.45; max-width: 64ch; margin: 0 0 .75rem; }
 .band-features { margin-top: 1.5rem; }
 .band-features summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .traits { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -476,6 +475,15 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .has-audio .tracklist-head { grid-template-columns: 1.5rem 2.25rem 1fr auto; }
 .track-play { width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: #2a2a2a; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .track-play svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+/* The invitation to listen, at the top of the album slide. It glows until a song has been played. */
+.listen { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1.25rem; }
+.listen p { margin: 0; color: var(--accent); font-weight: 600; flex: 1 1 16rem; }
+.listen-button { font: inherit; font-weight: 700; border: 0; min-height: 44px; padding: .45rem 1.2rem .45rem .9rem; display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; animation: story-nudge 2s ease-in-out infinite; }
+.listen-button svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+.listen-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.heard .listen-button { animation: none; }
+@media (prefers-reduced-motion: reduce) { .listen-button { animation: none; } }
+.track-play { color: var(--accent); }
 .track-play:hover, .track-current .track-play { background: var(--accent); color: var(--accent-ink); }
 .track-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .track-current .track-title { color: var(--accent); }
