@@ -1,7 +1,7 @@
 // Section for data/top_authors.json: Top publishers, Most cited per paper, then "Teamwork makes the dream work"
 // (co-authorship ring). Renders three slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
-import { countUp, whenSeen } from "../motion.js";
+import { counter, countUp, growBars, whenSeen } from "../motion.js";
 
 export const NAME = "top_authors";
 
@@ -15,7 +15,7 @@ function mixer(entries) {
   const each = Math.ceil(Math.max(...entries.map((d) => d.papers)) / MAX_LIGHTS);
   const top = Math.ceil(entries[0].papers / each);
   const desk = el("ol", { class: "mixer", style: `--top:${top}` }, ...entries.map((d) => {
-    const count = el("span", { class: "mixer-count" }, fmt(d.papers));
+    const count = el("span", { class: "mixer-count", "aria-live": "off" }, fmt(d.papers));
     // Last place lights up first, so the top spot is the finale.
     const wait = (entries.length - d.rank) * 550;
     const li = el("li", { style: `--n:${Math.ceil(d.papers / each)};--wait:${wait}ms` },
@@ -120,21 +120,21 @@ function teamwork(data) {
   drawWhenVisible(chartNode, () => drawTeamChart(chartNode, team));
   const r = t.record;
   const tile = (value, label, extra) => el("div", { class: "tile" },
-    el("div", { class: "value" }, value), el("div", { class: "label" }, label), extra || null);
+    counter("div", { class: "value" }, value, fmt, { delay: 500 }), el("div", { class: "label" }, label), extra || null);
   return slide(id, eyebrow, "Better together",
     el("div", { class: "teamwork" },
       el("div", { class: "teamwork-hero" },
-        el("div", { class: "hero-number" }, fmt(t.multi_member)),
+        counter("div", { class: "hero-number" }, t.multi_member, fmt, { ms: 1800 }),
         el("p", { class: "hero-caption" },
           `research papers had two or more VALIANT researchers on them. That's ${pct(t.share)} of our ` +
           `research papers${oneIn >= 2 ? `, about 1 in ${oneIn}` : ""}.`)),
       el("div", { class: "tiles teamwork-tiles" },
-        tile(fmt(r.members), "VALIANT researchers on a single paper, our biggest team",
+        tile(r.members, "VALIANT researchers on a single paper, our biggest team",
           el("p", { class: "teamwork-record" }, el("em", {}, r.title), " ",
             el("a", { class: "button small", href: googleUrl(r.title), target: "_blank", rel: "noopener",
               "aria-label": `Search Google for ${r.title}` }, "Google it"))),
-        tile(fmt(t.distinct_pairs), "different pairs of VALIANT researchers wrote a paper together"),
-        tile(String(t.median_members), "VALIANT researchers on a typical team paper")),
+        tile(t.distinct_pairs, "different pairs of VALIANT researchers wrote a paper together"),
+        tile(t.median_members, "VALIANT researchers on a typical team paper")),
       el("div", { class: "teamwork-dist" },
         el("h3", {}, "Team papers by number of VALIANT researchers"),
         chartNode),
@@ -148,7 +148,7 @@ function drawTeamChart(node, team) {
   const accent = css.getPropertyValue("--accent").trim();
   const surface = css.getPropertyValue("--surface").trim();
   const chart = window.echarts.init(node, null, { renderer: "svg" });
-  chart.setOption({
+  growBars(node, chart, {
     grid: { left: 8, right: 8, top: 28, bottom: 8, containLabel: true },
     tooltip: { trigger: "item", confine: true, backgroundColor: surface, borderColor: "#333",
       textStyle: { color: css.getPropertyValue("--ink").trim() },
@@ -156,10 +156,10 @@ function drawTeamChart(node, team) {
     xAxis: { type: "category", data: team.map((b) => b.members), axisLine: { lineStyle: { color: "#333" } },
       axisTick: { show: false }, axisLabel: { color: ink, fontSize: 14 } },
     yAxis: { type: "value", show: false },
-    series: [{ type: "bar", data: team.map((b) => b.papers), barMaxWidth: 56,
+    series: [{ type: "bar", barMaxWidth: 56,
       itemStyle: { color: accent, borderRadius: [4, 4, 0, 0] },
       label: { show: true, position: "top", color: ink, fontSize: 14 } }],
-  });
+  }, "yAxis", team.map((b) => b.papers));
   window.addEventListener("resize", () => chart.resize());
 }
 

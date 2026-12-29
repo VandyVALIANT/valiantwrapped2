@@ -50,7 +50,7 @@ const SPREAD = 2.4; // seconds for the dots to arrive
 const RIPPLE = 1.6; // then one ripple through them
 
 function citations(total) {
-  const value = el("div", { class: "impact-value" }, fmt(total));
+  const value = el("div", { class: "impact-value", "aria-live": "off" }, fmt(total));
   const dots = (R, r0) => { // rows of dots in a half circle, evenly spaced
     const gap = Math.sqrt((Math.PI / 2) * (R * R - r0 * r0) / Math.max(1, total));
     const rows = Math.max(1, Math.round((R - r0) / gap));
@@ -108,7 +108,7 @@ const FILL = 2.6;
 function openAccess({ share, count, of }) {
   // Which spines are lit is only a scatter: they stand for papers, not for particular ones.
   const lit = new Set(Array.from({ length: of }, (_, i) => i).sort((a, b) => rand(a) - rand(b)).slice(0, count));
-  const value = el("div", { class: "impact-value" }, pct(share));
+  const value = el("div", { class: "impact-value", "aria-live": "off" }, pct(share));
   const { box } = stage("impact-shelf", `${fmt(of)} books on shelves, ${fmt(count)} of them lit`, FILL + 0.4, (g, w, h, t) => {
     const shelves = Math.max(3, Math.ceil((of * 4.4) / w));
     const per = Math.ceil(of / shelves);

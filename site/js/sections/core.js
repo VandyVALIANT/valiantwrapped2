@@ -1,5 +1,6 @@
 // Headline slides from summary.json: total papers and pace (with the papers-by-type chart under it), then impact.js.
 import { el, fmt } from "../util.js";
+import { counter, growBars } from "../motion.js";
 import * as impact from "./impact.js";
 
 // Each number here appears once on the whole site: the fun facts and feature slides
@@ -12,11 +13,11 @@ export function render(s, { teamSize = true } = {}) {
   const shortForm = s.short_form_publications;
   out.push(el("section", { class: "slide", id: "numbers" },
     el("p", { class: "eyebrow" }, `${s.year} in numbers`),
-    el("div", { class: "hero-number" }, fmt(s.publications)),
+    counter("div", { class: "hero-number" }, s.publications, fmt, { ms: 1800 }),
     el("p", { class: "hero-caption" }, `papers published by ${s.center_name} researchers in ${s.year}`),
     s.pace.per_week
       ? el("p", { class: "hero-sub" },
-          `That's about ${s.pace.per_week.toFixed(1)} a week${through && s.pace.weeks < 52 ? `, through ${through}` : ""}.`)
+          "That's about ", counter("span", { class: "pace" }, s.pace.per_week, (x) => x.toFixed(1), { ms: 1800 }), ` a week${through && s.pace.weeks < 52 ? `, through ${through}` : ""}.`)
       : null,
     // "Papers by type" is a subsection of the total, not a slide of its own.
     el("div", { class: "subsection", id: "types" },
@@ -41,15 +42,15 @@ export function drawCharts(s) {
   const accent = css.getPropertyValue("--accent").trim();
   const rows = [...s.document_types].reverse();
   const chart = window.echarts.init(node, null, { renderer: "svg" });
-  chart.setOption({
+  growBars(node, chart, {
     grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
     tooltip: { trigger: "item", formatter: (p) => `${p.name}: ${fmt(p.value)} papers` },
     xAxis: { type: "value", show: false },
     yAxis: { type: "category", data: rows.map((d) => d.type), axisLine: { show: false },
       axisTick: { show: false }, axisLabel: { color: ink, fontSize: 14 } },
-    series: [{ type: "bar", data: rows.map((d) => d.count), barMaxWidth: 28,
+    series: [{ type: "bar", barMaxWidth: 28,
       itemStyle: { color: accent, borderRadius: [0, 4, 4, 0] },
       label: { show: true, position: "right", color: ink, fontSize: 14 } }],
-  });
+  }, "xAxis", rows.map((d) => d.count), { lastFirst: true }); // rows run bottom to top
   window.addEventListener("resize", () => chart.resize());
 }
