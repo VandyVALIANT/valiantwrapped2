@@ -13,11 +13,11 @@ const CHAPTERS = [
   { name: "The work", slides: [
     { id: "story-question" },
     { id: "numbers", clues: ["tempo"], next: "What were they all?" },
-    { id: "types" },
-    { id: "story-songs" },
-    { id: "top_subjects", next: "Most of ours blend styles. Where did they play this year?" },
+    { id: "types", next: "And where did they all end up?" },
     { id: "top_journals", clues: ["range"], next: "Then we took the year on the road." },
-    { id: "conferences", clues: ["stage"] },
+    { id: "conferences", clues: ["stage"], next: "So what was on the setlist?" },
+    { id: "story-songs" },
+    { id: "top_subjects", next: "Most of ours blend styles. And anyone could listen in." },
   ] },
   { name: "The buzz", slides: [
     { id: "story-door" },

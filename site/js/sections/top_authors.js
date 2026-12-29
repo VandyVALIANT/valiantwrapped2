@@ -184,7 +184,7 @@ function network(data) {
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
         `Every line comes from our ${plural(duos.publications, "research paper", "research papers")} with at ` +
-        `least two VALIANT members, joining two people who wrote one together. Thicker lines mean more papers. `,
+        `least two VALIANT members, joining two people who wrote one together. Thicker lines mean more papers.`,
         el("strong", {}, "Who did you work with this year? Find your name.")),
       search(chartNode, net),
       chartNode,
@@ -199,7 +199,7 @@ function search(chartNode, net) {
   const listId = "network-names";
   const names = net.nodes.map((n) => n.name).sort((a, b) => a.localeCompare(b));
   const input = el("input", { type: "search", id: "network-search", list: listId, autocomplete: "off",
-    placeholder: "Type a name", "aria-describedby": "network-search-status" });
+    placeholder: "Type a name", "aria-label": "Find a member on the ring", "aria-describedby": "network-search-status" });
   const status = el("p", { class: "network-search-status", id: "network-search-status", "aria-live": "polite" });
   const options = el("datalist", { id: listId }, ...names.map((n) => el("option", { value: n })));
 
@@ -229,7 +229,7 @@ function search(chartNode, net) {
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") show(true); });
 
   return el("div", { class: "network-search" },
-    el("label", { for: "network-search" }, "Find a member"), input, options, status);
+    input, options, status);
 }
 
 // ECharts needs a sized, visible box; slides off screen have one, but wait until the slide is

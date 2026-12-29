@@ -208,7 +208,7 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 @media (max-width: 800px) { .teamwork { grid-template-columns: 1fr; grid-template-areas: "hero" "tiles" "dist" "note"; } }
 .network { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto 1fr;
   grid-template-areas: "chart lede" "chart search" "chart side"; gap: 1rem 2rem; margin-top: 1rem; }
-.network-lede strong { color: var(--ink); }
+.network-lede strong { display: block; margin-top: 1.1rem; color: var(--ink); }
 .network-lede { grid-area: lede; margin: 0; color: var(--ink-muted); font-size: 1.05rem; }
 .network-chart { grid-area: chart; height: clamp(420px, calc(100vh - 250px), 680px); }
 .network-side { grid-area: side; display: flex; flex-direction: column; gap: 1rem; }
@@ -225,7 +225,6 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .network-card td { padding: .15rem 0; }
 .network-card .card-count { text-align: right; color: var(--ink-muted); white-space: nowrap; padding-left: .75rem; }
 .network-search { grid-area: search; display: grid; gap: .4rem; align-content: start; }
-.network-search label { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-muted); font-weight: 600; }
 .network-search input { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid #333; border-radius: 999px; padding: .55rem 1rem; width: 100%; }
 .network-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: transparent; }
 .network-search-status { margin: 0; color: var(--ink-muted); font-size: .85rem; min-height: 0; }
