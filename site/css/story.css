@@ -49,7 +49,9 @@ html[data-layout="vertical"] .clue-meter { height: 22px; }
 .story-stage { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 200px; margin: .5rem 0 1rem; }
 .story-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Sideways strokes play with the dots; up and down still scrolls the story on phones. */
-html[data-layout="vertical"] .story-stage, .playable .story-stage { touch-action: pan-y; }
+html[data-layout="vertical"] .story-stage { touch-action: pan-y; }
+/* Where a page asks for a finger to slide, the finger never scrolls (see fingers() in interludes.js). */
+.playable .story-stage, html[data-layout="vertical"] .playable .story-stage { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .interlude.clickable .story-stage { cursor: pointer; }
 .story-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .story-choice, .story-sound { font: inherit; font-weight: 600; min-height: 44px; padding: .55rem 1.15rem; border-radius: 999px;
@@ -78,6 +80,7 @@ html[data-layout="vertical"] .story-stage, .playable .story-stage { touch-action
   /* Five guesses have to fit above the buttons at the bottom. */
   #story-songs .story-stage { min-height: 96px; margin-bottom: .5rem; } #story-songs .story-controls { gap: .35rem; }
   #story-songs .story-choice { min-height: 40px; padding: .3rem .8rem; font-size: .9rem; }
+  #story-songs .story-choice:nth-child(4) { order: 1; } #story-songs .story-sound { order: 2; min-height: 40px; } /* two short ones share the last row */
   #story-songs .story-cue.done { display: none; } #story-songs.sorted .story-choice { min-height: 34px; padding-block: .15rem; }
   /* So do four clues and the reveal button. */
   #story-together .story-stage { min-height: 110px; } #story-together .story-cue.done { display: none; }
