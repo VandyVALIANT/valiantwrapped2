@@ -47,22 +47,6 @@ function fitText(ctx, text, maxWidth, weight, size, minSize = size * 0.75) {
   return `${cut.trimEnd()}…`;
 }
 
-// Word-wrap into at most maxLines lines; the last line is ellipsised if text is left over.
-function wrapLines(ctx, text, maxWidth, maxLines) {
-  const lines = [];
-  let line = "";
-  for (const word of text.split(/\s+/)) {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width <= maxWidth || !line) line = test;
-    else { lines.push(line); line = word; }
-  }
-  lines.push(line);
-  if (lines.length <= maxLines) return lines;
-  let last = lines.slice(maxLines - 1).join(" ");
-  while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
-  return [...lines.slice(0, maxLines - 1), `${last.trimEnd()}…`];
-}
-
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -81,42 +65,88 @@ function label(ctx, text, x, y) {
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 }
 
-// A numbered top-5 list: gold rank, then the names, all at one size that fits the longest
-// (down to 30px); anything still too long is ellipsised.
-function rankedList(ctx, title, names, x, y, width) {
+// A short numbered list (top 3): gold rank, then the names, all at one size that fits the
+// longest (down to 30px); anything still too long is ellipsised.
+function rankedList(ctx, title, names, x, y, width, count = 3) {
   label(ctx, title, x, y);
-  const top = names.slice(0, 5);
-  const nameW = width - 48;
-  let size = 38;
+  const top = names.slice(0, count);
+  const nameW = width - 50;
+  let size = 42;
   ctx.font = font(700, size);
   while (size > 30 && top.some((n) => ctx.measureText(n).width > nameW)) ctx.font = font(700, --size);
   top.forEach((name, i) => {
-    const rowY = y + 66 + i * 58;
+    const rowY = y + 70 + i * 62;
     ctx.fillStyle = GOLD;
-    ctx.font = font(800, 38);
+    ctx.font = font(800, 42);
     ctx.fillText(String(i + 1), x, rowY);
     ctx.fillStyle = INK;
-    ctx.fillText(fitText(ctx, name, nameW, 700, size, size), x + 48, rowY);
+    ctx.fillText(fitText(ctx, name, nameW, 700, size, size), x + 50, rowY);
   });
+}
+
+// How many dots each column of the sound wave gets: a fixed, music-like envelope scaled so the
+// columns add up to exactly `total` (one dot per paper), capped at `maxPerCol`.
+function waveColumns(total, cols, maxPerCol) {
+  const shape = Array.from({ length: cols }, (_, i) => {
+    const t = i / (cols - 1);
+    const env = Math.sin(Math.PI * t) ** 0.6; // quiet at the ends, loud in the middle
+    const beat = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.23));
+    return 0.15 + env * beat;
+  });
+  const sum = shape.reduce((a, b) => a + b, 0);
+  const exact = shape.map((v) => (v / sum) * total);
+  const out = exact.map((v) => Math.min(maxPerCol, Math.floor(v)));
+  // Hand out what is left, biggest remainders first, without passing the cap.
+  let left = total - out.reduce((a, b) => a + b, 0);
+  const order = exact.map((v, i) => [v - Math.floor(v), i]).sort((p, q) => q[0] - p[0]).map((p) => p[1]);
+  while (left > 0) {
+    let placed = false;
+    for (const i of order) {
+      if (left === 0) break;
+      if (out[i] < maxPerCol) { out[i]++; left--; placed = true; }
+    }
+    if (!placed) break; // more papers than the wave can hold; the caption still gives the count
+  }
+  return out;
+}
+
+// One gold dot per paper, stacked into a sound wave centred on cy.
+function drawWave(ctx, total, cy) {
+  const pitch = 14;
+  const cols = Math.floor((W - 2 * PAD) / pitch);
+  const maxPerCol = 15;
+  const counts = waveColumns(total, cols, maxPerCol);
+  const x0 = (W - (cols - 1) * pitch) / 2;
+  counts.forEach((n, i) => {
+    const x = x0 + i * pitch;
+    for (let k = 0; k < n; k++) {
+      const y = cy + (k - (n - 1) / 2) * pitch;
+      const fade = 1 - Math.abs(k - (n - 1) / 2) / (maxPerCol / 2 + 1);
+      ctx.globalAlpha = 0.45 + 0.55 * fade;
+      ctx.fillStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(x, y, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  ctx.globalAlpha = 1;
 }
 
 // Pulls what the card shows out of the section JSON. Any missing section is just left off.
 export function cardContent(summary, sections) {
   const authors = sections.top_authors?.status === "ready" ? sections.top_authors : null;
   const subjects = sections.top_subjects?.status === "ready" ? sections.top_subjects.items : null;
-  const journals = sections.top_journals?.status === "ready" ? sections.top_journals.journals?.items : null;
   const band = sections.music_personality?.status === "ready" ? sections.music_personality : null;
   const names = (list) => list?.entries?.map((e) => e.members.join(" & ")) || [];
-  // Journals tied for first are all named.
-  const topJournals = journals?.filter((j) => j.rank === 1).map((j) => j.name) || [];
   return {
     year: summary.year,
     papers: summary.publications,
+    citations: summary.citations?.total,
+    openShare: summary.open_access?.share,
     through: summary.pace?.through,
     publishers: names(authors?.publishers),
     cited: names(authors?.cited),
-    subjects: subjects?.map((s) => s.name) || [],
-    journal: topJournals.join(" and "),
+    theme: subjects?.[0]?.name || "",
     band: band && { artist: band.artist, genre: band.genre, genreId: band.genre_id },
   };
 }
@@ -136,111 +166,126 @@ export async function drawCard(c) {
   // Background: black with a warm gold glow behind the album art.
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, 560, 40, W / 2, 560, 760);
-  glow.addColorStop(0, "rgba(207,175,114,0.38)");
+  const glow = ctx.createRadialGradient(W / 2, 520, 40, W / 2, 520, 820);
+  glow.addColorStop(0, "rgba(207,175,114,0.40)");
   glow.addColorStop(1, "rgba(207,175,114,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // Header: logo + "VALIANT Wrapped 2026".
-  let x = PAD;
-  if (logo) {
-    ctx.drawImage(logo, PAD, 66, 104, 100);
-    x += 128;
+  // Header: logo + "VALIANT Wrapped 2026", centred.
+  ctx.font = font(800, 50);
+  const words = [["VALIANT ", INK], ["Wrapped ", GOLD], [String(c.year), INK]];
+  const textW = words.reduce((w, [t]) => w + ctx.measureText(t).width, 0);
+  const logoW = logo ? 92 : 0;
+  let x = (W - textW - logoW) / 2;
+  if (logo) { ctx.drawImage(logo, x, 64, 76, 73); x += logoW; }
+  for (const [t, colour] of words) {
+    ctx.fillStyle = colour;
+    ctx.fillText(t, x, 118);
+    x += ctx.measureText(t).width;
   }
-  ctx.font = font(800, 60);
-  ctx.fillStyle = INK;
-  ctx.fillText("VALIANT", x, 142);
-  x += ctx.measureText("VALIANT ").width;
-  ctx.fillStyle = GOLD;
-  ctx.fillText("Wrapped", x, 142);
-  x += ctx.measureText("Wrapped ").width;
-  ctx.fillStyle = INK;
-  ctx.fillText(String(c.year), x, 142);
 
-  // Album art and the band.
-  let y = 220;
+  // Album art, big, with the band under it.
+  let y = 180;
   if (c.band) {
-    const size = 480;
+    const size = 600;
     const ax = (W - size) / 2;
     if (art) {
       ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.6)";
-      ctx.shadowBlur = 60;
-      ctx.shadowOffsetY = 20;
-      roundRect(ctx, ax, y, size, size, 24);
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 70;
+      ctx.shadowOffsetY = 24;
+      roundRect(ctx, ax, y, size, size, 28);
       ctx.fillStyle = BG;
       ctx.fill();
       ctx.restore();
       ctx.save();
-      roundRect(ctx, ax, y, size, size, 24);
+      roundRect(ctx, ax, y, size, size, 28);
       ctx.clip();
       ctx.drawImage(art, ax, y, size, size);
       ctx.restore();
       y += size;
     }
     ctx.textAlign = "center";
-    label(ctx, `If our year were a band`, W / 2, y + 70);
+    label(ctx, "If our year were a band", W / 2, y + 72);
     ctx.fillStyle = GOLD;
-    ctx.fillText(fitText(ctx, c.band.artist, W - 2 * PAD, 800, 72, 48), W / 2, y + 140);
-    ctx.fillStyle = MUTED;
-    ctx.fillText(fitText(ctx, c.band.genre, W - 2 * PAD, 500, 36, 28), W / 2, y + 188);
+    ctx.fillText(fitText(ctx, c.band.artist, W - 2 * PAD, 800, 84, 52), W / 2, y + 152);
     ctx.textAlign = "left";
-    y += 230;
+    y += 190;
   }
 
-  // Divider.
-  ctx.fillStyle = "rgba(207,175,114,0.35)";
-  ctx.fillRect(PAD, y, W - 2 * PAD, 2);
-  y += 80;
+  // The year as a sound wave: one dot per paper.
+  drawWave(ctx, c.papers, y + 112);
+  y += 230;
 
-  // Row 1: top publishers | most cited per paper.
+  // Three big numbers.
+  const stats = [
+    [fmt(c.papers), "Papers"],
+    c.citations != null ? [fmt(c.citations), "Citations"] : null,
+    c.openShare != null ? [`${Math.round(c.openShare * 100)}%`, "Open access"] : null,
+  ].filter(Boolean);
+  const tileW = (W - 2 * PAD) / stats.length;
+  ctx.textAlign = "center";
+  stats.forEach(([value, name], i) => {
+    const cx = PAD + tileW * (i + 0.5);
+    ctx.fillStyle = GOLD;
+    ctx.fillText(fitText(ctx, value, tileW - 20, 900, 108, 72), cx, y + 100);
+    label(ctx, name, cx, y + 150);
+  });
+  ctx.textAlign = "left";
+  y += 220;
+
+  // Top 3 authors, two ways.
   const colW = (W - 2 * PAD - 60) / 2;
-  const col2 = PAD + colW + 60;
-  if (c.publishers.length || c.cited.length) {
-    if (c.publishers.length) rankedList(ctx, "Top publishers", c.publishers, PAD, y, colW);
-    if (c.cited.length) rankedList(ctx, "Most cited per paper", c.cited, col2, y, colW);
-    y += 66 + 5 * 58 + 40;
-  }
+  if (c.publishers.length) rankedList(ctx, "Top publishers", c.publishers, PAD, y, colW);
+  if (c.cited.length) rankedList(ctx, "Most cited per paper", c.cited, PAD + colW + 60, y, colW);
+  if (c.publishers.length || c.cited.length) y += 70 + 2 * 62 + 70;
 
-  // Row 2: top subject areas (wider, the names are long) | papers + top journal.
-  const subW = 560;
-  const col3 = PAD + subW + 50;
-  const rightW = W - PAD - col3;
-  if (c.subjects.length) rankedList(ctx, "Top subject areas", c.subjects, PAD, y, subW);
-  label(ctx, "Papers", col3, y);
-  ctx.fillStyle = GOLD;
-  ctx.font = font(900, 132);
-  ctx.fillText(fmt(c.papers), col3 - 4, y + 132);
-  if (c.journal) {
-    label(ctx, "Top journal", col3, y + 210);
-    ctx.fillStyle = INK;
-    ctx.font = font(700, 34);
-    wrapLines(ctx, c.journal, rightW, 3).forEach((line, i) => ctx.fillText(line, col3, y + 260 + i * 42));
+  // Top theme as a gold pill.
+  if (c.theme) {
+    const pre = "Top theme  ";
+    const maxText = W - 2 * PAD - 80;
+    ctx.font = font(500, 32);
+    const preW = ctx.measureText(pre).width;
+    const theme = fitText(ctx, c.theme, maxText - preW, 700, 34, 28);
+    const themeFont = ctx.font;
+    const themeW = ctx.measureText(theme).width;
+    const pillW = preW + themeW + 72;
+    const px = (W - pillW) / 2;
+    roundRect(ctx, px, y, pillW, 72, 36);
+    ctx.fillStyle = GOLD;
+    ctx.fill();
+    ctx.fillStyle = BG;
+    ctx.font = font(500, 32);
+    ctx.fillText(pre, px + 36, y + 47);
+    ctx.font = themeFont;
+    ctx.fillText(theme, px + 36 + preW, y + 47);
   }
 
   // Footer.
   ctx.textAlign = "center";
   ctx.fillStyle = MUTED;
-  ctx.font = font(500, 28);
+  ctx.font = font(500, 24);
   const asOf = c.through
-    ? `Scopus data through ${new Date(`${c.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
+    ? `Scopus data as of ${new Date(`${c.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
     : "Scopus data";
-  ctx.fillText(asOf, W / 2, H - 112);
+  ctx.fillText(asOf, W / 2, H - 96);
   ctx.fillStyle = GOLD;
   ctx.font = font(700, 30);
-  ctx.fillText(SITE_URL, W / 2, H - 66);
+  ctx.fillText(SITE_URL, W / 2, H - 54);
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
 function altText(c) {
-  const parts = [`VALIANT Wrapped ${c.year} summary card: ${fmt(c.papers)} papers.`];
-  if (c.publishers.length) parts.push(`Top publishers: ${c.publishers.slice(0, 5).join(", ")}.`);
-  if (c.cited.length) parts.push(`Most cited per paper: ${c.cited.slice(0, 5).join(", ")}.`);
-  if (c.subjects.length) parts.push(`Top subject areas: ${c.subjects.slice(0, 5).join(", ")}.`);
-  if (c.journal) parts.push(`Top journal: ${c.journal}.`);
-  if (c.band) parts.push(`If our year were a band: ${c.band.artist}, ${c.band.genre}.`);
+  const parts = [`VALIANT Wrapped ${c.year} summary card.`];
+  if (c.band) parts.push(`If our year were a band: ${c.band.artist}.`);
+  parts.push(`A sound wave of gold dots, one per paper. ${fmt(c.papers)} papers`
+    + (c.citations != null ? `, ${fmt(c.citations)} citations` : "")
+    + (c.openShare != null ? `, ${Math.round(c.openShare * 100)}% open access.` : "."));
+  if (c.publishers.length) parts.push(`Top publishers: ${c.publishers.slice(0, 3).join(", ")}.`);
+  if (c.cited.length) parts.push(`Most cited per paper: ${c.cited.slice(0, 3).join(", ")}.`);
+  if (c.theme) parts.push(`Top theme: ${c.theme}.`);
   return parts.join(" ");
 }
 
