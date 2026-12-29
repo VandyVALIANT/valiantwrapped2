@@ -1,48 +1,85 @@
-// Section for data/top_authors.json: Top publishers, Top cited authors, then "Teamwork makes the dream work"
+// Section for data/top_authors.json: Top publishers, Most cited per paper, then "Teamwork makes the dream work"
 // (co-authorship ring). Renders three slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
+import { counter, countUp, growBars, whenSeen } from "../motion.js";
 
 export const NAME = "top_authors";
 
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 
-function names(members) {
-  const out = [];
-  members.forEach((m, i) => {
-    if (i) out.push(i === members.length - 1 ? el("span", { class: "duo-amp" }, " & ") : ", ");
-    out.push(el("span", { class: "duo-name" }, m));
+// ---- Top publishers: a mixing desk, one light per paper ----
+
+const MAX_LIGHTS = 70; // past this, a light stands for more than one paper so the desk still fits
+
+function mixer(entries) {
+  const each = Math.ceil(Math.max(...entries.map((d) => d.papers)) / MAX_LIGHTS);
+  const top = Math.ceil(entries[0].papers / each);
+  const desk = el("ol", { class: "mixer", style: `--top:${top}` }, ...entries.map((d) => {
+    const count = el("span", { class: "mixer-count", "aria-live": "off" }, fmt(d.papers));
+    // Last place lights up first, so the top spot is the finale.
+    const wait = (entries.length - d.rank) * 550;
+    const li = el("li", { style: `--n:${Math.ceil(d.papers / each)};--wait:${wait}ms` },
+      el("div", { class: "mixer-meter", "aria-hidden": "true" }, el("i"), el("b")),
+      el("div", { class: "mixer-text" },
+        el("span", { class: "chart-rank" }, `#${d.rank}`),
+        el("strong", { class: "chart-name" }, d.members.join(" & ")),
+        el("span", { class: "mixer-papers" }, count, d.papers === 1 ? " paper" : " papers"),
+        el("span", { class: "chart-meta" }, d.citations ? plural(d.citations, "citation", "citations") : "")));
+    li.start = () => countUp((x) => { count.textContent = fmt(Math.round(x)); }, d.papers, 900, wait);
+    return li;
+  }));
+  reveal(desk);
+  return { chart: desk, key: each === 1 ? "Each light is one paper." : `Each light is ${each} papers.` };
+}
+
+// ---- Most cited per paper: records, larger with more citations per paper, one groove per paper ----
+
+function records(entries) {
+  const best = entries[0].per_paper;
+  const shelf = el("ol", { class: "records" }, ...entries.map((d) => {
+    const grooves = Math.min(d.papers, 60);
+    const disc = el("div", { class: "record", "aria-hidden": "true", style: `--size:${Math.sqrt(d.per_paper / best)}` });
+    disc.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.5" fill="#211e19"/>
+      <path d="M50 50L22 9A49.5 49.5 0 0 1 42 1.2zM50 50L78 91A49.5 49.5 0 0 1 58 98.8z" fill="#4b4437"/>
+      <g fill="none" stroke="#8d7a53" stroke-width=".45">${Array.from({ length: grooves }, (_, k) =>
+        `<circle cx="50" cy="50" r="${(22 + ((k + 0.5) * 26) / grooves).toFixed(2)}"/>`).join("")}</g>
+      <circle cx="50" cy="50" r="19.5" fill="#cfaf72"/></svg>`;
+    disc.append(el("span", {}, d.per_paper.toFixed(1)));
+    return el("li", { style: `--wait:${(entries.length - d.rank) * 350}ms` },
+      el("div", { class: "record-slot" }, disc),
+      el("div", { class: "record-text" },
+        el("span", { class: "chart-rank" }, `#${d.rank}`),
+        el("strong", { class: "chart-name" }, d.members.join(" & ")),
+        el("span", { class: "record-rate" }, `${d.per_paper.toFixed(1)} per paper`),
+        el("span", { class: "chart-meta" }, `${plural(d.citations, "citation", "citations")} on ${plural(d.papers, "paper", "papers")}`)));
+  }));
+  reveal(shelf);
+  return { chart: shelf, key: "A bigger record means more citations per paper, and each groove is one paper." };
+}
+
+// Hidden until the slide is in view, then played once.
+function reveal(chart) {
+  chart.classList.add("waiting");
+  whenSeen(chart, (instant) => {
+    chart.classList.remove("waiting");
+    if (instant) return;
+    chart.classList.add("playing");
+    for (const li of chart.children) li.start?.();
   });
-  return out;
 }
 
-function row(d, together, citedFirst) {
-  if (citedFirst) {
-    return el("li", { class: "duo" },
-      el("span", { class: "duo-rank", "aria-hidden": "true" }, `#${d.rank}`),
-      el("span", { class: "duo-names" }, ...names(d.members)),
-      el("span", { class: "duo-stats" },
-        el("strong", {}, plural(d.citations, "citation", "citations")),
-        ` · ${plural(d.papers, "paper", "papers")}`));
-  }
-  return el("li", { class: "duo" },
-    el("span", { class: "duo-rank", "aria-hidden": "true" }, `#${d.rank}`),
-    el("span", { class: "duo-names" }, ...names(d.members)),
-    el("span", { class: "duo-stats" },
-      el("strong", {}, plural(d.papers, "paper", "papers")), together ? " together" : "",
-      d.citations ? ` · ${plural(d.citations, "citation", "citations")}` : ""));
-}
-
-function list(id, eyebrow, block, lede, together, citedFirst = false) {
+function list(id, eyebrow, block, lede, draw) {
   if (!block.entries.length) {
     return slide(id, eyebrow, block.title,
-      el("p", { class: "lede" }, `No research paper this year had enough VALIANT members on it for this list.`));
+      el("p", { class: "lede" }, "No research paper this year qualified for this list."));
   }
   const tied = block.tied_beyond_cutoff
     ? ` ${plural(block.tied_beyond_cutoff, "more ties", "more tie")} the last place and ${block.tied_beyond_cutoff === 1 ? "is" : "are"} left out by name order.`
     : "";
+  const { chart, key } = draw(block.entries);
   return slide(id, eyebrow, block.title,
-    el("p", { class: "lede" }, lede),
-    el("ol", { class: "duos" }, ...block.entries.map((d) => row(d, together, citedFirst))),
+    el("p", { class: "lede chart-lede" }, `${lede} ${key}`),
+    chart,
     el("p", { class: "duos-note" }, block.note + tied));
 }
 
@@ -56,10 +93,10 @@ export function render(data) {
   return [
     list(NAME, "Top authors · Most papers", publishers,
       `The VALIANT members on the most research papers this year, out of ${plural(publishers.publications,
-        "research paper", "research papers")} with a VALIANT author.`, false),
-    list("top_cited_authors", "Top authors · Most cited", cited,
-      `The VALIANT members whose research papers from this year have been cited the most so far, out of ${plural(
-        cited.publications, "research paper", "research papers")} with a VALIANT author.`, false, true),
+        "research paper", "research papers")} with a VALIANT author.`, mixer),
+    list("top_cited_authors", "Top authors · Citations per publication", cited,
+      `The VALIANT members whose research papers from this year average the most citations so far, among those with ${
+        cited.min_papers} or more.`, records),
     teamwork(data),
     network(data),
   ];
@@ -83,21 +120,21 @@ function teamwork(data) {
   drawWhenVisible(chartNode, () => drawTeamChart(chartNode, team));
   const r = t.record;
   const tile = (value, label, extra) => el("div", { class: "tile" },
-    el("div", { class: "value" }, value), el("div", { class: "label" }, label), extra || null);
+    counter("div", { class: "value" }, value, fmt, { delay: 500 }), el("div", { class: "label" }, label), extra || null);
   return slide(id, eyebrow, "Better together",
     el("div", { class: "teamwork" },
       el("div", { class: "teamwork-hero" },
-        el("div", { class: "hero-number" }, fmt(t.multi_member)),
+        counter("div", { class: "hero-number" }, t.multi_member, fmt, { ms: 1800 }),
         el("p", { class: "hero-caption" },
           `research papers had two or more VALIANT researchers on them. That's ${pct(t.share)} of our ` +
           `research papers${oneIn >= 2 ? `, about 1 in ${oneIn}` : ""}.`)),
       el("div", { class: "tiles teamwork-tiles" },
-        tile(fmt(r.members), "VALIANT researchers on a single paper, our biggest team",
+        tile(r.members, "VALIANT researchers on a single paper, our biggest team",
           el("p", { class: "teamwork-record" }, el("em", {}, r.title), " ",
             el("a", { class: "button small", href: googleUrl(r.title), target: "_blank", rel: "noopener",
               "aria-label": `Search Google for ${r.title}` }, "Google it"))),
-        tile(fmt(t.distinct_pairs), "different pairs of VALIANT researchers wrote a paper together"),
-        tile(String(t.median_members), "VALIANT researchers on a typical team paper")),
+        tile(t.distinct_pairs, "different pairs of VALIANT researchers wrote a paper together"),
+        tile(t.median_members, "VALIANT researchers on a typical team paper")),
       el("div", { class: "teamwork-dist" },
         el("h3", {}, "Team papers by number of VALIANT researchers"),
         chartNode),
@@ -111,7 +148,7 @@ function drawTeamChart(node, team) {
   const accent = css.getPropertyValue("--accent").trim();
   const surface = css.getPropertyValue("--surface").trim();
   const chart = window.echarts.init(node, null, { renderer: "svg" });
-  chart.setOption({
+  growBars(node, chart, {
     grid: { left: 8, right: 8, top: 28, bottom: 8, containLabel: true },
     tooltip: { trigger: "item", confine: true, backgroundColor: surface, borderColor: "#333",
       textStyle: { color: css.getPropertyValue("--ink").trim() },
@@ -119,10 +156,10 @@ function drawTeamChart(node, team) {
     xAxis: { type: "category", data: team.map((b) => b.members), axisLine: { lineStyle: { color: "#333" } },
       axisTick: { show: false }, axisLabel: { color: ink, fontSize: 14 } },
     yAxis: { type: "value", show: false },
-    series: [{ type: "bar", data: team.map((b) => b.papers), barMaxWidth: 56,
+    series: [{ type: "bar", barMaxWidth: 56,
       itemStyle: { color: accent, borderRadius: [4, 4, 0, 0] },
       label: { show: true, position: "top", color: ink, fontSize: 14 } }],
-  });
+  }, "yAxis", team.map((b) => b.papers));
   window.addEventListener("resize", () => chart.resize());
 }
 
@@ -147,7 +184,8 @@ function network(data) {
     el("div", { class: "network" },
       el("p", { class: "network-lede" },
         `Every line comes from our ${plural(duos.publications, "research paper", "research papers")} with at ` +
-        `least two VALIANT members, joining two people who wrote one together. Thicker lines mean more papers.`),
+        `least two VALIANT members, joining two people who wrote one together. Thicker lines mean more papers.`,
+        el("strong", {}, "Who did you work with this year? Find your name.")),
       search(chartNode, net),
       chartNode,
       el("div", { class: "network-side" },
@@ -161,7 +199,7 @@ function search(chartNode, net) {
   const listId = "network-names";
   const names = net.nodes.map((n) => n.name).sort((a, b) => a.localeCompare(b));
   const input = el("input", { type: "search", id: "network-search", list: listId, autocomplete: "off",
-    placeholder: "Type a name", "aria-describedby": "network-search-status" });
+    placeholder: "Type a name", "aria-label": "Find a member on the ring", "aria-describedby": "network-search-status" });
   const status = el("p", { class: "network-search-status", id: "network-search-status", "aria-live": "polite" });
   const options = el("datalist", { id: listId }, ...names.map((n) => el("option", { value: n })));
 
@@ -191,7 +229,7 @@ function search(chartNode, net) {
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") show(true); });
 
   return el("div", { class: "network-search" },
-    el("label", { for: "network-search" }, "Find a member"), input, options, status);
+    input, options, status);
 }
 
 // ECharts needs a sized, visible box; slides off screen have one, but wait until the slide is

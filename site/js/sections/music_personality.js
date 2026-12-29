@@ -1,10 +1,10 @@
-// "If VALIANT were a band": genre, artist name, bio and audio-feature bars from
+// "If our year were a band": genre, artist name, bio and audio-feature bars from
 // data/music_personality.json. All text is templated by the pipeline (no AI).
 import { comingSoon, el, fmt, slide } from "../util.js";
 import { addPlayButtons } from "../player.js";
 
 export const NAME = "music_personality";
-const EYEBROW = "If VALIANT were a band";
+const EYEBROW = "If our year were a band";
 
 function traitRow(t) {
   const score = Math.round(t.score * 100);
@@ -25,6 +25,8 @@ export function render(data) {
     return slide(NAME, EYEBROW, title, el("p", { class: "coming-soon" }, data.reason));
   }
   if (data?.status !== "ready") return slide(NAME, EYEBROW, title, comingSoon(title));
+  // The answer to the question that opens the story (see interludes.js).
+  const answer = `What our ${data.year} sounded like`;
 
   // Band photo from site/img/bands/<genre_id>-artist.jpg when the genre has one, else the
   // genre's album cover <genre_id>.svg. Static files of fictional people; nothing generated at runtime.
@@ -58,7 +60,7 @@ export function render(data) {
     missing,
     el("p", { class: "trait-detail" }, `${data.method} Based on ${data.denominator}.`));
 
-  const out = [slide(NAME, EYEBROW, title, card, features)];
+  const out = [slide(NAME, EYEBROW, answer, card, features)];
   if (data.album?.tracks?.length) out.push(albumSlide(data));
   return out;
 }

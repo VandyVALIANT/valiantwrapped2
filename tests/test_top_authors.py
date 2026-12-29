@@ -40,18 +40,24 @@ def test_top_publishers_ranked_by_papers_then_citations():
     assert a["publications"] == 5 and a["distinct"] == 5
 
 
-def test_top_cited_ranked_by_citations_then_papers():
-    c = run(PUBS + [pub("g", ["6"], 6)])["cited"]
-    # F1, F2: 6 citations over 3 papers; F6: 6 citations over 1 paper; F5: 2.
-    assert [e["members"][0] for e in c["entries"]] == ["F1 L1", "F2 L2", "F6 L6", "F5 L5"]
-    assert c["entries"][2] == {"rank": 3, "members": ["F6 L6"], "papers": 1, "citations": 6}
-    # F3 and F4 have no citations, so they are not listed; the denominator still counts every paper.
-    assert c["publications"] == 6 and c["distinct"] == 6
+def test_cited_ranked_by_citations_per_paper_with_a_minimum():
+    pubs = [pub(f"a{i}", ["1"], 2) for i in range(10)]  # 20 citations, 2 per paper
+    pubs += [pub(f"b{i}", ["2"], 3) for i in range(5)]  # 15 citations, 3 per paper
+    pubs += [pub("c", ["3"], 90)]  # one big paper: below the minimum, so not ranked
+    pubs += [pub(f"d{i}", ["4"]) for i in range(6)]  # never cited, not listed
+    c = run(pubs)["cited"]
+    assert c["entries"] == [
+        {"rank": 1, "members": ["F2 L2"], "papers": 5, "citations": 15, "per_paper": 3.0},
+        {"rank": 2, "members": ["F1 L1"], "papers": 10, "citations": 20, "per_paper": 2.0},
+    ]
+    assert c["min_papers"] == 5 and c["publications"] == 22
 
 
-def test_top_cited_reports_ties_at_cutoff():
-    c = run([pub(str(i), [str(i)], 3) for i in range(1, 5)], top_n=2)["cited"]
-    assert len(c["entries"]) == 2 and c["tied_beyond_cutoff"] == 2
+def test_cited_ties_go_to_more_papers_and_are_reported_at_cutoff():
+    pubs = [pub(f"{m}-{i}", [str(m)], 3) for m in range(1, 5) for i in range(6 if m == 4 else 5)]
+    c = run(pubs, top_n=2)["cited"]
+    assert [e["members"][0] for e in c["entries"]] == ["F4 L4", "F1 L1"]
+    assert c["tied_beyond_cutoff"] == 2  # F2 and F3 match F1
 
 
 def test_duos_count_pairs_once_per_paper():
