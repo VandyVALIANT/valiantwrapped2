@@ -180,3 +180,9 @@ def test_songs_belong_to_the_album_and_exist():
         songs = json.loads((folder / "tracks.json").read_text(encoding="utf-8"))
         assert {s["title"] for s in songs} <= {g["album"], *g["songs"]}
         assert {s["file"] for s in songs} == {f.name for f in folder.glob("*.mp3")}
+
+
+def test_every_genre_has_a_backstory_without_numbers_or_the_center_name():
+    for g in mp.GENRES:
+        assert len(g["backstory"].split()) >= 30, g["id"]
+        assert "VALIANT" not in g["backstory"] and not any(c.isdigit() or c == "{" for c in g["backstory"])

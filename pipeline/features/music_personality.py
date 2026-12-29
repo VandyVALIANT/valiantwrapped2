@@ -18,7 +18,7 @@ How it works
 2. Each genre in GENRES weights a few traits up (+) or down (-). A genre's score is
    sum(weight * (trait score - 0.5)) over the traits that are available. Highest score wins;
    ties go to the genre listed first.
-3. The artist name, tagline and bio come from that genre's templates. The bio uses no raw
+3. The artist name, tagline, backstory (pure fiction, no numbers) and bio come from that genre's templates. The bio uses no raw
    counts, because the headline slides already show them. Each genre has a fixed
    album name and up to 12 tracks, inspired by the top author keywords (counted once per
    paper, case-insensitive), which only set the order: song titles are fixed per genre.
@@ -60,6 +60,8 @@ GENRES = [
         "weights": {"buzz": 2, "ensemble": 1, "tempo": 1},
         "artist": "The Citations",
         "tagline": "Big riffs, bigger crowds, and everyone singing along.",
+        "backstory": "It started as a lunch break jam in an empty lecture hall. Someone found the volume knob, the hallway filled up, and by the end of the week people were lining up at the door. "
+                     "They have never played a small room since.",
         "line": "The crowd already knows the words to the new songs.",
     },
     {
@@ -70,6 +72,8 @@ GENRES = [
         "weights": {"ensemble": 2, "tempo": 1, "harmony": 1},
         "artist": "The Grand Coauthor Philharmonic",
         "tagline": "Dozens of players, one score, no solos.",
+        "backstory": "It began as a duet. Each player knew someone who should really be part of this, and each of them knew someone too, until the rehearsal room ran out of chairs. "
+                     "Nobody remembers who picked up the baton first, and nobody has asked for a solo.",
         "line": "Every track takes a full stage: this is music nobody could make alone.",
     },
     {
@@ -82,6 +86,8 @@ GENRES = [
         "weights": {"openness": 2, "range": 1, "ensemble": -1},
         "artist": "The Open Doors",
         "tagline": "Songs for everyone, played on every porch in town.",
+        "backstory": "They were five strangers from five different labs who all kept staying late. One night somebody propped a door open and left a guitar on the porch. The imaging folks brought the rhythm, the AI folks brought the strange chords, and by sunrise they had a song. "
+                     "Nobody ever closed the door, so people kept wandering in to play. The dog and the cat came with the porch.",
         "line": "Most of the catalog is free to stream, so anyone can pull up a chair.",
     },
     {
@@ -92,6 +98,8 @@ GENRES = [
         "weights": {"stage": 2, "tempo": 1, "buzz": 1},
         "artist": "DJ Keynote",
         "tagline": "Lives on the road, headlining one conference stage after another.",
+        "backstory": "The first set was an accident: a keynote ran short, a laptop was still plugged into the speakers, and the room refused to leave. "
+                     "The suitcase has stayed packed ever since.",
         "line": "New tracks premiere live at conferences before they hit the shelves.",
     },
     {
@@ -102,6 +110,8 @@ GENRES = [
         "weights": {"range": 2, "harmony": 1, "ensemble": -1},
         "artist": "The Peer Review Quintet",
         "tagline": "Never plays the same room twice.",
+        "backstory": "Five players turned up for the same practice room, each with a different piece of music. They played all five at once, liked what they heard, and never went back to one style. "
+                     "They still argue about who booked the room.",
         "line": "A new room for almost every song, from journals to conference halls.",
     },
     {
@@ -112,6 +122,8 @@ GENRES = [
         "weights": {"tempo": -2, "buzz": -1, "stage": -1},
         "artist": "lofi beats to research to",
         "tagline": "Calm, steady, and quietly on repeat.",
+        "backstory": "It began with one desk lamp, one cold cup of coffee, and a draft that needed another pass. A quiet loop kept the night company, and by morning there was a second one. "
+                     "Nobody announced a debut. The music was simply there.",
         "line": "No rush, no hype: just a steady stream of careful work.",
     },
 ]
@@ -336,6 +348,7 @@ def build(ctx: BuildContext) -> dict:
         "genre_id": genre["id"],
         "artist": values["artist"],
         "tagline": genre["tagline"],
+        "backstory": genre["backstory"],
         "bio": BIO.format(**values),
         "bpm": values["bpm"],
         "traits": traits,
