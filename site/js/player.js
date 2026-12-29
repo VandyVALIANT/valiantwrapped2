@@ -95,6 +95,6 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) audio.pause(); });
 
   root.querySelector(".tracklist").after(el("p", { class: "trait-detail" },
-    "♪ Songs are short clips of royalty-free music from Pixabay."));
+    "♪ Songs were generated with AI (Google Gemini)."));
   show();
 }

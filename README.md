@@ -82,8 +82,10 @@ separated by `;`. Members without a Scopus ID can't be matched.
 
 `site/audio/<genre_id>/tracks.json` maps song titles to audio files in the same folder, and
 `site/js/player.js` adds a play button to each track that has one. Tracks without a song just
-show no button. Songs come from Pixabay, whose license does not allow passing tracks on as
-standalone files, and this repo is public: commit only short clips, never the full downloads.
+show no button. The songs were made
+ahead of time with Google Gemini, and the note under the tracklist says so; nothing is generated
+when the site is built or viewed. This repo is public, so don't commit music whose license bars
+sharing the file itself (Pixabay's does).
 To make a 30-second clip with even loudness and fades:
 
     ffmpeg -i song.mp3 -t 30 -map_metadata -1 -vn \
