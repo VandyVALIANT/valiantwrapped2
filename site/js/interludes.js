@@ -92,11 +92,18 @@ for (const type of ["touchend", "click"]) {
     if (!seen) seen = { audio, now, time: audio.currentTime };
   }, { capture: true, passive: true });
 }
+// Readings for the phone check (check.js): notes asked for, notes played, frames drawn.
+let asked = 0;
+let played = 0;
+let frames = 0;
+export const readings = () => ({ soundOn, state: audio?.state, time: audio?.currentTime, keeper: keeper && !keeper.paused, asked, played, frames });
 const soundButtons = [];
 const NOTES = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
 
 function pluck(step, delay = 0) {
+  if (soundOn) asked++;
   if (!soundOn || audio?.state !== "running") return;
+  played++;
   const t = audio.currentTime + delay;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
@@ -185,6 +192,7 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   let travelled = 0; // how far the visitor's own pointer has moved over the stage
 
   const paint = (dt) => {
+    frames++;
     clock += dt;
     g.clearRect(0, 0, w, h);
     const guide = demo && !STILL.matches && !pointer.on && travelled < 150 && clock > 1.2;
@@ -210,7 +218,8 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   // Without motion, jump straight to where everything would settle.
   section.refresh = () => { if (STILL.matches && w) { clock = 0; paint(10); } };
   new ResizeObserver(size).observe(stage);
-  new IntersectionObserver(([e]) => {
+  new IntersectionObserver((entries) => {
+    const e = entries.at(-1); // several can arrive at once, and only the last one is current
     cancelAnimationFrame(frame);
     if (!e.isIntersecting) return;
     if (STILL.matches) { section.refresh(); return; }

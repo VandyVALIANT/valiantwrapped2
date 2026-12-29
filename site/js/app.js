@@ -62,4 +62,7 @@ async function main() {
   initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], dataFor(musicPersonality), summary.year));
 }
 
-main();
+main().then(() => {
+  // Hidden phone check: add ?check to the address, before the #.
+  if (new URLSearchParams(location.search).has("check")) import("./check.js").then((m) => m.start());
+});
