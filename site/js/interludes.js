@@ -4,6 +4,7 @@
 // buttons. Drawn on canvas; motion stops off screen and is reduced
 // when the visitor asks for that. Sounds are synthesised in the browser and off until switched on.
 import { el } from "./util.js";
+import { pluck, soundButton, strum } from "./sound.js";
 
 const GOLD = "#cfaf72";
 const INK = "#f5f2ea";
@@ -20,94 +21,6 @@ const rand = (i) => {
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const TOUCH = window.matchMedia("(pointer: coarse)").matches;
 const TAP = TOUCH ? "Tap" : "Click";
-
-// ---- sound: soft plucks on a pentatonic scale ----
-
-let audio = null;
-let output = null; // where every pluck goes: a limiter, so fast strokes can be loud without crackling
-let stuck = false;
-let seen = null; // the audio clock at the last tap, to notice when an iPhone has quietly stopped it
-let soundOn = false;
-const LOUD = TOUCH ? 0.32 : 0.14; // phone speakers are small
-
-// Browsers only start sound inside a tap or click, so this runs from those. iPhones also stop it when
-// the phone locks or another app plays, so it runs again on every later tap while sound is on.
-function wake() {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return Promise.resolve();
-  // Without this, an iPhone with its silent switch on mutes the plucks (iOS 17 and later).
-  if (navigator.audioSession) navigator.audioSession.type = "playback";
-  if (!audio || stuck) {
-    audio?.close().catch(() => {});
-    stuck = false;
-    audio = new Ctx();
-    output = audio.createDynamicsCompressor();
-    output.connect(audio.destination);
-  }
-  const mine = audio;
-  setTimeout(() => { if (soundOn && audio === mine) stuck = mine.state !== "running"; }, 500);
-  return mine.resume().catch(() => {});
-}
-for (const type of ["touchend", "click"]) {
-  document.addEventListener(type, (e) => {
-    if (!soundOn || !audio || !e.target.closest?.(".interlude")) return;
-    const now = performance.now();
-    // Says it is running, but its clock hasn't moved: start afresh.
-    if (seen?.audio === audio && now - seen.now > 600) {
-      stuck ||= audio.state === "running" && audio.currentTime - seen.time < 0.1;
-      seen = null;
-    }
-    if (stuck || audio.state !== "running") wake();
-    if (!seen) seen = { audio, now, time: audio.currentTime };
-  }, { capture: true, passive: true });
-}
-// Readings for the phone check (check.js): notes asked for, notes played, frames drawn.
-let asked = 0;
-let played = 0;
-let frames = 0;
-export const readings = () => ({ soundOn, state: audio?.state, time: audio?.currentTime, asked, played, frames });
-const soundButtons = [];
-const NOTES = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
-
-function pluck(step, delay = 0) {
-  if (soundOn) asked++;
-  if (!soundOn || audio?.state !== "running") return;
-  played++;
-  const t = audio.currentTime + delay;
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-  osc.type = "triangle";
-  osc.frequency.value = NOTES[((step % NOTES.length) + NOTES.length) % NOTES.length];
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(LOUD, t + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-  osc.connect(gain).connect(output);
-  osc.start(t);
-  osc.stop(t + 1);
-}
-// Strums answer a tap, so they can wake the sound first if the phone stopped it.
-function strum(...steps) {
-  if (!soundOn) return;
-  const play = () => steps.forEach((s, i) => pluck(s, i * 0.07));
-  if (audio?.state === "running") play(); else wake().then(play);
-}
-
-function soundButton() {
-  const b = el("button", { class: "story-sound", type: "button" });
-  const label = () => {
-    b.textContent = soundOn ? "♪ Turn sound off" : "♪ Turn sound on";
-    b.classList.toggle("on", soundOn);
-  };
-  soundButtons.push(label);
-  label();
-  b.addEventListener("click", () => {
-    soundOn = !soundOn;
-    soundButtons.forEach((f) => f());
-    if (soundOn) strum(0, 2, 5);
-    else if (navigator.audioSession) navigator.audioSession.type = "auto";
-  });
-  return b;
-}
 
 // ---- the page and its animated stage ----
 
@@ -160,7 +73,6 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   let travelled = 0; // how far the visitor's own pointer has moved over the stage
 
   const paint = (dt) => {
-    frames++;
     clock += dt;
     g.clearRect(0, 0, w, h);
     const guide = demo && !STILL.matches && !pointer.on && travelled < 150 && clock > 1.2;
@@ -219,14 +131,13 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.redrawStill(); };
   stage.addEventListener("pointerleave", notTouch(leave));
   stage.addEventListener("pointercancel", notTouch(leave));
-  fingers(stage, section, { move, leave, tap: onClick, flick: demo ? 0.35 : 0.15 });
+  fingers(stage, { move, leave, tap: onClick });
   return section;
 }
 
-// On a phone, a finger on the stage would scroll the story and end the stroke. So the stage claims the
-// touch from the start and follows it, and a flick up or down (faster than `flick` pixels a
-// millisecond) still moves the page. Claiming it also cancels the click, so a tap is passed on here.
-function fingers(stage, section, { move, leave, tap, flick }) {
+// On a phone, a finger on the stage plays and never scrolls: the stage claims the touch from the start
+// and follows it. Claiming it also cancels the click, so a tap is passed on here.
+function fingers(stage, { move, leave, tap }) {
   let from = null;
   // The first finger plays. Others, such as a thumb holding the phone, don't interrupt it.
   const mine = (e) => from && [...e.changedTouches].find((t) => t.identifier === from.id);
@@ -234,7 +145,7 @@ function fingers(stage, section, { move, leave, tap, flick }) {
     if (e.cancelable) e.preventDefault();
     if (from && [...e.touches].some((t) => t.identifier === from.id)) return;
     const t = e.changedTouches[0];
-    from = { id: t.identifier, x: t.clientX, y: t.clientY, at: e.timeStamp };
+    from = { id: t.identifier, x: t.clientX, y: t.clientY };
     move(t);
   }, { passive: false });
   stage.addEventListener("touchmove", (e) => {
@@ -247,16 +158,9 @@ function fingers(stage, section, { move, leave, tap, flick }) {
     const t = mine(e);
     if (!t) return;
     leave();
-    const dx = t.clientX - from.x;
-    const dy = t.clientY - from.y;
-    const quick = Math.abs(dy) / (e.timeStamp - from.at) > flick;
+    const moved = Math.hypot(t.clientX - from.x, t.clientY - from.y);
     from = null;
-    if (Math.hypot(dx, dy) < 10) { tap?.(); return; }
-    if (!quick || Math.abs(dy) < 50 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;
-    if (document.documentElement.dataset.layout === "vertical") {
-      const pages = [...section.parentElement.querySelectorAll(":scope > .slide")];
-      pages[pages.indexOf(section) + (dy < 0 ? 1 : -1)]?.scrollIntoView({ behavior: STILL.matches ? "auto" : "smooth" });
-    } else section.scrollBy({ top: -2 * dy, behavior: "smooth" });
+    if (moved < 10) tap?.();
   }, { passive: true });
 }
 
