@@ -88,7 +88,7 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
   album.classList.add("has-audio");
   album.before(hint);
 
-  audio.addEventListener("play", () => { root.classList.add("heard"); show(); });
+  audio.addEventListener("play", () => { document.dispatchEvent(new Event("songplay")); root.classList.add("heard"); show(); });
   audio.addEventListener("pause", show);
   audio.addEventListener("timeupdate", () => {
     if (current && audio.duration) {

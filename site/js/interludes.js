@@ -30,34 +30,65 @@ let seen = null; // the audio clock at the last tap, to notice when an iPhone ha
 let soundOn = false;
 const LOUD = TOUCH ? 0.32 : 0.14; // phone speakers are small
 
+// iPhones let the speaker go to sleep between plucks, and then a pluck makes no sound even though the
+// browser says it is running. A silent track on a loop keeps the speaker awake while sound is on.
+const keeper = TOUCH ? new Audio(silence()) : null;
+if (keeper) {
+  keeper.loop = true;
+  // Step aside for the album's songs, and when the visitor leaves the page.
+  document.addEventListener("songplay", () => keeper.pause()); // sent by player.js
+  document.addEventListener("visibilitychange", () => { if (document.hidden) keeper.pause(); });
+}
+function silence() {
+  const n = 8000; // one second, 8-bit mono, where 128 is silence
+  const v = new DataView(new ArrayBuffer(44 + n));
+  const word = (at, str) => [...str].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  word(0, "RIFF"); v.setUint32(4, 36 + n, true); word(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, n, true); v.setUint32(28, n, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); word(36, "data"); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
+}
+
 // Browsers only start sound inside a tap or click, so this runs from those. iPhones also stop it when
 // the phone locks or another app plays, so it runs again on every later tap while sound is on.
 function wake() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return Promise.resolve();
   // Without this, an iPhone with its silent switch on mutes the plucks (iOS 17 and later).
-  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  // Setting it afresh each time also wakes a sleeping speaker.
+  if (navigator.audioSession) {
+    navigator.audioSession.type = "auto";
+    navigator.audioSession.type = "playback";
+  }
+  if (keeper?.paused) keeper.play().catch(() => {});
   if (!audio || stuck) {
     audio?.close().catch(() => {});
     stuck = false;
     audio = new Ctx();
     output = audio.createDynamicsCompressor();
     output.connect(audio.destination);
+    // An inaudible source that never ends, so the browser has no reason to stop between plucks.
+    const hum = audio.createConstantSource();
+    const mute = audio.createGain();
+    mute.gain.value = 0;
+    hum.connect(mute).connect(output);
+    hum.start();
   }
   const mine = audio;
   setTimeout(() => { if (soundOn && audio === mine) stuck = mine.state !== "running"; }, 500);
   return mine.resume().catch(() => {});
 }
 for (const type of ["touchend", "click"]) {
-  document.addEventListener(type, () => {
-    if (!soundOn || !audio) return;
+  document.addEventListener(type, (e) => {
+    if (!soundOn || !audio || !e.target.closest?.(".interlude")) return;
     const now = performance.now();
     // Says it is running, but its clock hasn't moved: start afresh.
     if (seen?.audio === audio && now - seen.now > 600) {
       stuck ||= audio.state === "running" && audio.currentTime - seen.time < 0.1;
       seen = null;
     }
-    if (stuck || audio.state !== "running") wake();
+    if (stuck || keeper?.paused || audio.state !== "running") wake();
     if (!seen) seen = { audio, now, time: audio.currentTime };
   }, { capture: true, passive: true });
 }
@@ -78,11 +109,11 @@ function pluck(step, delay = 0) {
   osc.start(t);
   osc.stop(t + 1);
 }
-// Strums answer a tap, so they can wake the sound first if the phone stopped it.
+// Strums answer a tap, so on a phone they wake the sound first, exactly as the sound button does.
 function strum(...steps) {
   if (!soundOn) return;
   const play = () => steps.forEach((s, i) => pluck(s, i * 0.07));
-  if (audio?.state === "running") play(); else wake().then(play);
+  if (!TOUCH && audio?.state === "running") play(); else wake().then(play);
 }
 
 function soundButton() {
@@ -96,8 +127,11 @@ function soundButton() {
   b.addEventListener("click", () => {
     soundOn = !soundOn;
     soundButtons.forEach((f) => f());
-    if (soundOn) wake().then(() => strum(0, 2, 5));
-    else if (navigator.audioSession) navigator.audioSession.type = "auto";
+    if (soundOn) strum(0, 2, 5);
+    else {
+      keeper?.pause();
+      if (navigator.audioSession) navigator.audioSession.type = "auto";
+    }
   });
   return b;
 }
@@ -134,7 +168,6 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   const hint = el("p", { class: "story-cue" }, el("span", {}, cue));
   const section = el("section", { class: "slide interlude", id },
     el("h2", {}, title), text, stage, hint, el("div", { class: "story-controls" }, ...controls));
-  if (demo) section.classList.add("playable"); // a finger plays here instead of scrolling
   section.cue = (line) => {
     hint.classList.toggle("done", !line);
     if (line) hint.firstChild.textContent = line;
@@ -201,32 +234,45 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
     }
     section.refresh();
   };
-  stage.addEventListener("pointermove", move);
-  stage.addEventListener("pointerdown", move);
+  // Fingers are followed through touch events (see fingers), everything else through pointer events.
+  const notTouch = (f) => (e) => { if (e.pointerType !== "touch") f(e); };
+  stage.addEventListener("pointermove", notTouch(move));
+  stage.addEventListener("pointerdown", notTouch(move));
   if (onClick) stage.addEventListener("click", onClick); // a click, so swiping past doesn't count
   const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.refresh(); };
-  if (demo) fingers(stage, section);
-  stage.addEventListener("pointerleave", leave);
-  stage.addEventListener("pointercancel", leave);
+  stage.addEventListener("pointerleave", notTouch(leave));
+  stage.addEventListener("pointercancel", notTouch(leave));
+  fingers(stage, section, { move, leave, tap: onClick, flick: demo ? 0.35 : 0.15 });
   return section;
 }
 
-// On a phone, a finger on the stage would scroll the story and cancel the stroke. So the stage keeps
-// every touch, and only a quick flick up or down still moves the page.
-function fingers(stage, section) {
+// On a phone, a finger on the stage would scroll the story and end the stroke. So the stage claims the
+// touch from the start and follows it, and a flick up or down (faster than `flick` pixels a
+// millisecond) still moves the page. Claiming it also cancels the click, so a tap is passed on here.
+function fingers(stage, section, { move, leave, tap, flick }) {
   let from = null;
   stage.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1) { from = null; leave(); return; } // two fingers zoom as usual
+    if (e.cancelable) e.preventDefault();
     const t = e.touches[0];
-    from = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
-  }, { passive: true });
-  stage.addEventListener("touchmove", (e) => { if (e.cancelable && e.touches.length === 1) e.preventDefault(); }, { passive: false });
+    from = { x: t.clientX, y: t.clientY, at: e.timeStamp };
+    move(t);
+  }, { passive: false });
+  stage.addEventListener("touchmove", (e) => {
+    if (!from || e.touches.length > 1) return;
+    if (e.cancelable) e.preventDefault();
+    move(e.touches[0]);
+  }, { passive: false });
+  stage.addEventListener("touchcancel", () => { from = null; leave(); });
   stage.addEventListener("touchend", (e) => {
+    leave();
     if (!from) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - from.x;
     const dy = t.clientY - from.y;
-    const quick = Math.abs(dy) / (e.timeStamp - from.at) > 0.35; // pixels a millisecond
+    const quick = Math.abs(dy) / (e.timeStamp - from.at) > flick;
     from = null;
+    if (Math.hypot(dx, dy) < 10) { tap?.(); return; }
     if (!quick || Math.abs(dy) < 50 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;
     if (document.documentElement.dataset.layout === "vertical") {
       const pages = [...section.parentElement.querySelectorAll(":scope > .slide")];

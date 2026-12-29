@@ -48,10 +48,8 @@ html[data-layout="vertical"] .clue-meter { height: 22px; }
 .story-say { font-size: clamp(1.05rem, 2vw, 1.35rem); color: var(--ink-muted); margin: 0; max-width: 56ch; text-wrap: balance; }
 .story-stage { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 200px; margin: .5rem 0 1rem; }
 .story-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Sideways strokes play with the dots; up and down still scrolls the story on phones. */
-html[data-layout="vertical"] .story-stage { touch-action: pan-y; }
-/* Where a page asks for a finger to slide, the finger never scrolls (see fingers() in interludes.js). */
-.playable .story-stage, html[data-layout="vertical"] .playable .story-stage { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* A finger here plays with the dots and never scrolls (see fingers() in interludes.js). */
+.story-stage { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .interlude.clickable .story-stage { cursor: pointer; }
 .story-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .story-choice, .story-sound { font: inherit; font-weight: 600; min-height: 44px; padding: .55rem 1.15rem; border-radius: 999px;
