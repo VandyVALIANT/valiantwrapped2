@@ -2,6 +2,7 @@
 // shelf (one spine per research paper, lit when it's free to read). Numbers from summary.json.
 import { el, fmt, pct, slide } from "../util.js";
 import { canvasStage, still } from "../motion.js";
+import { soundButton, turnUp } from "../sound.js";
 
 const GOLD = "#cfaf72";
 const INK = "#f5f2ea";
@@ -59,11 +60,11 @@ function citations(total) {
       });
     }, (t) => { value.textContent = fmt(Math.round(total * Math.min(1, t / SPREAD))); });
   const again = el("button", { type: "button", class: "story-choice impact-again" }, "Turn it up");
-  again.addEventListener("click", () => play(SPREAD));
+  again.addEventListener("click", () => { play(SPREAD); turnUp(RIPPLE); });
   return el("div", { class: "impact-panel" }, value,
     el("p", { class: "impact-label" }, "citations so far"), box,
     el("p", { class: "impact-key" }, "Each dot is one citation, a paper pointing back to ours."),
-    still() ? null : again);
+    still() ? null : el("div", { class: "impact-buttons" }, again, soundButton()));
 }
 
 const FILL = 2.6;
