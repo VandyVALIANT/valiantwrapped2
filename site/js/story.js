@@ -1,4 +1,4 @@
-// The storyline that joins the slides: "What would our year sound like as a band?"
+// The storyline that joins the slides: "What does a year of research sound like?"
 // Slides are grouped into chapters, most end with a line that leads into the next one, and seven
 // clues (the traits the pipeline uses to pick the genre) light up one by one until the band is
 // revealed. Fixed text only; bar heights come from music_personality.json. No AI.
@@ -9,24 +9,24 @@ import { el } from "./util.js";
 // placed where the reader meets the number behind them.
 const CHAPTERS = [
   { name: "The work", slides: [
-    { id: "numbers", clues: ["tempo"], next: "So what was all that work about?" },
-    { id: "top_subjects", next: "Ideas like these need somewhere to go. Where did they land?" },
-    { id: "top_journals", clues: ["range", "stage"], next: "That's a lot of stages. Was anyone listening?" },
+    { id: "numbers", clues: ["tempo"], next: "That's our rhythm. So what were the songs about?" },
+    { id: "top_subjects", next: "Most of ours blend styles. Where did they play?" },
+    { id: "top_journals", clues: ["range", "stage"], next: "We leave the door open. Who's been listening?" },
   ] },
   { name: "The buzz", slides: [
-    { id: "impact", clues: ["openness"], next: "Which papers got people talking?" },
-    { id: "top_cited", clues: ["buzz"], next: "Now meet our people. Who published the most?" },
+    { id: "impact", clues: ["openness"], next: "Which papers got the most attention?" },
+    { id: "top_cited", clues: ["buzz"], next: "Now meet the players. Who published the most?" },
   ] },
   { name: "The people", slides: [
     { id: "top_authors", next: "Volume is one measure. Whose work got cited the most?" },
     { id: "top_cited_authors", next: "Nobody does this alone. Well, almost nobody." },
-    { id: "team-extremes", clues: ["ensemble"], next: "So how often do we team up with each other?" },
-    { id: "teamwork", clues: ["harmony"], next: "And who teams up with whom?" },
-    { id: "who_works_with_whom", next: "That's every clue. So what does our year sound like?" },
+    { id: "team-extremes", clues: ["ensemble"], next: "But the best part is the harmony." },
+    { id: "teamwork", clues: ["harmony"], next: "Here's who played together." },
+    { id: "who_works_with_whom", next: "That's every clue. So if VALIANT were a band, who would we be?" },
   ] },
   { name: "The sound", slides: [
     { id: "music_personality", next: "Every band needs a record." },
-    { id: "music_personality_album", next: "And every record ends with its thank-yous." },
+    { id: "music_personality_album", next: "And to everyone in the band..." },
   ] },
 ];
 const PLAN = CHAPTERS.flatMap((c) => c.slides.map((s) => ({ ...s, chapter: c.name })));
