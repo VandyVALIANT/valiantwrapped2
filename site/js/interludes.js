@@ -30,50 +30,19 @@ let seen = null; // the audio clock at the last tap, to notice when an iPhone ha
 let soundOn = false;
 const LOUD = TOUCH ? 0.32 : 0.14; // phone speakers are small
 
-// iPhones let the speaker go to sleep between plucks, and then a pluck makes no sound even though the
-// browser says it is running. A silent track on a loop keeps the speaker awake while sound is on.
-const keeper = TOUCH ? new Audio(silence()) : null;
-if (keeper) {
-  keeper.loop = true;
-  // Step aside for the album's songs, and when the visitor leaves the page.
-  document.addEventListener("songplay", () => keeper.pause()); // sent by player.js
-  document.addEventListener("visibilitychange", () => { if (document.hidden) keeper.pause(); });
-}
-function silence() {
-  const n = 8000; // one second, 8-bit mono, where 128 is silence
-  const v = new DataView(new ArrayBuffer(44 + n));
-  const word = (at, str) => [...str].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
-  word(0, "RIFF"); v.setUint32(4, 36 + n, true); word(8, "WAVEfmt "); v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, n, true); v.setUint32(28, n, true);
-  v.setUint16(32, 1, true); v.setUint16(34, 8, true); word(36, "data"); v.setUint32(40, n, true);
-  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
-  return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
-}
-
 // Browsers only start sound inside a tap or click, so this runs from those. iPhones also stop it when
 // the phone locks or another app plays, so it runs again on every later tap while sound is on.
 function wake() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return Promise.resolve();
   // Without this, an iPhone with its silent switch on mutes the plucks (iOS 17 and later).
-  // Setting it afresh each time also wakes a sleeping speaker.
-  if (navigator.audioSession) {
-    navigator.audioSession.type = "auto";
-    navigator.audioSession.type = "playback";
-  }
-  if (keeper?.paused) keeper.play().catch(() => {});
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
   if (!audio || stuck) {
     audio?.close().catch(() => {});
     stuck = false;
     audio = new Ctx();
     output = audio.createDynamicsCompressor();
     output.connect(audio.destination);
-    // An inaudible source that never ends, so the browser has no reason to stop between plucks.
-    const hum = audio.createConstantSource();
-    const mute = audio.createGain();
-    mute.gain.value = 0;
-    hum.connect(mute).connect(output);
-    hum.start();
   }
   const mine = audio;
   setTimeout(() => { if (soundOn && audio === mine) stuck = mine.state !== "running"; }, 500);
@@ -88,7 +57,7 @@ for (const type of ["touchend", "click"]) {
       stuck ||= audio.state === "running" && audio.currentTime - seen.time < 0.1;
       seen = null;
     }
-    if (stuck || keeper?.paused || audio.state !== "running") wake();
+    if (stuck || audio.state !== "running") wake();
     if (!seen) seen = { audio, now, time: audio.currentTime };
   }, { capture: true, passive: true });
 }
@@ -96,7 +65,7 @@ for (const type of ["touchend", "click"]) {
 let asked = 0;
 let played = 0;
 let frames = 0;
-export const readings = () => ({ soundOn, state: audio?.state, time: audio?.currentTime, keeper: keeper && !keeper.paused, asked, played, frames });
+export const readings = () => ({ soundOn, state: audio?.state, time: audio?.currentTime, asked, played, frames });
 const soundButtons = [];
 const NOTES = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
 
@@ -116,11 +85,11 @@ function pluck(step, delay = 0) {
   osc.start(t);
   osc.stop(t + 1);
 }
-// Strums answer a tap, so on a phone they wake the sound first, exactly as the sound button does.
+// Strums answer a tap, so they can wake the sound first if the phone stopped it.
 function strum(...steps) {
   if (!soundOn) return;
   const play = () => steps.forEach((s, i) => pluck(s, i * 0.07));
-  if (!TOUCH && audio?.state === "running") play(); else wake().then(play);
+  if (audio?.state === "running") play(); else wake().then(play);
 }
 
 function soundButton() {
@@ -135,10 +104,7 @@ function soundButton() {
     soundOn = !soundOn;
     soundButtons.forEach((f) => f());
     if (soundOn) strum(0, 2, 5);
-    else {
-      keeper?.pause();
-      if (navigator.audioSession) navigator.audioSession.type = "auto";
-    }
+    else if (navigator.audioSession) navigator.audioSession.type = "auto";
   });
   return b;
 }
@@ -165,7 +131,7 @@ function ghost(g, x, y, alpha) {
 }
 
 // draw(g, {w, h, t, dt, pointer, still}) runs every frame while the page is on screen.
-// cue is the one-line instruction above the buttons. section.cue(text) changes it; section.cue(null)
+// cue is the one-line instruction above the buttons. section.showCue(text) changes it; section.showCue(null)
 // hides it once the visitor has got the idea. demo(t, w, h) -> [x, y] moves a ghost pointer that
 // shows what to do, until the visitor's own pointer takes over. Moving over the stage plays notes;
 // voices() says how many at once.
@@ -175,7 +141,9 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   const hint = el("p", { class: "story-cue" }, el("span", {}, cue));
   const section = el("section", { class: "slide interlude", id },
     el("h2", {}, title), text, stage, hint, el("div", { class: "story-controls" }, ...controls));
-  section.cue = (line) => {
+  // Not named "cue": iPhones on Safari 27 have a built-in property of that name on every element, which
+  // silently replaced this function and broke every page that called it.
+  section.showCue = (line) => {
     hint.classList.toggle("done", !line);
     if (line) hint.firstChild.textContent = line;
   };
@@ -213,16 +181,16 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (w && STILL.matches) section.refresh();
+    if (w && STILL.matches) section.redrawStill();
   };
   // Without motion, jump straight to where everything would settle.
-  section.refresh = () => { if (STILL.matches && w) { clock = 0; paint(10); } };
+  section.redrawStill = () => { if (STILL.matches && w) { clock = 0; paint(10); } };
   new ResizeObserver(size).observe(stage);
   new IntersectionObserver((entries) => {
     const e = entries.at(-1); // several can arrive at once, and only the last one is current
     cancelAnimationFrame(frame);
     if (!e.isIntersecting) return;
-    if (STILL.matches) { section.refresh(); return; }
+    if (STILL.matches) { section.redrawStill(); return; }
     last = performance.now();
     frame = requestAnimationFrame(loop);
   }, { threshold: 0.15 }).observe(stage);
@@ -232,7 +200,7 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
     if (pointer.on) travelled += Math.hypot(x - pointer.x, y - pointer.y);
-    if (demo && travelled >= 150) section.cue(null);
+    if (demo && travelled >= 150) section.showCue(null);
     pointer.x = x;
     pointer.y = y;
     pointer.on = true;
@@ -241,14 +209,14 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
       column = c;
       for (let v = 0; v < (voices?.() ?? 1); v++) pluck(Math.abs(((c + 9) % 18) - 9) + v * 2);
     }
-    section.refresh();
+    section.redrawStill();
   };
   // Fingers are followed through touch events (see fingers), everything else through pointer events.
   const notTouch = (f) => (e) => { if (e.pointerType !== "touch") f(e); };
   stage.addEventListener("pointermove", notTouch(move));
   stage.addEventListener("pointerdown", notTouch(move));
   if (onClick) stage.addEventListener("click", onClick); // a click, so swiping past doesn't count
-  const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.refresh(); };
+  const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.redrawStill(); };
   stage.addEventListener("pointerleave", notTouch(leave));
   stage.addEventListener("pointercancel", notTouch(leave));
   fingers(stage, section, { move, leave, tap: onClick, flick: demo ? 0.35 : 0.15 });
@@ -260,23 +228,25 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
 // millisecond) still moves the page. Claiming it also cancels the click, so a tap is passed on here.
 function fingers(stage, section, { move, leave, tap, flick }) {
   let from = null;
+  // The first finger plays. Others, such as a thumb holding the phone, don't interrupt it.
+  const mine = (e) => from && [...e.changedTouches].find((t) => t.identifier === from.id);
   stage.addEventListener("touchstart", (e) => {
-    if (e.touches.length > 1) { from = null; leave(); return; } // two fingers zoom as usual
     if (e.cancelable) e.preventDefault();
-    const t = e.touches[0];
-    from = { x: t.clientX, y: t.clientY, at: e.timeStamp };
+    if (from && [...e.touches].some((t) => t.identifier === from.id)) return;
+    const t = e.changedTouches[0];
+    from = { id: t.identifier, x: t.clientX, y: t.clientY, at: e.timeStamp };
     move(t);
   }, { passive: false });
   stage.addEventListener("touchmove", (e) => {
-    if (!from || e.touches.length > 1) return;
     if (e.cancelable) e.preventDefault();
-    move(e.touches[0]);
+    const t = mine(e);
+    if (t) move(t);
   }, { passive: false });
   stage.addEventListener("touchcancel", () => { from = null; leave(); });
   stage.addEventListener("touchend", (e) => {
+    const t = mine(e);
+    if (!t) return;
     leave();
-    if (!from) return;
-    const t = e.changedTouches[0];
     const dx = t.clientX - from.x;
     const dy = t.clientY - from.y;
     const quick = Math.abs(dy) / (e.timeStamp - from.at) > flick;
@@ -379,10 +349,10 @@ function songs(papers, subjects) {
         c.classList.toggle("answer", c.dataset.name === first.name);
       });
       b.classList.add("picked");
-      page.cue(null);
+      page.showCue(null);
       strum(...(d === first ? [2, 4, 7] : [4, 2]));
       page.classList.add("sorted");
-      page.refresh();
+      page.redrawStill();
     });
     b.dataset.name = d.name;
     b.style.setProperty("--theme", color(d));
@@ -414,9 +384,9 @@ function door(papers, summary) {
       : "There's something behind it.";
     knob.textContent = open ? "Close the door" : "Open the door";
     knob.classList.toggle("primary", !open);
-    page.cue(null);
+    page.showCue(null);
     if (open) strum(0, 2, 4, 7);
-    page.refresh();
+    page.redrawStill();
   };
   const knob = button("Open the door", toggle, "story-choice primary");
   const fly = flock(papers, (i, { w, h, t, still }) => {
@@ -474,10 +444,10 @@ function people() {
   const b = button("Turn on all the lights", () => {
     lights = !lights;
     b.textContent = lights ? "Turn off the lights" : "Turn on all the lights";
-    page.cue(null);
+    page.showCue(null);
     text.textContent = lights ? "There they are, the people behind our year. Let's meet a few." : "Somebody had to play all of this. Can you find them in the dark?";
     if (lights) strum(0, 4, 7);
-    page.refresh();
+    page.redrawStill();
   });
   const at = { x: 0, y: 0 };
   // A decorative crowd: it fills the stage and does not stand for a number of people.
@@ -534,9 +504,9 @@ function harmony(papers) {
       : voices === 1 ? "This is one voice on its own." : `Now it's ${names[voices - 1]}.`;
     b.textContent = voices === 4 ? "Start again" : "Add a voice";
     b.classList.toggle("primary", voices < 4);
-    page.cue(harmonyCue());
+    page.showCue(harmonyCue());
     strum(...[0, 2, 4, 7].slice(0, voices));
-    page.refresh();
+    page.redrawStill();
   }, "story-choice primary");
   const per = Math.ceil(papers / 4);
   const dots = flock(papers, (i, { w, h, t, still }) => {
@@ -571,9 +541,9 @@ function together(papers, music, year) {
       text.textContent = done ? `So if our ${year} were a band, who would it be?`
         : on.size ? "Somebody's starting to take shape..." : "You've collected every clue. Together, they add up to our fictional music persona.";
       reveal.hidden = !done;
-      page.cue(togetherCue());
+      page.showCue(togetherCue());
       strum(...(done ? [0, 2, 4, 7, 9] : [i * 2, i * 2 + 2]));
-      page.refresh();
+      page.redrawStill();
     });
     b.setAttribute("aria-pressed", "false");
     b.classList.add("clue-chip");
@@ -608,7 +578,7 @@ function band(papers) {
       }
       if (found.length >= papers) { points = found; break; }
     }
-    page.refresh();
+    page.redrawStill();
   };
   const wave = waveTarget(papers, () => 0.5);
   const page = interlude("story-band", "And to everyone who played this year...",
