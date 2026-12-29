@@ -1,4 +1,4 @@
-// Section for data/top_authors.json: Top publishers, Top cited authors, then "Teamwork makes the dream work"
+// Section for data/top_authors.json: Top publishers, Most cited per paper, then "Teamwork makes the dream work"
 // (co-authorship ring). Renders three slides that share the "Top authors" eyebrow.
 import { comingSoon, el, fmt, googleUrl, pct, slide } from "../util.js";
 
@@ -21,8 +21,8 @@ function row(d, together, citedFirst) {
       el("span", { class: "duo-rank", "aria-hidden": "true" }, `#${d.rank}`),
       el("span", { class: "duo-names" }, ...names(d.members)),
       el("span", { class: "duo-stats" },
-        el("strong", {}, plural(d.citations, "citation", "citations")),
-        ` · ${plural(d.papers, "paper", "papers")}`));
+        el("strong", {}, `${d.per_paper.toFixed(1)} per paper`),
+        ` · ${plural(d.citations, "citation", "citations")} on ${plural(d.papers, "paper", "papers")}`));
   }
   return el("li", { class: "duo" },
     el("span", { class: "duo-rank", "aria-hidden": "true" }, `#${d.rank}`),
@@ -57,9 +57,9 @@ export function render(data) {
     list(NAME, "Top authors · Most papers", publishers,
       `The VALIANT members on the most research papers this year, out of ${plural(publishers.publications,
         "research paper", "research papers")} with a VALIANT author.`, false),
-    list("top_cited_authors", "Top authors · Most cited", cited,
-      `The VALIANT members whose research papers from this year have been cited the most so far, out of ${plural(
-        cited.publications, "research paper", "research papers")} with a VALIANT author.`, false, true),
+    list("top_cited_authors", "Top authors · Citations per publication", cited,
+      `The VALIANT members whose research papers from this year average the most citations so far, among those with ${
+        cited.min_papers} or more.`, false, true),
     teamwork(data),
     network(data),
   ];

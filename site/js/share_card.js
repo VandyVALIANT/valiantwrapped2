@@ -194,12 +194,12 @@ export async function drawCard(c) {
   ctx.fillRect(PAD, y, W - 2 * PAD, 2);
   y += 80;
 
-  // Row 1: top publishers | top cited authors.
+  // Row 1: top publishers | most cited per paper.
   const colW = (W - 2 * PAD - 60) / 2;
   const col2 = PAD + colW + 60;
   if (c.publishers.length || c.cited.length) {
     if (c.publishers.length) rankedList(ctx, "Top publishers", c.publishers, PAD, y, colW);
-    if (c.cited.length) rankedList(ctx, "Top cited authors", c.cited, col2, y, colW);
+    if (c.cited.length) rankedList(ctx, "Most cited per paper", c.cited, col2, y, colW);
     y += 66 + 5 * 58 + 40;
   }
 
@@ -237,7 +237,7 @@ export async function drawCard(c) {
 function altText(c) {
   const parts = [`VALIANT Wrapped ${c.year} summary card: ${fmt(c.papers)} papers.`];
   if (c.publishers.length) parts.push(`Top publishers: ${c.publishers.slice(0, 5).join(", ")}.`);
-  if (c.cited.length) parts.push(`Top cited authors: ${c.cited.slice(0, 5).join(", ")}.`);
+  if (c.cited.length) parts.push(`Most cited per paper: ${c.cited.slice(0, 5).join(", ")}.`);
   if (c.subjects.length) parts.push(`Top subject areas: ${c.subjects.slice(0, 5).join(", ")}.`);
   if (c.journal) parts.push(`Top journal: ${c.journal}.`);
   if (c.band) parts.push(`If VALIANT were a band: ${c.band.artist}, ${c.band.genre}.`);

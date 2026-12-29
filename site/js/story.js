@@ -14,7 +14,8 @@ const CHAPTERS = [
     { id: "numbers", clues: ["tempo"] },
     { id: "story-songs" },
     { id: "top_subjects", next: "Most of ours blend styles. Where did they play?" },
-    { id: "top_journals", clues: ["range", "stage"] },
+    { id: "top_journals", clues: ["range"], next: "Then we took it on the road." },
+    { id: "conferences", clues: ["stage"] },
   ] },
   { name: "The buzz", slides: [
     { id: "story-door" },
@@ -23,7 +24,7 @@ const CHAPTERS = [
   ] },
   { name: "The people", slides: [
     { id: "story-people" },
-    { id: "top_authors", next: "Volume is one measure. Whose work got cited the most?" },
+    { id: "top_authors", next: "Volume is one measure. Whose papers get cited the most, on average?" },
     { id: "top_cited_authors", next: "Nobody does this alone. Well, almost nobody." },
     { id: "team-extremes", clues: ["ensemble"] },
     { id: "story-harmony" },

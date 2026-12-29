@@ -1,9 +1,12 @@
 """Top authors: Top publishers and Top cited authors, then Dynamic duos and Terrific trios.
 
 - Top publishers: VALIANT members ranked by the research papers they authored this year.
-- Top cited authors: VALIANT members ranked by the citations those research papers have so
-  far (sum of Scopus "Cited by" over each member's distinct papers, as of the export date).
-  Ties go to more papers, then name. Members with 0 citations are not listed.
+- Most cited per paper (key ``cited``): VALIANT members ranked by citations per publication, the
+  citations their research papers have so far (Scopus "Cited by" at the export date) divided by
+  the number of those papers. Only members with at least MIN_PAPERS_PER_CITATION research papers
+  are ranked, so one well-cited paper alone can't top the list. Ties go to more papers, then
+  name. Members with 0 citations are not listed. Nick asked for this on 2026-12-29; it was
+  total citations before.
 - Dynamic duos: pairs of members ranked by research papers written together.
 - Terrific trios: groups of three members ranked by research papers all three wrote together.
 - Teamwork: how often more than one member was on a paper. Denominator: research papers with
@@ -25,7 +28,7 @@ Rules shared by all three lists:
   see pipeline/doctypes.py).
 - Each deduplicated paper counts once per member or group. A paper with k members adds one
   paper to each of its k authors, k*(k-1)/2 pairs and k*(k-1)*(k-2)/6 trios.
-- Except for Top cited authors, ties on paper count are broken by combined citations (the sum of Scopus "Cited by" over the
+- Except for Most cited per paper, ties on paper count are broken by combined citations (the sum of Scopus "Cited by" over the
   distinct papers counted), then alphabetically by name so output is stable.
 - Denominators: research papers with at least one, two or three roster members. Authors
   without a Scopus ID in the roster can't be matched and are left out.
@@ -36,12 +39,14 @@ Rules shared by all three lists:
 
 from __future__ import annotations
 
+from fractions import Fraction
 from itertools import combinations
 
 from ..context import BuildContext
 
 NAME = "top_authors"
 TITLE = "Top authors"
+MIN_PAPERS_PER_CITATION = 5
 
 
 def _rank(ctx: BuildContext, size: int, by_citations: bool = False) -> dict:
@@ -62,9 +67,12 @@ def _rank(ctx: BuildContext, size: int, by_citations: bool = False) -> dict:
         return sorted(roster.by_record_id[rid].display_name for rid in group)
 
     if by_citations:
-        ranked = sorted((g for g in papers if citations[g] > 0),
-                        key=lambda g: (-citations[g], -papers[g], names(g)))
-        tie_key = lambda g: (citations[g], papers[g])  # noqa: E731
+        eligible = [g for g in papers if papers[g] >= MIN_PAPERS_PER_CITATION]
+        # Fractions, not rounded numbers, so equal ratios compare as equal.
+        ratio = lambda g: Fraction(citations[g], papers[g])  # noqa: E731
+        ranked = sorted((g for g in eligible if citations[g] > 0),
+                        key=lambda g: (-ratio(g), -papers[g], names(g)))
+        tie_key = lambda g: (ratio(g), papers[g])  # noqa: E731
     else:
         ranked = sorted(papers, key=lambda g: (-papers[g], -citations[g], names(g)))
         tie_key = lambda g: (papers[g], citations[g])  # noqa: E731
@@ -75,7 +83,8 @@ def _rank(ctx: BuildContext, size: int, by_citations: bool = False) -> dict:
         tied_out = sum(1 for g in ranked[ctx.top_n:] if tie_key(g) == cutoff)
     return {
         "entries": [
-            {"rank": i, "members": names(g), "papers": papers[g], "citations": citations[g]}
+            {"rank": i, "members": names(g), "papers": papers[g], "citations": citations[g],
+             **({"per_paper": round(citations[g] / papers[g], 2)} if by_citations else {})}
             for i, g in enumerate(top, start=1)
         ],
         "distinct": len(papers),
@@ -181,12 +190,13 @@ def build(ctx: BuildContext) -> dict:
                     "Research papers only: editorials, notes and letters are left out.",
         },
         "cited": {
-            "title": "Top cited authors",
+            "title": "Most cited per paper",
             **cited,
-            "note": "VALIANT roster members ranked by Scopus citations so far on the research papers "
-                    "they authored this year, summed over each member's distinct papers; ties go to "
-                    "more papers. A paper by several members counts in full for each of them. "
-                    "Members with no citations yet are not listed.",
+            "min_papers": MIN_PAPERS_PER_CITATION,
+            "note": "VALIANT roster members ranked by citations per publication: Scopus citations so "
+                    "far on the research papers they authored this year, divided by the number of "
+                    f"those papers. Only members with at least {MIN_PAPERS_PER_CITATION} research papers "
+                    "this year are ranked. A paper by several members counts in full for each of them.",
         },
         "teamwork": _teamwork(ctx),
         "network": _network(ctx),

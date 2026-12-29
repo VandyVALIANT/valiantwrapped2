@@ -51,53 +51,59 @@
     "note": "VALIANT roster members, matched by Scopus author ID, ranked by research papers they authored this year, then by those papers' combined citations. Research papers only: editorials, notes and letters are left out."
   },
   "cited": {
-    "title": "Top cited authors",
+    "title": "Most cited per paper",
     "entries": [
       {
         "rank": 1,
         "members": [
-          "Keivan Stassun"
+          "Soheil Kolouri"
         ],
-        "papers": 40,
-        "citations": 161
+        "papers": 9,
+        "citations": 56,
+        "per_paper": 6.22
       },
       {
         "rank": 2,
         "members": [
-          "Fabien Maldonado"
+          "Reed Omary"
         ],
-        "papers": 30,
-        "citations": 106
+        "papers": 5,
+        "citations": 29,
+        "per_paper": 5.8
       },
       {
         "rank": 3,
         "members": [
-          "Soheil Kolouri"
+          "Keivan Stassun"
         ],
-        "papers": 9,
-        "citations": 56
+        "papers": 40,
+        "citations": 161,
+        "per_paper": 4.03
       },
       {
         "rank": 4,
         "members": [
-          "Bennett Landman"
+          "Fabien Maldonado"
         ],
-        "papers": 61,
-        "citations": 39
+        "papers": 30,
+        "citations": 106,
+        "per_paper": 3.53
       },
       {
         "rank": 5,
         "members": [
-          "Kurt Schilling"
+          "Adam Anderson"
         ],
-        "papers": 32,
-        "citations": 37
+        "papers": 5,
+        "citations": 16,
+        "per_paper": 3.2
       }
     ],
     "distinct": 89,
     "publications": 461,
     "tied_beyond_cutoff": 0,
-    "note": "VALIANT roster members ranked by Scopus citations so far on the research papers they authored this year, summed over each member's distinct papers; ties go to more papers. A paper by several members counts in full for each of them. Members with no citations yet are not listed."
+    "min_papers": 5,
+    "note": "VALIANT roster members ranked by citations per publication: Scopus citations so far on the research papers they authored this year, divided by the number of those papers. Only members with at least 5 research papers this year are ranked. A paper by several members counts in full for each of them."
   },
   "teamwork": {
     "publications": 461,

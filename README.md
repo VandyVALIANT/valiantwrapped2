@@ -24,6 +24,7 @@ site/                the static page (HTML, CSS, ES modules, ECharts from CDN)
   js/sections/       one renderer per section
   js/story.js        slide order, chapters, the lines and clues that link slides
   js/interludes.js   interactive transition pages between slides
+  js/world.js        world outline for the conference map (generated, Natural Earth data)
 tests/               pytest, synthetic fixtures only
 data/raw/            local, gitignored: Scopus export + roster go here
 ```
@@ -55,7 +56,10 @@ the weekly pace, citations so far and members who published. Most cited counts a
 (Scopus type Article). Journals, subjects, open access, team size and top authors (with duos
 and trios) count research papers only: articles, reviews, short surveys, conference papers,
 books and chapters, so editorials, notes and letters are left out. Journals count journal research only;
-conference venues count conference papers only. The rules live in `pipeline/doctypes.py` and
+conference venues count conference papers only.
+The conference map places those papers by city using `pipeline/places.py`; the build warns about any city
+missing from it, so add new ones there. "Most cited per paper" ranks members by citations per publication,
+with a minimum number of papers (`MIN_PAPERS_PER_CITATION` in `pipeline/features/top_authors.py`). The rules live in `pipeline/doctypes.py` and
 are listed on the site's methodology slide.
 
 Each number appears once on the site. Fun facts (`pipeline/facts.py`) only use numbers no

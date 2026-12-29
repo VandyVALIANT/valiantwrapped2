@@ -220,28 +220,70 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
   .subjects-chord { height: min(80vw, 420px); }
 }
 
-/* Top journals */
-.venues { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
-.venues li { display: flex; gap: 1rem; align-items: flex-start; background: var(--surface); border-radius: var(--radius); padding: 1rem 1.25rem; }
-.venue-rank { font-size: 1.8rem; font-weight: 800; color: var(--accent); min-width: 1.5ch; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.venue-body { flex: 1; min-width: 0; }
-.venue-head { display: flex; gap: .75rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
-.venue-name { font-size: 1.15rem; }
-.venue-bar { height: 8px; background: #2a2a2a; border-radius: 999px; margin: .5rem 0 .35rem; overflow: hidden; }
+/* Top journals: piles of issues, one copy per paper */
+.venue-bar { display: block; height: 6px; background: #2a2a2a; border-radius: 999px; overflow: hidden; }
 .venue-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
-.venue-meta { margin: 0; color: var(--ink-muted); font-size: .95rem; }
-.venue-share { display: flex; flex-direction: column; align-items: flex-end; text-align: right; min-width: 6.5rem; align-self: center; }
-.venue-share .value { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
-.venue-share .label { color: var(--ink-muted); font-size: .8rem; line-height: 1.25; margin-top: .25rem; max-width: 8rem; }
-@media (max-width: 600px) {
-  .venues li { flex-wrap: wrap; }
-  .venue-rank { min-width: 1.75rem; }
-  .venue-share { order: 3; flex-basis: 100%; flex-direction: row; align-items: baseline; gap: .5rem; padding-left: 2.75rem; margin-top: -.25rem; text-align: left; }
-  .venue-share .value { font-size: 1.8rem; }
-  .venue-share .label { max-width: none; }
+.journals-lede { max-width: 62ch; margin: 0 0 1.5rem; }
+.journals { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; align-items: end; }
+.journal { display: grid; gap: 1rem; }
+.pile { --step: 4px; position: relative; width: min(72%, 16.5vh); aspect-ratio: 3 / 4; margin-top: calc(var(--copies) * var(--step)); }
+.pile i, .cover { position: absolute; inset: 0; border-radius: 4px; background: var(--bg); transition: transform .35s; }
+.pile i { transform: translate(calc(var(--k) * var(--step)), calc(var(--k) * var(--step) * -1)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45); filter: brightness(.8); }
+.journal:hover .pile i { transform: translate(calc(var(--k) * var(--step) * 1.35), calc(var(--k) * var(--step) * -1)) rotate(calc(var(--k) * .35deg)); }
+.cover { color: var(--ink-on); padding: 8% 9%; display: flex; flex-direction: column; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); overflow: hidden; }
+.cover-name { font: 700 clamp(.72rem, min(1.45vw, 2.1vh), 1.15rem)/1.08 Georgia, "Times New Roman", serif; overflow-wrap: break-word; }
+.cover svg { flex: 1 1 auto; min-height: 0; width: 100%; opacity: .75; }
+.cover-year { font-size: .7rem; letter-spacing: .1em; }
+.journal-text { display: grid; }
+.journal-name { display: none; }
+.journal-share { font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 800; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.journal-label, .journal-meta { color: var(--ink-muted); font-size: .9rem; }
+@media (min-width: 701px) { .journal-name { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 700px) {
+  .journals { grid-template-columns: 1fr; gap: 1.1rem; }
+  .journal { grid-template-columns: 150px 1fr; align-items: end; }
+  .pile { --step: 3px; width: 108px; }
+  .cover-name { font-size: .78rem; }
+  .journal-name { display: block; font-size: 1.1rem; line-height: 1.25; }
 }
+@media (prefers-reduced-motion: reduce) { .pile i { transition: none; } }
+
+/* On tour: conference map (js/sections/conference_map.js) */
+.tour-lede { max-width: none; margin: -.75rem 0 1rem; }
+.tour { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1rem 2rem; align-items: start; }
+.tour-map { height: clamp(260px, calc(100vh - 475px), 460px); background: #101010; border-radius: var(--radius); overflow: hidden; }
+.tour-map svg { display: block; width: 100%; height: 100%; }
+.tour-land { fill: #262420; }
+.tour-borders { fill: none; stroke: #0d0d0d; stroke-width: calc(var(--px, 1) * 1px); }
+.tour-lines path { fill: none; stroke: var(--accent); stroke-width: calc(var(--px, 1) * 1px); opacity: 0; transition: opacity .5s; }
+.tour-lines path.on { opacity: .28; }
+.tour-lines path.picked { opacity: 1; }
+.tour-home { fill: var(--ink); }
+.tour-city { cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; outline: none; }
+.tour-city.on { opacity: 1; pointer-events: auto; }
+.tour-hit { fill: transparent; }
+.tour-dot { fill: var(--accent); fill-opacity: .8; stroke: #0d0d0d; stroke-width: calc(var(--px, 1) * 1px); }
+.tour-city:hover .tour-dot, .tour-city:focus-visible .tour-dot, .tour-city.picked .tour-dot { fill: var(--ink); fill-opacity: 1; }
+.tour-labels { pointer-events: none; }
+.tour-labels text { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: #101010; stroke-width: calc(var(--px, 1) * 3px); }
+.tour-labels .home { fill: var(--ink-muted); font-weight: 400; }
+.tour-caption { margin: .6rem 0; min-height: 1.5em; color: var(--ink-muted); }
+.tour-caption strong { color: var(--ink); }
+.tour-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tour-replay { border-color: #444; color: var(--ink-muted); }
+.tour-side { display: grid; gap: 1.25rem; }
+.tour-card ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .92rem; line-height: 1.35; display: grid; gap: .35rem; }
+.tour-venues h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
+.tour-venues ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.tour-venues li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; font-size: .92rem; line-height: 1.3; }
+.tour-venues .venue-bar { grid-column: 1 / -1; }
+.tour-venue-count { font-weight: 700; white-space: nowrap; }
+.tour-venue-count small { color: var(--ink-muted); font-weight: 400; }
+@media (max-width: 800px) { .tour { grid-template-columns: minmax(0, 1fr); } .tour-map { height: 250px; } }
+/* Beside the map, a city's card takes the place of the venues until it's closed. */
+@media (min-width: 801px) { .tour-card:not([hidden]) + .tour-venues { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-city, .tour-lines path { transition: none; } }
 .venue-note { color: var(--ink-muted); font-size: .9rem; margin: .25rem 0 1rem; }
-.venue-subhead { margin: 1.5rem 0 .25rem; font-size: 1.3rem; }
 .button.small { font-size: .85rem; padding: .25rem .7rem; }
 
 /* Top cited papers */

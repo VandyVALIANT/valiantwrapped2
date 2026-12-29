@@ -86,7 +86,547 @@
     "papers": 118,
     "distinct": 31,
     "missing_source": 0,
-    "tied_beyond": 0
+    "tied_beyond": 0,
+    "map": {
+      "items": [
+        {
+          "city": "Vancouver",
+          "region": "Canada",
+          "continent": "North America",
+          "lat": 49.28,
+          "lon": -123.12,
+          "papers": 37,
+          "first": "2026-02-15",
+          "conferences": [
+            {
+              "name": "Medical Imaging 2026: Image Processing",
+              "papers": 15
+            },
+            {
+              "name": "Medical Imaging 2026: Digital and Computational Pathology",
+              "papers": 6
+            },
+            {
+              "name": "Medical Imaging 2026: Imaging Informatics",
+              "papers": 6
+            },
+            {
+              "name": "Medical Imaging 2026: Clinical and Biomedical Imaging",
+              "papers": 4
+            },
+            {
+              "name": "Medical Imaging 2026: Computer-Aided Diagnosis",
+              "papers": 2
+            },
+            {
+              "name": "Medical Imaging 2026: Image Perception, Observer Performance, and Technology Assessment",
+              "papers": 2
+            },
+            {
+              "name": "Medical Imaging 2026: Image-Guided Procedures, Robotic Interventions, and Modeling",
+              "papers": 2
+            }
+          ]
+        },
+        {
+          "city": "Taipei",
+          "region": "Taiwan",
+          "continent": "Asia",
+          "lat": 25.08,
+          "lon": 121.53,
+          "papers": 13,
+          "first": "2026-07-08",
+          "conferences": [
+            {
+              "name": "9th International Conference on Medical Imaging with Deep Learning, MIDL 2026",
+              "papers": 13
+            }
+          ]
+        },
+        {
+          "city": "Daejeon",
+          "region": "South Korea",
+          "continent": "Asia",
+          "lat": 36.35,
+          "lon": 127.38,
+          "papers": 6,
+          "first": "2025-09-23",
+          "conferences": [
+            {
+              "name": "28th International Conference on Medical Image Computing and Computer Assisted Intervention, MICCAI 2025",
+              "papers": 3
+            },
+            {
+              "name": "1st International Workshop on Digital Twin for Healthcare, DT4H 2025, Held in Conjunction with the 28th International Conference on Medical Image Computing and Computer Assisted Intervention, MICCAI 2025",
+              "papers": 2
+            },
+            {
+              "name": "14th International Workshop on Clinical Image-based Procedures: Towards Holistic Patient Models for Personalized Healthcare, CLIP 2025 held in conjunction with the International Conference on Medical Image Computing and Computer Assisted Intervention, MICCAI 2025",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "London",
+          "region": "United Kingdom",
+          "continent": "Europe",
+          "lat": 51.51,
+          "lon": -0.13,
+          "papers": 6,
+          "first": "2026-04-08",
+          "conferences": [
+            {
+              "name": "23rd IEEE International Symposium on Biomedical Imaging, ISBI 2026",
+              "papers": 6
+            }
+          ]
+        },
+        {
+          "city": "Orlando",
+          "region": "Florida",
+          "continent": "North America",
+          "lat": 28.54,
+          "lon": -81.38,
+          "papers": 5,
+          "first": "2026-01-12",
+          "conferences": [
+            {
+              "name": "AIAA Science and Technology Forum and Exposition, AIAA SciTech Forum 2026",
+              "papers": 5
+            }
+          ]
+        },
+        {
+          "city": "Seoul",
+          "region": "South Korea",
+          "continent": "Asia",
+          "lat": 37.57,
+          "lon": 126.98,
+          "papers": 4,
+          "first": "2026-06-27",
+          "conferences": [
+            {
+              "name": "43rd International Conference on Machine Learning, ICML 2026",
+              "papers": 3
+            },
+            {
+              "name": "27th International Conference on Artificial Intelligence in Education, AIED 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Singapore",
+          "region": "",
+          "continent": "Asia",
+          "lat": 1.35,
+          "lon": 103.82,
+          "papers": 4,
+          "first": "2026-01-20",
+          "conferences": [
+            {
+              "name": "40th AAAI Conference on Artificial Intelligence, AAAI 2026",
+              "papers": 4
+            }
+          ]
+        },
+        {
+          "city": "Bergen",
+          "region": "Norway",
+          "continent": "Europe",
+          "lat": 60.39,
+          "lon": 5.32,
+          "papers": 3,
+          "first": "2026-04-27",
+          "conferences": [
+            {
+              "name": "16th International Conference on Learning Analytics and Knowledge, LAK 2026",
+              "papers": 3
+            }
+          ]
+        },
+        {
+          "city": "Daegu",
+          "region": "South Korea",
+          "continent": "Asia",
+          "lat": 35.87,
+          "lon": 128.6,
+          "papers": 3,
+          "first": "2026-03-21",
+          "conferences": [
+            {
+              "name": "33rd IEEE Conference on Virtual Reality and 3D User Interfaces, IEEE VR 2026",
+              "papers": 3
+            }
+          ]
+        },
+        {
+          "city": "Jeju Island",
+          "region": "South Korea",
+          "continent": "Asia",
+          "lat": 33.5,
+          "lon": 126.53,
+          "papers": 3,
+          "first": "2026-08-09",
+          "conferences": [
+            {
+              "name": "32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1, KDD 2026",
+              "papers": 3
+            }
+          ]
+        },
+        {
+          "city": "Rabat",
+          "region": "Morocco",
+          "continent": "Africa",
+          "lat": 34.02,
+          "lon": -6.84,
+          "papers": 3,
+          "first": "2026-03-24",
+          "conferences": [
+            {
+              "name": "19th Conference of the European Chapter of the Association for Computational Linguistics, Findings of EACL 2026",
+              "papers": 2
+            },
+            {
+              "name": "19th Conference of the European Chapter of the Association for Computational Linguistics, EACL 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "San Diego",
+          "region": "California",
+          "continent": "North America",
+          "lat": 32.72,
+          "lon": -117.16,
+          "papers": 3,
+          "first": "2026-07-02",
+          "conferences": [
+            {
+              "name": "64th Annual Meeting of the Association for Computational Linguistics, ACL 2026",
+              "papers": 3
+            }
+          ]
+        },
+        {
+          "city": "Barcelona",
+          "region": "Spain",
+          "continent": "Europe",
+          "lat": 41.39,
+          "lon": 2.17,
+          "papers": 2,
+          "first": "2026-04-13",
+          "conferences": [
+            {
+              "name": "2026 CHI Conference on Human Factors in Computing Systems, CHI 2026",
+              "papers": 1
+            },
+            {
+              "name": "2026 IEEE International Conference on Acoustics, Speech and Signal Processing, ICASSP 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Burlingame",
+          "region": "California",
+          "continent": "North America",
+          "lat": 37.58,
+          "lon": -122.35,
+          "papers": 2,
+          "first": "2026-03-01",
+          "conferences": [
+            {
+              "name": "2026 High Performance Computing for Imaging, HPCI 2026",
+              "papers": 2
+            }
+          ]
+        },
+        {
+          "city": "Fort Lauderdale",
+          "region": "Florida",
+          "continent": "North America",
+          "lat": 26.12,
+          "lon": -80.14,
+          "papers": 2,
+          "first": "2026-04-26",
+          "conferences": [
+            {
+              "name": "2026 Clinical and Translational Biophotonics, Translational 2026",
+              "papers": 1
+            },
+            {
+              "name": "2026 Microscopy Histopathology and Analytics, Microscopy 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Knoxville",
+          "region": "Tennessee",
+          "continent": "North America",
+          "lat": 35.96,
+          "lon": -83.92,
+          "papers": 2,
+          "first": "2026-04-22",
+          "conferences": [
+            {
+              "name": "2026 International Symposium on Medical Robotics, ISMR 2026",
+              "papers": 2
+            }
+          ]
+        },
+        {
+          "city": "Malmö",
+          "region": "Sweden",
+          "continent": "Europe",
+          "lat": 55.6,
+          "lon": 13.0,
+          "papers": 2,
+          "first": "2026-09-08",
+          "conferences": [
+            {
+              "name": "19th European Conference on Computer Vision, ECCV 2026",
+              "papers": 2
+            }
+          ]
+        },
+        {
+          "city": "Montreal",
+          "region": "Canada",
+          "continent": "North America",
+          "lat": 45.5,
+          "lon": -73.57,
+          "papers": 2,
+          "first": "2026-06-25",
+          "conferences": [
+            {
+              "name": "15th International Conference on Design, User Experience, and Usability, DUXU 2026, held as part of the 28th International Conference on Human-Computer Interaction, HCII 2026",
+              "papers": 1
+            },
+            {
+              "name": "9th Annual ACM Conference on Fairness, Accountability, and Transparency, ACM FAccT 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Munich",
+          "region": "Germany",
+          "continent": "Europe",
+          "lat": 48.14,
+          "lon": 11.58,
+          "papers": 2,
+          "first": "2026-10-12",
+          "conferences": [
+            {
+              "name": "41st IEEE/ACM International Conference on Automated Software Engineering, ASE 2026",
+              "papers": 2
+            }
+          ]
+        },
+        {
+          "city": "Puebla",
+          "region": "Mexico",
+          "continent": "North America",
+          "lat": 19.04,
+          "lon": -98.2,
+          "papers": 2,
+          "first": "2026-09-07",
+          "conferences": [
+            {
+              "name": "14th International Conference on Affective Computing and Intelligent Interaction Workshops and Demos, ACIIW 2026",
+              "papers": 2
+            }
+          ]
+        },
+        {
+          "city": "Cairo",
+          "region": "Egypt",
+          "continent": "Africa",
+          "lat": 30.04,
+          "lon": 31.24,
+          "papers": 1,
+          "first": "2026-02-04",
+          "conferences": [
+            {
+              "name": "2026 IEEE Forum for Innovative Sustainable Transportation Systems, FISTS 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Cork",
+          "region": "Ireland",
+          "continent": "Europe",
+          "lat": 51.9,
+          "lon": -8.47,
+          "papers": 1,
+          "first": "2026-09-01",
+          "conferences": [
+            {
+              "name": "37th International Conference on Principles of Diagnosis and Resilient Systems, DX 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Denver",
+          "region": "Colorado",
+          "continent": "North America",
+          "lat": 39.74,
+          "lon": -104.99,
+          "papers": 1,
+          "first": "2026-06-03",
+          "conferences": [
+            {
+              "name": "2026 IEEE/CVF Conference on Computer Vision and Pattern Recognition- FINDINGS Track, CVPRF 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Genoa",
+          "region": "Italy",
+          "continent": "Europe",
+          "lat": 44.41,
+          "lon": 8.93,
+          "papers": 1,
+          "first": "2026-05-25",
+          "conferences": [
+            {
+              "name": "36th Medical Informatics Europe Conference, MIE 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Graz",
+          "region": "Austria",
+          "continent": "Europe",
+          "lat": 47.07,
+          "lon": 15.44,
+          "papers": 1,
+          "first": "2025-09-15",
+          "conferences": [
+            {
+              "name": "25th International Conference on Runtime Verification, RV 2025",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Leipzig",
+          "region": "Germany",
+          "continent": "Europe",
+          "lat": 51.34,
+          "lon": 12.37,
+          "papers": 1,
+          "first": "2025-11-26",
+          "conferences": [
+            {
+              "name": "7th International Conference on Knowledge Graphs and Semantic Web, KGSWC 2025",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Lisbon",
+          "region": "Portugal",
+          "continent": "Europe",
+          "lat": 38.72,
+          "lon": -9.14,
+          "papers": 1,
+          "first": "2026-07-07",
+          "conferences": [
+            {
+              "name": "2026 International Conference on Control, Automation and Diagnosis, ICCAD 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Minneapolis",
+          "region": "Minnesota",
+          "continent": "North America",
+          "lat": 44.98,
+          "lon": -93.27,
+          "papers": 1,
+          "first": "2026-07-26",
+          "conferences": [
+            {
+              "name": "Practice and Experience in Advanced Research Computing, PEARC26",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Rio de Janeiro",
+          "region": "Brazil",
+          "continent": "South America",
+          "lat": -22.91,
+          "lon": -43.17,
+          "papers": 1,
+          "first": "2026-04-12",
+          "conferences": [
+            {
+              "name": "34th IEEE/ACM International Conference on Program Comprehension, ICPC 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Thessaloniki",
+          "region": "Greece",
+          "continent": "Europe",
+          "lat": 40.64,
+          "lon": 22.94,
+          "papers": 1,
+          "first": "2026-03-23",
+          "conferences": [
+            {
+              "name": "41st Annual ACM Symposium on Applied Computing, SAC 2026",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Toulouse",
+          "region": "France",
+          "continent": "Europe",
+          "lat": 43.6,
+          "lon": 1.44,
+          "papers": 1,
+          "first": "2025-09-22",
+          "conferences": [
+            {
+              "name": "30th European Symposium on Research in Computer Security, ESORICS 2025",
+              "papers": 1
+            }
+          ]
+        },
+        {
+          "city": "Tucson",
+          "region": "Arizona",
+          "continent": "North America",
+          "lat": 32.22,
+          "lon": -110.97,
+          "papers": 1,
+          "first": "2026-03-06",
+          "conferences": [
+            {
+              "name": "2026 IEEE/CVF Winter Conference on Applications of Computer Vision, WACV 2026",
+              "papers": 1
+            }
+          ]
+        }
+      ],
+      "papers": 118,
+      "unmapped": 0,
+      "cities": 32,
+      "continents": 5
+    }
   },
   "note": "Counts unique papers per Source title. Journal list: articles, reviews and short surveys; editorials, notes and letters are left out. Conference venues count conference papers and are listed separately. Share is out of journal (or conference) papers that have a Source title; papers without one are left out. Citations are Scopus counts as of the export date, each paper counted once."
 }
