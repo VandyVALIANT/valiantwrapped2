@@ -22,6 +22,8 @@ pipeline/            Scopus CSV -> site/data/*.json (standard library only)
 site/                the static page (HTML, CSS, ES modules, ECharts from CDN)
   data/              generated JSON, the only data committed
   js/sections/       one renderer per section
+  js/story.js        slide order, chapters, the lines and clues that link slides
+  js/interludes.js   interactive transition pages between slides
 tests/               pytest, synthetic fixtures only
 data/raw/            local, gitignored: Scopus export + roster go here
 ```

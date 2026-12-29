@@ -10,7 +10,6 @@
 .story-next { color: var(--ink); font-weight: 600; font-size: 1.1rem; text-decoration: none; }
 .story-next[hidden] { display: none; }
 .story-next:hover { color: var(--accent); }
-.intro .story-question { margin: .75rem 0 0; font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 600; max-width: 36ch; }
 
 /* Chapters show as gaps in the progress bar. */
 .progress-seg.chapter-start { margin-left: 12px; }
@@ -42,3 +41,27 @@ html[data-layout="vertical"] .clue-meter { height: 22px; }
   .progress-seg.chapter-start { margin-left: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .clue-meter i { transition: none; } }
+
+/* Interactive transition pages (js/interludes.js): a line, a stage to play with, and buttons. */
+.interlude { text-align: center; align-items: center; }
+.interlude h2 { font-size: clamp(1.8rem, min(5.5vw, 7.5vh), 4rem); margin-bottom: .75rem; max-width: 18ch; text-wrap: balance; }
+.story-say { font-size: clamp(1.05rem, 2vw, 1.35rem); color: var(--ink-muted); margin: 0; max-width: 56ch; min-height: 3em; text-wrap: balance; }
+.story-stage { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 200px; margin: .5rem 0 1rem; }
+.story-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Sideways strokes play with the dots; up and down still scrolls the story on phones. */
+html[data-layout="vertical"] .story-stage { touch-action: pan-y; }
+.interlude.clickable .story-stage { cursor: pointer; }
+.story-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.story-choice, .story-sound { font: inherit; font-weight: 600; min-height: 44px; padding: .55rem 1.15rem; border-radius: 999px;
+  border: 2px solid var(--accent); background: transparent; color: var(--ink); cursor: pointer; }
+.story-choice[aria-pressed="true"] { background: #2a2418; color: var(--accent); }
+.story-choice:not([aria-pressed]):hover { background: var(--accent); color: var(--accent-ink); }
+.story-choice:focus-visible, .story-sound:focus-visible, .story-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.story-sound { border-color: #444; color: var(--ink-muted); font-weight: 400; }
+.story-sound.on { border-color: var(--accent); color: var(--accent); }
+.sorted .story-choice, .sorted .story-choice:hover { border-color: var(--theme); background: transparent; color: var(--ink-muted); cursor: default; }
+.sorted .story-choice.picked, .sorted .story-choice.picked:hover { color: var(--ink); }
+.sorted .story-choice.answer, .sorted .story-choice.answer:hover { background: var(--theme); color: #0d0d0d; }
+.story-reveal { min-height: 44px; padding: .65rem 1.4rem; }
+.story-reveal[hidden] { display: none; }
+@media (max-width: 700px) { .story-choice, .story-sound { padding: .45rem .9rem; font-size: .95rem; } .progress { gap: 3px; } }

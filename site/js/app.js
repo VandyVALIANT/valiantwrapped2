@@ -8,6 +8,7 @@ import * as topAuthors from "./sections/top_authors.js";
 import * as musicPersonality from "./sections/music_personality.js";
 import * as facts from "./sections/facts.js";
 import * as thanks from "./sections/thanks.js";
+import * as interludes from "./interludes.js";
 import { orderSlides, tellStory } from "./story.js";
 import { applyInitialLayout, initNav } from "./nav.js";
 
@@ -43,6 +44,7 @@ async function main() {
   document.getElementById("intro-year").textContent = summary.year;
   document.title = `VALIANT Wrapped ${summary.year}`;
 
+  const dataFor = (f) => featureData[FEATURES.indexOf(f)];
   const factSlides = facts.render(factData, ctx);
   // The typical team size is told on the "Go big or go solo" slide when there is one.
   const slides = [
@@ -50,14 +52,14 @@ async function main() {
       ...core.render(summary, { teamSizeTile: !factSlides.length }),
       ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
       ...factSlides,
+      ...interludes.render(summary, dataFor(topSubjects), dataFor(musicPersonality)),
     ].filter(Boolean)),
     // The thank-you closes the story; "About these numbers" is a collapsible section inside it.
     thanks.render(summary, manifest, Object.fromEntries(FEATURES.map((f, i) => [f.NAME, featureData[i]]))),
   ];
   story.append(...slides.filter(Boolean));
   core.drawCharts(summary);
-  const music = featureData[FEATURES.indexOf(musicPersonality)];
-  initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], music));
+  initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], dataFor(musicPersonality)));
 }
 
 main();

@@ -1,7 +1,8 @@
 // The storyline that joins the slides: "What does a year of research sound like?"
-// Slides are grouped into chapters, most end with a line that leads into the next one, and seven
-// clues (the traits the pipeline uses to pick the genre) light up one by one until the band is
-// revealed. Fixed text only; bar heights come from music_personality.json. No AI.
+// Slides are grouped into chapters. Interactive transition pages (interludes.js, ids "story-...")
+// open each new idea; other slides end with a line that leads into the next one. Seven clues (the
+// traits the pipeline uses to pick the genre) light up one by one until the band is revealed.
+// Fixed text only; bar heights come from music_personality.json. No AI.
 import { el } from "./util.js";
 
 // Slide order, by slide id. `next` leads into the slide listed right after it, so it is only shown
@@ -9,24 +10,31 @@ import { el } from "./util.js";
 // placed where the reader meets the number behind them.
 const CHAPTERS = [
   { name: "The work", slides: [
-    { id: "numbers", clues: ["tempo"], next: "That's our rhythm. So what were the songs about?" },
+    { id: "story-question" },
+    { id: "numbers", clues: ["tempo"] },
+    { id: "story-songs" },
     { id: "top_subjects", next: "Most of ours blend styles. Where did they play?" },
-    { id: "top_journals", clues: ["range", "stage"], next: "We leave the door open. Who's been listening?" },
+    { id: "top_journals", clues: ["range", "stage"] },
   ] },
   { name: "The buzz", slides: [
+    { id: "story-door" },
     { id: "impact", clues: ["openness"], next: "Which papers got the most attention?" },
-    { id: "top_cited", clues: ["buzz"], next: "Now meet the players. Who published the most?" },
+    { id: "top_cited", clues: ["buzz"] },
   ] },
   { name: "The people", slides: [
+    { id: "story-people" },
     { id: "top_authors", next: "Volume is one measure. Whose work got cited the most?" },
     { id: "top_cited_authors", next: "Nobody does this alone. Well, almost nobody." },
-    { id: "team-extremes", clues: ["ensemble"], next: "But the best part is the harmony." },
+    { id: "team-extremes", clues: ["ensemble"] },
+    { id: "story-harmony" },
     { id: "teamwork", clues: ["harmony"], next: "Here's who played together." },
-    { id: "who_works_with_whom", next: "That's every clue. So if VALIANT were a band, who would we be?" },
+    { id: "who_works_with_whom" },
   ] },
   { name: "The sound", slides: [
+    { id: "story-together" },
     { id: "music_personality", next: "Every band needs a record." },
-    { id: "music_personality_album", next: "And to everyone in the band..." },
+    { id: "music_personality_album" },
+    { id: "story-band" },
   ] },
 ];
 const PLAN = CHAPTERS.flatMap((c) => c.slides.map((s) => ({ ...s, chapter: c.name })));
@@ -80,10 +88,10 @@ export function tellStory(slides, music) {
     } else if (i) s.dataset.chapterStart = "";
     // Stacked layout: the line sits at the end of the slide, where the reader arrives by scrolling.
     // Sideways layout: the same line is in the strip above the buttons (see story.css).
-    if (next) {
+    if (next || clueText(i)) {
       s.append(el("div", { class: "story-foot" },
         clueText(i) ? el("span", { class: "clue-label" }, clueText(i)) : null,
-        el("a", { class: "story-next", href: `#${slides[i + 1].id}` }, next)));
+        next ? el("a", { class: "story-next", href: `#${slides[i + 1].id}` }, next) : null));
     }
   });
 
