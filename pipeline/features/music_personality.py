@@ -1,4 +1,4 @@
-"""VALIANT's music personality.
+"""VALIANT's fictional music persona.
 
 If the center were a band, what would it sound like? A rule-based genre, artist name and bio
 for the center as a whole, built from the year's publishing activity. No runtime AI: every
@@ -33,7 +33,7 @@ from statistics import median
 from ..context import BuildContext
 
 NAME = "music_personality"
-TITLE = "VALIANT's music personality"
+TITLE = "Our fictional music persona"
 
 # Papers a week that max out the tempo score (780 a year). Leaves headroom above 2026's ~10 a week.
 TEMPO_FULL = 15

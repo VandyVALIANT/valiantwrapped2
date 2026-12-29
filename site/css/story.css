@@ -79,4 +79,7 @@ html[data-layout="vertical"] .story-stage, .playable .story-stage { touch-action
   #story-songs .story-stage { min-height: 96px; margin-bottom: .5rem; } #story-songs .story-controls { gap: .35rem; }
   #story-songs .story-choice { min-height: 40px; padding: .3rem .8rem; font-size: .9rem; }
   #story-songs .story-cue.done { display: none; } #story-songs.sorted .story-choice { min-height: 34px; padding-block: .15rem; }
+  /* So do four clues and the reveal button. */
+  #story-together .story-stage { min-height: 110px; } #story-together .story-cue.done { display: none; }
+  #story-together .story-controls { gap: .35rem; } #story-together .clue-chip { min-height: 40px; padding-block: .3rem; }
   .story-choice, .story-sound { padding: .45rem .9rem; font-size: .95rem; } .progress { gap: 3px; } }

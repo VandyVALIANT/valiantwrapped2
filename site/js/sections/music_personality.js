@@ -1,4 +1,4 @@
-// "If our year were a band": genre, artist name, bio and audio-feature bars from
+// "Our fictional music persona": genre, artist name, bio and audio-feature bars from
 // data/music_personality.json. All text is templated by the pipeline (no AI).
 import { comingSoon, el, fmt, slide } from "../util.js";
 import { addPlayButtons } from "../player.js";
@@ -26,7 +26,7 @@ export function render(data) {
   }
   if (data?.status !== "ready") return slide(NAME, EYEBROW, title, comingSoon(title));
   // The answer to the question that opens the story (see interludes.js).
-  const answer = `What our ${data.year} sounded like`;
+  const answer = el("p", { class: "persona-lede" }, `Every clue from the year, played by one band. This is what our ${data.year} sounded like.`);
 
   // Band photo from site/img/bands/<genre_id>-artist.jpg when the genre has one, else the
   // genre's album cover <genre_id>.svg. Static files of fictional people; nothing generated at runtime.
@@ -60,7 +60,7 @@ export function render(data) {
     missing,
     el("p", { class: "trait-detail" }, `${data.method} Based on ${data.denominator}.`));
 
-  const out = [slide(NAME, EYEBROW, answer, card, features)];
+  const out = [slide(NAME, EYEBROW, "Meet our fictional music persona", answer, card, features)];
   if (data.album?.tracks?.length) out.push(albumSlide(data));
   return out;
 }
