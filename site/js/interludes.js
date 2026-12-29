@@ -26,6 +26,7 @@ const TAP = TOUCH ? "Tap" : "Click";
 let audio = null;
 let output = null; // where every pluck goes: a limiter, so fast strokes can be loud without crackling
 let stuck = false;
+let seen = null; // the audio clock at the last tap, to notice when an iPhone has quietly stopped it
 let soundOn = false;
 const LOUD = TOUCH ? 0.32 : 0.14; // phone speakers are small
 
@@ -48,7 +49,17 @@ function wake() {
   return mine.resume().catch(() => {});
 }
 for (const type of ["touchend", "click"]) {
-  document.addEventListener(type, () => { if (soundOn && audio?.state !== "running") wake(); }, { capture: true, passive: true });
+  document.addEventListener(type, () => {
+    if (!soundOn || !audio) return;
+    const now = performance.now();
+    // Says it is running, but its clock hasn't moved: start afresh.
+    if (seen?.audio === audio && now - seen.now > 600) {
+      stuck ||= audio.state === "running" && audio.currentTime - seen.time < 0.1;
+      seen = null;
+    }
+    if (stuck || audio.state !== "running") wake();
+    if (!seen) seen = { audio, now, time: audio.currentTime };
+  }, { capture: true, passive: true });
 }
 const soundButtons = [];
 const NOTES = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
@@ -67,7 +78,12 @@ function pluck(step, delay = 0) {
   osc.start(t);
   osc.stop(t + 1);
 }
-const strum = (...steps) => steps.forEach((s, i) => pluck(s, i * 0.07));
+// Strums answer a tap, so they can wake the sound first if the phone stopped it.
+function strum(...steps) {
+  if (!soundOn) return;
+  const play = () => steps.forEach((s, i) => pluck(s, i * 0.07));
+  if (audio?.state === "running") play(); else wake().then(play);
+}
 
 function soundButton() {
   const b = el("button", { class: "story-sound", type: "button" });
@@ -110,14 +126,15 @@ function ghost(g, x, y, alpha) {
 // draw(g, {w, h, t, dt, pointer, still}) runs every frame while the page is on screen.
 // cue is the one-line instruction above the buttons. section.cue(text) changes it; section.cue(null)
 // hides it once the visitor has got the idea. demo(t, w, h) -> [x, y] moves a ghost pointer that
-// shows what to do, until the visitor's own pointer takes over.
-function interlude(id, title, text, controls, draw, { cue, demo, onPointer, onClick } = {}) {
+// shows what to do, until the visitor's own pointer takes over. Moving over the stage plays notes;
+// voices() says how many at once.
+function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick } = {}) {
   const canvas = el("canvas", { "aria-hidden": "true" });
   const stage = el("div", { class: "story-stage" }, canvas);
   const hint = el("p", { class: "story-cue" }, el("span", {}, cue));
   const section = el("section", { class: "slide interlude", id },
     el("h2", {}, title), text, stage, hint, el("div", { class: "story-controls" }, ...controls));
-  if (demo) section.classList.add("playable"); // a sideways stroke plays here instead of turning the page
+  if (demo) section.classList.add("playable"); // a finger plays here instead of scrolling
   section.cue = (line) => {
     hint.classList.toggle("done", !line);
     if (line) hint.firstChild.textContent = line;
@@ -131,6 +148,7 @@ function interlude(id, title, text, controls, draw, { cue, demo, onPointer, onCl
   let last = 0;
   let clock = 0;
 
+  let column = -1; // which of 24 strips the pointer is over; each has its own note
   let travelled = 0; // how far the visitor's own pointer has moved over the stage
 
   const paint = (dt) => {
@@ -176,21 +194,51 @@ function interlude(id, title, text, controls, draw, { cue, demo, onPointer, onCl
     pointer.x = x;
     pointer.y = y;
     pointer.on = true;
-    onPointer?.(pointer, w);
+    const c = Math.floor((x / w) * 24);
+    if (c !== column) {
+      column = c;
+      for (let v = 0; v < (voices?.() ?? 1); v++) pluck(Math.abs(((c + 9) % 18) - 9) + v * 2);
+    }
     section.refresh();
   };
   stage.addEventListener("pointermove", move);
   stage.addEventListener("pointerdown", move);
   if (onClick) stage.addEventListener("click", onClick); // a click, so swiping past doesn't count
   const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.refresh(); };
+  if (demo) fingers(stage, section);
   stage.addEventListener("pointerleave", leave);
   stage.addEventListener("pointercancel", leave);
   return section;
 }
 
+// On a phone, a finger on the stage would scroll the story and cancel the stroke. So the stage keeps
+// every touch, and only a quick flick up or down still moves the page.
+function fingers(stage, section) {
+  let from = null;
+  stage.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    from = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+  }, { passive: true });
+  stage.addEventListener("touchmove", (e) => { if (e.cancelable && e.touches.length === 1) e.preventDefault(); }, { passive: false });
+  stage.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - from.x;
+    const dy = t.clientY - from.y;
+    const quick = Math.abs(dy) / (e.timeStamp - from.at) > 0.35; // pixels a millisecond
+    from = null;
+    if (!quick || Math.abs(dy) < 50 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;
+    if (document.documentElement.dataset.layout === "vertical") {
+      const pages = [...section.parentElement.querySelectorAll(":scope > .slide")];
+      pages[pages.indexOf(section) + (dy < 0 ? 1 : -1)]?.scrollIntoView({ behavior: STILL.matches ? "auto" : "smooth" });
+    } else section.scrollBy({ top: -2 * dy, behavior: "smooth" });
+  }, { passive: true });
+}
+
 // One dot per paper. target(i, scene) says where dot i wants to be: [x, y, radius, colour, alpha].
 // Dots drift there, each at its own pace, and make way for the pointer.
 function flock(n, target, { shy = 46 } = {}) {
+  if (TOUCH) shy = Math.max(shy * 1.4, 84); // wide enough to see around a fingertip
   const dots = Array.from({ length: n }, () => null);
   return (g, s) => {
     for (let i = 0; i < n; i++) {
@@ -242,16 +290,11 @@ const say = (text) => el("p", { class: "story-say", "aria-live": "polite" }, tex
 // ---- the pages ----
 
 function question(papers, year) {
-  let lastCol = -1;
   return interlude("story-question", `What did our ${year} sound like?`,
     say("Every dot is a paper we published. Collect the clues along the way, and they'll reveal our fictional music persona."),
     [soundButton()], flock(papers, waveTarget(papers, () => 0.45), { shy: 70 }), {
       cue: `${TOUCH ? "Slide your finger" : "Move your cursor"} across the dots to play them. Turn the sound on to hear it.`,
       demo: (t, w, h) => [w * (0.5 - 0.36 * Math.cos(t * 0.9)), h * (0.5 + 0.05 * Math.sin(t * 2.3))],
-      onPointer(p, w) {
-        const col = Math.floor((p.x / w) * 24);
-        if (col !== lastCol) { lastCol = col; pluck(Math.abs(((col + 9) % 18) - 9)); }
-      },
     });
 }
 
@@ -291,7 +334,7 @@ function songs(papers, subjects) {
     return b;
   });
   const wave = waveTarget(papers, () => 0.6);
-  const page = interlude("story-songs", "Every song is about something.", text, choices,
+  const page = interlude("story-songs", "Every song is about something.", text, [...choices, soundButton()],
     flock(papers, (i, s) => {
       if (!picked) return wave(i, s);
       const [c, k] = home[i];
@@ -329,7 +372,7 @@ function door(papers, summary) {
     return [w * (0.02 + 0.96 * a) + Math.sin(time * 0.6 + i) * 8, h * (0.06 + 0.88 * b) + Math.cos(time * 0.5 + i) * 8,
       1.8 + 2.2 * rand(i + 70), GOLD, 0.35 + 0.65 * rand(i + 30)];
   });
-  const page = interlude("story-door", "We left the door open all year.", text, [knob], (g, s) => {
+  const page = interlude("story-door", "We left the door open all year.", text, [knob, soundButton()], (g, s) => {
     const { w, h } = s;
     swing += ((open ? 1 : 0) - swing) * (1 - Math.exp(-s.dt * 4));
     const dh = h * 0.86;
@@ -383,7 +426,7 @@ function people() {
   });
   const at = { x: 0, y: 0 };
   // A decorative crowd: it fills the stage and does not stand for a number of people.
-  const page = interlude("story-people", "Meet the players.", text, [b], (g, s) => {
+  const page = interlude("story-people", "Meet the players.", text, [b, soundButton()], (g, s) => {
     const { w, h, t, pointer } = s;
     glow += ((lights ? 1 : 0) - glow) * (1 - Math.exp(-s.dt * 3));
     const tx = pointer.on ? pointer.x : w * (0.5 + 0.38 * Math.sin(t * 0.6));
@@ -391,7 +434,7 @@ function people() {
     const k = 1 - Math.exp(-s.dt * 9);
     at.x += (tx - at.x) * k;
     at.y += (ty - at.y) * k;
-    const R = Math.max(80, Math.min(w, h) * 0.32);
+    const R = Math.max(80, Math.min(w, h) * (TOUCH ? 0.42 : 0.32));
     const light = g.createRadialGradient(at.x, at.y, 0, at.x, at.y, R);
     light.addColorStop(0, "rgba(207, 175, 114, .28)");
     light.addColorStop(1, "rgba(207, 175, 114, 0)");
@@ -451,7 +494,7 @@ function harmony(papers) {
   const page = interlude("story-harmony", "But the best part is the harmony.", text, [b, soundButton()], (g, s) => {
     level.forEach((_, v) => { level[v] = v < voices ? 1 : 0; });
     dots(g, s);
-  }, { cue: harmonyCue() });
+  }, { cue: harmonyCue(), voices: () => voices });
   return page;
 }
 
@@ -514,7 +557,7 @@ function band(papers) {
   };
   const wave = waveTarget(papers, () => 0.5);
   const page = interlude("story-band", "And to everyone who played this year...",
-    say("Every paper of the year, back together."), [],
+    say("Every paper of the year, back together."), [soundButton()],
     flock(papers, (i, s) => {
       if (!points || (!s.still && s.t < 1.2)) return wave(i, s);
       const [x, y, color, step] = points[Math.floor((i * points.length) / papers)];
