@@ -145,6 +145,10 @@ export function initNav(story, storyline = null) {
     else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
   });
 
+  // The opening page's Start link goes to whichever slide comes second.
+  const hint = document.querySelector(".scroll-hint");
+  if (hint && slides[1]) hint.setAttribute("href", `#${slides[1].id}`);
+
   // In-page links to a slide (such as the intro's Start link) use the same navigation.
   document.addEventListener("click", (e) => {
     const a = e.target.closest?.('a[href^="#"]');

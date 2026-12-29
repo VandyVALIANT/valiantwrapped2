@@ -1,13 +1,10 @@
-// Headline slides from summary.json: total papers and pace (with the papers-by-type chart under it), impact tiles.
-import { el, fmt, pct, slide } from "../util.js";
-
-function tile(value, label) {
-  return el("div", { class: "tile" }, el("div", { class: "value" }, value), el("div", { class: "label" }, label));
-}
+// Headline slides from summary.json: total papers and pace (with the papers-by-type chart under it), then impact.js.
+import { el, fmt } from "../util.js";
+import * as impact from "./impact.js";
 
 // Each number here appears once on the whole site: the fun facts and feature slides
 // show other numbers (see pipeline/facts.py).
-export function render(s, { teamSizeTile = true } = {}) {
+export function render(s, { teamSize = true } = {}) {
   const out = [];
   const through = s.pace.through
     ? new Date(`${s.pace.through}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })
@@ -32,10 +29,7 @@ export function render(s, { teamSizeTile = true } = {}) {
             `totals, but not in the journals, subjects, open access or top authors.`)
         : null)));
 
-  const tiles = [tile(fmt(s.citations.total), "citations so far")];
-  if (s.open_access) tiles.push(tile(pct(s.open_access.share), "of research papers free to read (open access)"));
-  if (teamSizeTile && s.authors_per_paper.median) tiles.push(tile(String(s.authors_per_paper.median), "authors on a typical research paper"));
-  out.push(slide("impact", "Impact", "Making it count", el("div", { class: "tiles" }, ...tiles)));
+  out.push(impact.render(s, teamSize ? s.authors_per_paper.median : null));
   return out;
 }
 

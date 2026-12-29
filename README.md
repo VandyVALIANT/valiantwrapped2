@@ -23,6 +23,7 @@ site/                the static page (HTML, CSS, ES modules, ECharts from CDN)
   data/              generated JSON, the only data committed
   js/sections/       one renderer per section
   js/story.js        slide order, chapters, the lines and clues that link slides
+  js/motion.js       entrance animations that play once per slide (off with reduced motion)
   js/interludes.js   interactive transition pages between slides
   js/world.js        world outline for the conference map (generated, Natural Earth data)
 tests/               pytest, synthetic fixtures only

@@ -131,15 +131,66 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .button { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; }
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
 
-/* Top authors, Dynamic duos, Terrific trios */
-.duos { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .6rem; }
-.duo { display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 1rem; background: var(--surface); border-radius: var(--radius); padding: .8rem 1.25rem; }
-.duo-rank { font-weight: 800; font-size: 1.4rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-.duo-names { font-size: clamp(1.05rem, 2.4vw, 1.4rem); font-weight: 600; }
-.duo-amp { color: var(--accent); }
-.duo-stats { color: var(--ink-muted); text-align: right; }
-.duo-stats strong { color: var(--ink); }
-@media (max-width: 600px) { .duo { grid-template-columns: 2.5rem 1fr; } .duo-stats { grid-column: 2; text-align: left; } }
+/* Making it count (js/sections/impact.js) */
+.impact { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3.5rem; }
+.impact-panel { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.impact-value { font-size: clamp(3rem, 7vw, 5rem); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.impact-label { margin: .25rem 0 1rem; font-size: 1.15rem; }
+.impact-stage { position: relative; align-self: stretch; height: clamp(170px, calc(100vh - 560px), 320px); }
+.impact-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.impact-key { margin: .75rem 0; color: var(--ink-muted); font-size: .95rem; }
+@media (max-width: 700px) { .impact { grid-template-columns: 1fr; gap: 2.5rem; } .impact-stage { height: 180px; } }
+
+.mixer + .duos-note, .records + .duos-note { max-width: 110ch; margin-top: 1rem; }
+/* Top publishers (mixing desk) and Most cited per paper (records) */
+.chart-lede { max-width: 64ch; margin: -.5rem 0 1.5rem; font-size: clamp(1.05rem, 1.7vw, 1.3rem); }
+.mixer, .records { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
+.chart-rank { color: var(--accent); font-weight: 800; }
+.chart-name { font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.2; }
+.chart-meta { color: var(--ink-muted); font-size: .9rem; }
+.mixer { --seg: 4px; }
+@media (min-height: 900px) { .mixer { --seg: 5px; } }
+@media (max-height: 740px) { .mixer { --seg: 3px; } }
+.mixer li, .record-text { display: grid; align-content: start; }
+.mixer-meter { position: relative; height: calc(var(--top) * var(--seg)); margin-bottom: .75rem;
+  --lights: repeating-linear-gradient(to top, #000 0 calc(var(--seg) - 1px), transparent 0 var(--seg)); }
+.mixer-meter::before, .mixer-meter i { content: ""; position: absolute; left: 0; right: 0; bottom: 0; -webkit-mask: var(--lights); mask: var(--lights); }
+.mixer-meter::before { height: 100%; background: #211f1b; }
+.mixer-meter i { height: calc(var(--n) * var(--seg)); background: var(--accent); }
+.mixer-meter b { position: absolute; left: 0; right: 0; bottom: calc((var(--n) - 1) * var(--seg)); height: calc(var(--seg) - 1px); background: var(--ink); }
+.mixer-text { display: grid; }
+.mixer-papers { color: var(--ink-muted); }
+.mixer-count { color: var(--ink); font-weight: 800; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mixer.waiting i, .mixer.waiting b { visibility: hidden; }
+.mixer.playing i { animation: meter-up .9s steps(24) var(--wait) backwards; }
+.mixer.playing b { animation: meter-peak .3s calc(var(--wait) + .8s) backwards; }
+@keyframes meter-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes meter-peak { from { opacity: 0; transform: translateY(-14px); } }
+
+.records { align-items: end; }
+.record-slot { display: grid; place-items: end start; margin-bottom: .9rem; }
+.record { position: relative; width: calc(var(--size) * min(100%, 25vh)); aspect-ratio: 1; }
+.record svg { display: block; width: 100%; height: 100%; }
+.record span { position: absolute; inset: 0; display: grid; place-items: center; color: #15120b; font-weight: 800;
+  font-size: clamp(1rem, 1.9vw, 1.5rem); font-variant-numeric: tabular-nums; }
+.record-rate { font-weight: 700; margin-top: .2rem; }
+.records.waiting .record { visibility: hidden; }
+.records.playing .record { animation: record-in .6s cubic-bezier(.2, .8, .3, 1) var(--wait) backwards; }
+.records.playing svg { animation: record-spin 2.4s cubic-bezier(.2, .6, .3, 1) var(--wait); }
+.records li:hover svg { animation: record-spin 2s linear infinite; }
+@keyframes record-in { from { opacity: 0; transform: translateY(-40px) scale(.8); } }
+@keyframes record-spin { to { transform: rotate(360deg); } }
+@media (max-width: 700px) {
+  .mixer { gap: .5rem; --seg: 4px; }
+  .mixer .chart-name { font-size: clamp(.66rem, 3.1vw, .95rem); overflow-wrap: break-word; }
+  .mixer .chart-meta, .mixer-papers { font-size: .75rem; }
+  .mixer-count { display: block; }
+  .records { grid-template-columns: 1fr; gap: .9rem; }
+  .records li { display: grid; grid-template-columns: 116px 1fr; gap: 1rem; align-items: center; }
+  .record-slot { place-items: center; margin: 0; }
+  .record { width: calc(var(--size) * 116px); }
+}
+@media (prefers-reduced-motion: reduce) { .records li:hover svg { animation: none; } }
 .duos-note { color: var(--ink-muted); font-size: .85rem; max-width: 70ch; margin-top: 1.25rem; }
 .teamwork { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 2rem;
   grid-template-areas: "hero dist" "tiles tiles" "note note"; align-items: end; }
@@ -156,6 +207,7 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 @media (max-width: 800px) { .teamwork { grid-template-columns: 1fr; grid-template-areas: "hero" "tiles" "dist" "note"; } }
 .network { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto 1fr;
   grid-template-areas: "chart lede" "chart search" "chart side"; gap: 1rem 2rem; margin-top: 1rem; }
+.network-lede strong { color: var(--ink); }
 .network-lede { grid-area: lede; margin: 0; color: var(--ink-muted); font-size: 1.05rem; }
 .network-chart { grid-area: chart; height: clamp(420px, calc(100vh - 250px), 680px); }
 .network-side { grid-area: side; display: flex; flex-direction: column; gap: 1rem; }

@@ -49,7 +49,7 @@ async function main() {
   // The typical team size is told on the "Go big or go solo" slide when there is one.
   const slides = [
     ...orderSlides([
-      ...core.render(summary, { teamSizeTile: !factSlides.length }),
+      ...core.render(summary, { teamSize: !factSlides.length }),
       ...FEATURES.flatMap((f, i) => f.render(featureData[i], ctx)),
       ...factSlides,
       ...interludes.render(summary, dataFor(topSubjects), dataFor(musicPersonality)),
