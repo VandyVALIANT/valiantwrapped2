@@ -62,7 +62,7 @@ export function start() {
   let before = "";
   setInterval(() => {
     const r = readings();
-    const now = `site sound ${r.soundOn ? "on" : "off"}, ${r.state ?? "none"}, keeper ${r.keeper}`;
+    const now = `site sound ${r.soundOn ? "on" : "off"}, ${r.state ?? "none"}`;
     if (now !== before) { note(now); before = now; }
     const os = navigator.userAgent.match(/OS (\d+_\d+)|Version\/[\d.]+|CriOS\/[\d.]+/g)?.join(" ") ?? "";
     out.textContent = `${os} | session ${navigator.audioSession?.type ?? "none"}\n${now}, clock ${(r.time ?? 0).toFixed(1)}\nnotes asked ${r.asked}, played ${r.played}, frames ${r.frames}\n${log.join("\n")}`;
