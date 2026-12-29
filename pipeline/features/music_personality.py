@@ -20,7 +20,7 @@ How it works
    ties go to the genre listed first.
 3. The artist name, tagline and bio come from that genre's templates. The bio uses no raw
    counts, because the headline slides already show them. Each genre has a fixed
-   album name. Its 12 tracks are inspired by the top 12 author keywords (counted once per
+   album name and up to 12 tracks, inspired by the top author keywords (counted once per
    paper, case-insensitive), which only set the order: song titles are fixed per genre.
 """
 
@@ -75,9 +75,9 @@ GENRES = [
     {
         "id": "indie_folk",
         "album": "Leave the Light On",
-        "songs": ["Porch Song", "Open Door Waltz", "Free to Everyone", "Lanterns in the Field", "Ten Voices, One Chorus", "Back Roads and Footnotes", "The Long Way to Press", "Kitchen Table Harmony", "Wildflower Data", "Hold the Door", "Last Light Over the River"],
+        "songs": ["Porch Song", "Open Door Waltz", "Lanterns in the Field", "Ten Voices, One Chorus", "Back Roads and Footnotes", "The Long Way to Press", "Wildflower Data", "Hold the Door"],
         # One blurb per track, in order; {k} is the keyword behind the track.
-        "blurbs": ["A porch light left burning for everyone still up late working on {k}.", "Foot-stomping singalong for the night shift studying {k}.", "One-two-three, one step closer to understanding {k}.", "Open-access anthem: everything we learned about {k}, free to all.", "Carrying a light into the parts of {k} nobody has mapped yet.", "Big-team harmonies, every voice on {k}.", "A road trip through the footnotes of {k}.", "Revise, resubmit, repeat: the long road to a {k} paper.", "Late-night kitchen-table talk where the {k} data finally clicks.", "Messy, beautiful data on {k}, growing wild.", "Holding the door open for the next generation of {k} research.", "The closer: one last look at {k} before the year goes dark."],
+        "blurbs": ["A porch light left burning for everyone still up late working on {k}.", "Foot-stomping singalong for the night shift studying {k}.", "One-two-three, one step closer to understanding {k}.", "Carrying a light into the parts of {k} nobody has mapped yet.", "Big-team harmonies, every voice on {k}.", "A road trip through the footnotes of {k}.", "Revise, resubmit, repeat: the long road to a {k} paper.", "Messy, beautiful data on {k}, growing wild.", "Holding the door open for the next generation of {k} research."],
         "genre": "Indie Folk Collective",
         "weights": {"openness": 2, "range": 1, "ensemble": -1},
         "artist": "The Open Doors",
@@ -239,7 +239,7 @@ def score_genres(scores: dict[str, float]) -> list[dict]:
     return sorted(ranked, key=lambda r: -r["score"])
 
 
-TRACKS = 12
+TRACKS = 12  # most tracks an album can have; a genre with fewer songs gets a shorter album
 
 # Track blurbs for genres without their own "blurbs", in track order. {k} is the keyword
 # behind the track, in its most used spelling. Phrased around the research so any keyword
@@ -288,8 +288,8 @@ def _album(pubs, genre: dict) -> dict | None:
         low: sorted(c.items(), key=lambda kv: (-kv[1], -sum(ch.isupper() for ch in kv[0]), kv[0]))[0][0]
         for low, c in spellings.items()
     }
-    # Most papers first, then alphabetical for a stable order.
-    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:TRACKS]
+    # Most papers first, then alphabetical for a stable order. One keyword per song, title track included.
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:len(genre["songs"]) + 1]
     tracks = []
     for i, (key, count) in enumerate(ranked, start=1):
         keyword = _title_case(shown[key])
