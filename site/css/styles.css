@@ -109,13 +109,8 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .tile .label { color: var(--ink-muted); }
 
 .chart { width: 100%; height: min(60vh, 480px); }
-.subsection { margin-top: clamp(1.25rem, 4vh, 2.5rem); padding-top: 1rem; border-top: 1px solid #2a2a2a; }
-.subsection h3 { margin: 0 0 .5rem; font-size: clamp(1.1rem, 2.2vw, 1.4rem); }
-.chart-compact { height: clamp(220px, 32vh, 300px); }
-/* Total-papers slide carries the by-type chart, so its hero is tighter to fit one screen. */
 #numbers .hero-number { font-size: clamp(4rem, 14vw, 8rem); }
 #numbers .hero-caption, #numbers .hero-sub { margin: .5rem 0 0; }
-#numbers .subsection .section-note { margin: .25rem 0 0; }
 
 .coming-soon { background: var(--surface); border: 1px dashed #444; border-radius: var(--radius); padding: 2rem; color: var(--ink-muted); }
 .coming-soon strong { color: var(--ink); }
@@ -131,15 +126,21 @@ h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 1.5rem; 
 .button { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: .45rem .9rem; border-radius: 999px; text-decoration: none; }
 .button:hover, .button:focus-visible { filter: brightness(1.1); }
 
+/* Our year's papers (js/sections/core.js): one sheet per paper, then papers by type */
+#numbers .canvas-stage { height: clamp(220px, calc(100vh - 500px), 460px); margin-top: 1.5rem; }
+#types .chart { height: clamp(300px, calc(100vh - 400px), 520px); }
+#types .section-note { max-width: 90ch; }
+@media (max-width: 700px) { #numbers .canvas-stage { height: 320px; } }
+
 /* Making it count (js/sections/impact.js) */
 .impact { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3.5rem; }
 .impact-panel { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .impact-value { font-size: clamp(3rem, 7vw, 5rem); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .impact-label { margin: .25rem 0 1rem; font-size: 1.15rem; }
-.impact-stage { position: relative; align-self: stretch; height: clamp(170px, calc(100vh - 560px), 320px); }
-.impact-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.canvas-stage { position: relative; align-self: stretch; height: clamp(170px, calc(100vh - 560px), 320px); }
+.canvas-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .impact-key { margin: .75rem 0; color: var(--ink-muted); font-size: .95rem; }
-@media (max-width: 700px) { .impact { grid-template-columns: 1fr; gap: 2.5rem; } .impact-stage { height: 180px; } }
+@media (max-width: 700px) { .impact { grid-template-columns: 1fr; gap: 2.5rem; } .canvas-stage { height: 180px; } }
 
 .mixer + .duos-note, .records + .duos-note { max-width: 110ch; margin-top: 1rem; }
 /* Top publishers (mixing desk) and Most cited per paper (records) */

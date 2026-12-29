@@ -178,10 +178,10 @@ const say = (text) => el("p", { class: "story-say", "aria-live": "polite" }, tex
 
 // ---- the pages ----
 
-function question(papers) {
+function question(papers, year) {
   let lastCol = -1;
-  return interlude("story-question", "What does a year of research sound like?",
-    say("Every dot is one of this year's papers. Run your cursor or finger across them."),
+  return interlude("story-question", `What did our ${year} sound like?`,
+    say("Let's play the year back. Every dot is a paper we published. Run your cursor or finger across them."),
     [soundButton()], flock(papers, waveTarget(papers, () => 0.45), { shy: 70 }), {
       onPointer(p, w) {
         const col = Math.floor((p.x / w) * 24);
@@ -202,7 +202,7 @@ function songs(papers, subjects) {
     const size = c === items.length - 1 ? papers - home.length : Math.round((papers * d.count) / total);
     for (let k = 0; k < size; k++) home.push([c, k]);
   });
-  const text = say("Which theme do you think we wrote about most? Take a guess.");
+  const text = say("Which theme did we write about most this year? Take a guess.");
   const color = (d) => THEME_COLORS[items.indexOf(d) % THEME_COLORS.length];
   const choices = [...items].sort((a, b) => a.name.localeCompare(b.name)).map((d) => {
     const b = button(d.name, () => {
@@ -246,7 +246,7 @@ function door(papers, summary) {
   const toggle = () => {
     open = !open;
     text.textContent = open
-      ? "Most of what we publish is free for anyone to read. So who's been listening?"
+      ? "Most of what we published this year is free for anyone to read. So who was listening?"
       : "There's something behind this door. Go ahead.";
     knob.textContent = open ? "Close the door" : "Open the door";
     if (open) strum(0, 2, 4, 7);
@@ -261,7 +261,7 @@ function door(papers, summary) {
     return [w * (0.02 + 0.96 * a) + Math.sin(time * 0.6 + i) * 8, h * (0.06 + 0.88 * b) + Math.cos(time * 0.5 + i) * 8,
       1.8 + 2.2 * rand(i + 70), GOLD, 0.35 + 0.65 * rand(i + 30)];
   });
-  const page = interlude("story-door", "We leave the door open.", text, [knob], (g, s) => {
+  const page = interlude("story-door", "We left the door open all year.", text, [knob], (g, s) => {
     const { w, h } = s;
     swing += ((open ? 1 : 0) - swing) * (1 - Math.exp(-s.dt * 4));
     const dh = h * 0.86;
@@ -308,7 +308,7 @@ function people() {
   const b = button("Lights up", () => {
     lights = !lights;
     b.textContent = lights ? "Lights down" : "Lights up";
-    text.textContent = lights ? "There they are. Let's meet a few of them." : "Somebody had to play all of this. Move the spotlight to find them.";
+    text.textContent = lights ? "There they are, the people behind our year. Let's meet a few." : "Somebody had to play all of this. Move the spotlight to find them.";
     if (lights) strum(0, 4, 7);
     page.refresh();
   });
@@ -358,7 +358,7 @@ function harmony(papers) {
   const text = say("This is one voice. Add another.");
   const b = button("Add a voice", () => {
     voices = voices === 4 ? 1 : voices + 1;
-    text.textContent = voices === 4 ? "Four voices, one song. So how often do we play together?"
+    text.textContent = voices === 4 ? "Four voices, one song. So how often did we play together this year?"
       : voices === 1 ? "This is one voice. Add another." : `Now it's ${names[voices - 1]}. Keep going.`;
     b.textContent = voices === 4 ? "Start again" : "Add a voice";
     strum(...[0, 2, 4, 7].slice(0, voices));
@@ -379,20 +379,20 @@ function harmony(papers) {
   return page;
 }
 
-function together(papers, music) {
+function together(papers, music, year) {
   if (music?.status !== "ready") return null;
   const clues = ["A steady rhythm", "Songs that blend styles", "Harmony", "A door left open"];
   const on = new Set();
   let level = 0.08;
-  const text = say("You've heard every clue. Add them one by one.");
+  const text = say("You've heard every clue the year left us. Add them one by one.");
   const reveal = el("a", { class: "button story-reveal", href: "#music_personality", hidden: "" }, "Meet the band");
   const chips = clues.map((c, i) => {
     const b = button(c, () => {
       if (on.has(i)) on.delete(i); else on.add(i);
       b.setAttribute("aria-pressed", String(on.has(i)));
       const done = on.size === clues.length;
-      text.textContent = done ? "So if VALIANT were a band, who would we be?"
-        : on.size ? "It's starting to sound like something..." : "You've heard every clue. Add them one by one.";
+      text.textContent = done ? `So if our ${year} were a band, who would it be?`
+        : on.size ? "It's starting to sound like something..." : "You've heard every clue the year left us. Add them one by one.";
       reveal.hidden = !done;
       strum(...(done ? [0, 2, 4, 7, 9] : [i * 2, i * 2 + 2]));
       page.refresh();
@@ -401,7 +401,7 @@ function together(papers, music) {
     return b;
   });
   const dots = flock(papers, waveTarget(papers, () => level));
-  const page = interlude("story-together", "Put it all together.", text, [...chips, reveal, soundButton()], (g, s) => {
+  const page = interlude("story-together", "Put the whole year together.", text, [...chips, reveal, soundButton()], (g, s) => {
     level += (0.08 + on.size * 0.25 - level) * (1 - Math.exp(-s.dt * 4));
     dots(g, s);
   });
@@ -432,8 +432,8 @@ function band(papers) {
     page.refresh();
   };
   const wave = waveTarget(papers, () => 0.5);
-  const page = interlude("story-band", "And to everyone in the band...",
-    say("Every paper, back together. Go on, scatter them. They always come back."), [],
+  const page = interlude("story-band", "And to everyone who played this year...",
+    say("Every paper of the year, back together. Go on, scatter them. They always come back."), [],
     flock(papers, (i, s) => {
       if (!points || (!s.still && s.t < 1.2)) return wave(i, s);
       const [x, y, color, step] = points[Math.floor((i * points.length) / papers)];
@@ -447,5 +447,5 @@ function band(papers) {
 // summary, subjects and music are the site's JSON. A page whose data is missing is left out.
 export function render(summary, subjects, music) {
   const n = Math.min(600, Math.max(100, summary.publications));
-  return [question(n), songs(n, subjects), door(n, summary), people(), harmony(n), together(n, music), band(n)].filter(Boolean);
+  return [question(n, summary.year), songs(n, subjects), door(n, summary), people(), harmony(n), together(n, music, summary.year), band(n)].filter(Boolean);
 }

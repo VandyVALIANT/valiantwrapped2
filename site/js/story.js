@@ -1,4 +1,5 @@
-// The storyline that joins the slides: "What does a year of research sound like?"
+// The storyline that joins the slides is a year in review: "What did our year sound like?" The question
+// opens the story, comes back along the way, and the band is the answer.
 // Slides are grouped into chapters. Interactive transition pages (interludes.js, ids "story-...")
 // open each new idea; other slides end with a line that leads into the next one. Seven clues (the
 // traits the pipeline uses to pick the genre) light up one by one until the band is revealed.
@@ -11,29 +12,30 @@ import { el } from "./util.js";
 const CHAPTERS = [
   { name: "The work", slides: [
     { id: "story-question" },
-    { id: "numbers", clues: ["tempo"] },
+    { id: "numbers", clues: ["tempo"], next: "What were they all?" },
+    { id: "types" },
     { id: "story-songs" },
-    { id: "top_subjects", next: "Most of ours blend styles. Where did they play?" },
-    { id: "top_journals", clues: ["range"], next: "Then we took it on the road." },
+    { id: "top_subjects", next: "Most of ours blend styles. Where did they play this year?" },
+    { id: "top_journals", clues: ["range"], next: "Then we took the year on the road." },
     { id: "conferences", clues: ["stage"] },
   ] },
   { name: "The buzz", slides: [
     { id: "story-door" },
-    { id: "impact", clues: ["openness"], next: "Which papers got the most attention?" },
+    { id: "impact", clues: ["openness"], next: "Which papers were the year's biggest hits?" },
     { id: "top_cited", clues: ["buzz"] },
   ] },
   { name: "The people", slides: [
     { id: "story-people" },
     { id: "top_authors", next: "Volume is one measure. Whose papers get cited the most, on average?" },
-    { id: "top_cited_authors", next: "Nobody does this alone. Well, almost nobody." },
+    { id: "top_cited_authors", next: "Nobody makes a year like this alone. Well, almost nobody." },
     { id: "team-extremes", clues: ["ensemble"] },
     { id: "story-harmony" },
-    { id: "teamwork", clues: ["harmony"], next: "Here's who played together." },
+    { id: "teamwork", clues: ["harmony"], next: "Here's who played together this year." },
     { id: "who_works_with_whom" },
   ] },
   { name: "The sound", slides: [
     { id: "story-together" },
-    { id: "music_personality", next: "Every band needs a record." },
+    { id: "music_personality", next: "Every band needs a record. This one is our year." },
     { id: "music_personality_album" },
     { id: "story-band" },
   ] },
@@ -58,7 +60,7 @@ function cluesBefore(slides, traits) {
 
 // slides: every slide on the page in order, intro first and thank-you last.
 // Returns onSlide(i), which the navigation calls whenever the current slide changes.
-export function tellStory(slides, music) {
+export function tellStory(slides, music, year) {
   const traits = new Map((music?.status === "ready" ? music.traits : []).map((t) => [t.id, t]));
   const clues = cluesBefore(slides, traits);
   const order = PLAN.flatMap((p) => p.clues || []).filter((id) => traits.has(id));
@@ -85,7 +87,7 @@ export function tellStory(slides, music) {
     if (chapter) {
       if (plans[i - 1]?.chapter !== chapter) s.dataset.chapterStart = "";
       s.dataset.chapter = chapter;
-      s.querySelector(":scope > .eyebrow")?.prepend(el("strong", { class: "accent" }, chapter), " · ");
+      s.querySelector(":scope > .eyebrow")?.prepend(el("strong", { class: "accent" }, `${year}: ${chapter}`), " · ");
     } else if (i) s.dataset.chapterStart = "";
     // Stacked layout: the line sits at the end of the slide, where the reader arrives by scrolling.
     // Sideways layout: the same line is in the strip above the buttons (see story.css).

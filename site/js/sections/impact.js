@@ -1,50 +1,13 @@
 // "Making it count": citations as sound carrying from a speaker (one dot each) and open access as a
 // shelf (one spine per research paper, lit when it's free to read). Numbers from summary.json.
 import { el, fmt, pct, slide } from "../util.js";
-import { still, whenSeen } from "../motion.js";
+import { canvasStage, still } from "../motion.js";
 
 const GOLD = "#cfaf72";
 const INK = "#f5f2ea";
 const DARK = "#3a3630";
 // Same scatter on every visit.
 const rand = (i) => { const x = Math.sin((i + 1) * 127.1) * 43758.5453; return x - Math.floor(x); };
-
-// A canvas that plays for `seconds`, then rests. draw(g, w, h, t) paints the moment t.
-function stage(cls, label, seconds, draw, onTime) {
-  const canvas = el("canvas", { "aria-hidden": "true" });
-  const box = el("div", { class: `impact-stage ${cls}`, role: "img", "aria-label": label }, canvas);
-  const g = canvas.getContext("2d");
-  let t = 0;
-  let frame = 0;
-  const paint = () => {
-    const w = box.clientWidth;
-    const h = box.clientHeight;
-    if (!w) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-    }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    draw(g, w, h, t);
-    g.globalAlpha = 1;
-  };
-  const play = (from = 0) => {
-    cancelAnimationFrame(frame);
-    const began = performance.now() - from * 1000;
-    const step = (now) => {
-      t = Math.max(0, Math.min(seconds, (now - began) / 1000));
-      onTime?.(t);
-      paint();
-      if (t < seconds) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-  };
-  new ResizeObserver(paint).observe(box);
-  whenSeen(box, (instant) => { if (instant) { t = seconds; onTime?.(t); paint(); } else play(); });
-  return { box, play };
-}
 
 const SPREAD = 2.4; // seconds for the dots to arrive
 const RIPPLE = 1.6; // then one ripple through them
@@ -70,7 +33,7 @@ function citations(total) {
     return { out, size: Math.max(0.8, Math.min(3.4, gap * 0.3)) };
   };
   let cache = null;
-  const { box, play } = stage("impact-sound", `${fmt(total)} dots spreading out from a speaker, one per citation`,
+  const { box, play } = canvasStage("impact-sound", `${fmt(total)} dots spreading out from a speaker, one per citation`,
     SPREAD + RIPPLE, (g, w, h, t) => {
       const base = h - 8;
       const R = Math.min(w / 2, base) - 4;
@@ -109,7 +72,7 @@ function openAccess({ share, count, of }) {
   // Which spines are lit is only a scatter: they stand for papers, not for particular ones.
   const lit = new Set(Array.from({ length: of }, (_, i) => i).sort((a, b) => rand(a) - rand(b)).slice(0, count));
   const value = el("div", { class: "impact-value", "aria-live": "off" }, pct(share));
-  const { box } = stage("impact-shelf", `${fmt(of)} books on shelves, ${fmt(count)} of them lit`, FILL + 0.4, (g, w, h, t) => {
+  const { box } = canvasStage("impact-shelf", `${fmt(of)} books on shelves, ${fmt(count)} of them lit`, FILL + 0.4, (g, w, h, t) => {
     const shelves = Math.max(3, Math.ceil((of * 4.4) / w));
     const per = Math.ceil(of / shelves);
     const pitch = w / per;

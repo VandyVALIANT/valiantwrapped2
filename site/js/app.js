@@ -59,7 +59,7 @@ async function main() {
   ];
   story.append(...slides.filter(Boolean));
   core.drawCharts(summary);
-  initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], dataFor(musicPersonality)));
+  initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], dataFor(musicPersonality), summary.year));
 }
 
 main();

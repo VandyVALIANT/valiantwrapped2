@@ -180,7 +180,7 @@ export async function drawCard(c) {
       y += size;
     }
     ctx.textAlign = "center";
-    label(ctx, `If VALIANT were a band`, W / 2, y + 70);
+    label(ctx, `If our year were a band`, W / 2, y + 70);
     ctx.fillStyle = GOLD;
     ctx.fillText(fitText(ctx, c.band.artist, W - 2 * PAD, 800, 72, 48), W / 2, y + 140);
     ctx.fillStyle = MUTED;
@@ -240,7 +240,7 @@ function altText(c) {
   if (c.cited.length) parts.push(`Most cited per paper: ${c.cited.slice(0, 5).join(", ")}.`);
   if (c.subjects.length) parts.push(`Top subject areas: ${c.subjects.slice(0, 5).join(", ")}.`);
   if (c.journal) parts.push(`Top journal: ${c.journal}.`);
-  if (c.band) parts.push(`If VALIANT were a band: ${c.band.artist}, ${c.band.genre}.`);
+  if (c.band) parts.push(`If our year were a band: ${c.band.artist}, ${c.band.genre}.`);
   return parts.join(" ");
 }
 
