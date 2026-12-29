@@ -24,21 +24,46 @@ const TAP = TOUCH ? "Tap" : "Click";
 // ---- sound: soft plucks on a pentatonic scale ----
 
 let audio = null;
+let output = null; // where every pluck goes: a limiter, so fast strokes can be loud without crackling
+let stuck = false;
 let soundOn = false;
+const LOUD = TOUCH ? 0.32 : 0.14; // phone speakers are small
+
+// Browsers only start sound inside a tap or click, so this runs from those. iPhones also stop it when
+// the phone locks or another app plays, so it runs again on every later tap while sound is on.
+function wake() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return Promise.resolve();
+  // Without this, an iPhone with its silent switch on mutes the plucks (iOS 17 and later).
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  if (!audio || stuck) {
+    audio?.close().catch(() => {});
+    stuck = false;
+    audio = new Ctx();
+    output = audio.createDynamicsCompressor();
+    output.connect(audio.destination);
+  }
+  const mine = audio;
+  setTimeout(() => { if (soundOn && audio === mine) stuck = mine.state !== "running"; }, 500);
+  return mine.resume().catch(() => {});
+}
+for (const type of ["touchend", "click"]) {
+  document.addEventListener(type, () => { if (soundOn && audio?.state !== "running") wake(); }, { capture: true, passive: true });
+}
 const soundButtons = [];
 const NOTES = [196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
 
 function pluck(step, delay = 0) {
-  if (!soundOn || !audio) return;
+  if (!soundOn || audio?.state !== "running") return;
   const t = audio.currentTime + delay;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
   osc.type = "triangle";
   osc.frequency.value = NOTES[((step % NOTES.length) + NOTES.length) % NOTES.length];
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.14, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(LOUD, t + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-  osc.connect(gain).connect(audio.destination);
+  osc.connect(gain).connect(output);
   osc.start(t);
   osc.stop(t + 1);
 }
@@ -54,11 +79,9 @@ function soundButton() {
   label();
   b.addEventListener("click", () => {
     soundOn = !soundOn;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (soundOn && !audio && Ctx) audio = new Ctx();
-    if (soundOn) audio?.resume();
     soundButtons.forEach((f) => f());
-    strum(0, 2, 5);
+    if (soundOn) wake().then(() => strum(0, 2, 5));
+    else if (navigator.audioSession) navigator.audioSession.type = "auto";
   });
   return b;
 }
