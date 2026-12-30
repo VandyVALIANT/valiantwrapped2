@@ -1,8 +1,10 @@
 // Story navigation, like a Wrapped deck: one slide per screen.
 // Two layouts: "horizontal" (slides side by side, for desktops) and "vertical" (slides stacked,
-// swipe up like Stories, for phones). The layout is picked from the screen size unless the
+// moving up, for phones). The layout is picked from the screen size unless the
 // visitor chooses one with the toggle, which is remembered in localStorage.
-// Swiping and trackpad scrolling come from CSS scroll snapping on #story; this module adds
+// With a mouse, trackpad scrolling comes from CSS scroll snapping on #story. On touch screens a finger
+// never changes the slide, only the buttons do: slides are moved with classes (see data-paged in
+// styles.css) and not by scrolling, which Safari on iPhone refused once swiping was off. This module adds
 // Previous/Next buttons, a progress bar, arrow keys, and keeps the URL hash on the current slide.
 import { el } from "./util.js";
 
@@ -21,6 +23,10 @@ function autoLayout() { return PHONE.matches ? "vertical" : "horizontal"; }
 // Set the layout class as early as possible so the intro does not jump.
 export function applyInitialLayout() {
   document.documentElement.dataset.layout = savedLayout() || autoLayout();
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    document.documentElement.dataset.paged = "";
+    document.documentElement.classList.add("jump"); // no sliding until the visitor turns a page
+  }
 }
 
 // storyline: { strip, onSlide } from story.js, the clue meter and lead-in line shown with the buttons.
@@ -29,6 +35,7 @@ export function initNav(story, storyline = null) {
   if (!slides.length) return;
   const root = document.documentElement;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const paged = "paged" in root.dataset;
   const vertical = () => root.dataset.layout === "vertical";
   let current = 0;
 
@@ -45,7 +52,7 @@ export function initNav(story, storyline = null) {
     horizontal: el("button", { class: "mode-btn", type: "button", "data-mode": "horizontal",
       title: "Desktop layout: slides move sideways", "aria-label": "Desktop layout, slides move sideways" }, "⇆"),
     vertical: el("button", { class: "mode-btn", type: "button", "data-mode": "vertical",
-      title: "Phone layout: swipe up for the next slide", "aria-label": "Phone layout, swipe up for the next slide" }, "⇅"),
+      title: "Phone layout: slides move up", "aria-label": "Phone layout, slides move up" }, "⇅"),
   };
   const toggle = el("div", { class: "mode-toggle", role: "group", "aria-label": "Layout" },
     modeBtns.horizontal, modeBtns.vertical);
@@ -61,8 +68,33 @@ export function initNav(story, storyline = null) {
 
   function goTo(i, smooth = !reduced) {
     const target = Math.max(0, Math.min(slides.length - 1, i));
+    if (paged) {
+      if (target !== current) slides[target].scrollTop = 0; // start a tall slide from its top
+      root.classList.toggle("jump", !smooth);
+      update(target);
+      return;
+    }
     const pos = offset(slides[target]);
     story.scrollTo({ [vertical() ? "top" : "left"]: pos, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  // Next would skip whatever is below the fold on a tall slide, so on touch screens say there is more.
+  const more = el("button", { class: "nav-more", type: "button", hidden: "" }, "More below ↓");
+  const showMore = () => {
+    const s = slides[current];
+    more.hidden = s.scrollHeight - s.clientHeight - s.scrollTop < 60;
+  };
+  if (paged) {
+    more.addEventListener("click", () => {
+      const s = slides[current];
+      s.scrollBy({ top: s.clientHeight * 0.6, behavior: reduced ? "auto" : "smooth" });
+    });
+    const grown = "ResizeObserver" in window ? new ResizeObserver(showMore) : null; // charts and answers can make a slide taller
+    slides.forEach((s) => {
+      s.addEventListener("scroll", showMore, { passive: true });
+      [s, ...s.children].forEach((c) => grown?.observe(c));
+    });
+    bar.append(more);
   }
 
   // The slide that fills the middle of the screen counts as the current one.
@@ -96,11 +128,14 @@ export function initNav(story, storyline = null) {
     // Sideways, only the current slide is on screen, so keep Tab and screen readers on it.
     // Stacked, the next slide can peek in, so leave every slide reachable.
     slides.forEach((s, j) => {
-      const hide = !vertical() && j !== i;
+      const hide = (paged || !vertical()) && j !== i;
+      s.classList.toggle("current", j === i);
+      s.classList.toggle("before", j < i);
       s.toggleAttribute("inert", hide);
       if (hide) s.setAttribute("aria-hidden", "true"); else s.removeAttribute("aria-hidden");
     });
     labels();
+    if (paged) showMore();
     storyline?.onSlide(i);
     const hash = `#${slides[i].id}`;
     if (slides[i].id && location.hash !== hash) history.replaceState(null, "", hash);
@@ -121,7 +156,7 @@ export function initNav(story, storyline = null) {
   // Track which slide is on screen, whether it got there by button, swipe or trackpad.
   let ticking = false;
   story.addEventListener("scroll", () => {
-    if (ticking) return;
+    if (paged || ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
