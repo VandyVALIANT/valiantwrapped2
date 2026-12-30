@@ -131,13 +131,14 @@ function interlude(id, title, text, controls, draw, { cue, demo, voices, onClick
   const leave = () => { pointer.on = false; pointer.x = pointer.y = -999; section.redrawStill(); };
   stage.addEventListener("pointerleave", notTouch(leave));
   stage.addEventListener("pointercancel", notTouch(leave));
-  fingers(stage, { move, leave, tap: onClick });
+  fingers(stage, section, { move, leave, tap: onClick, flick: demo ? 0.35 : 0.15 });
   return section;
 }
 
-// On a phone, a finger on the stage plays and never scrolls: the stage claims the touch from the start
-// and follows it. Claiming it also cancels the click, so a tap is passed on here.
-function fingers(stage, { move, leave, tap }) {
+// On a phone, a finger on the stage would scroll the story and end the stroke. So the stage claims the
+// touch from the start and follows it, and a flick up or down (faster than `flick` pixels a
+// millisecond) still moves the page. Claiming it also cancels the click, so a tap is passed on here.
+function fingers(stage, section, { move, leave, tap, flick }) {
   let from = null;
   // The first finger plays. Others, such as a thumb holding the phone, don't interrupt it.
   const mine = (e) => from && [...e.changedTouches].find((t) => t.identifier === from.id);
@@ -145,7 +146,7 @@ function fingers(stage, { move, leave, tap }) {
     if (e.cancelable) e.preventDefault();
     if (from && [...e.touches].some((t) => t.identifier === from.id)) return;
     const t = e.changedTouches[0];
-    from = { id: t.identifier, x: t.clientX, y: t.clientY };
+    from = { id: t.identifier, x: t.clientX, y: t.clientY, at: e.timeStamp };
     move(t);
   }, { passive: false });
   stage.addEventListener("touchmove", (e) => {
@@ -158,9 +159,16 @@ function fingers(stage, { move, leave, tap }) {
     const t = mine(e);
     if (!t) return;
     leave();
-    const moved = Math.hypot(t.clientX - from.x, t.clientY - from.y);
+    const dx = t.clientX - from.x;
+    const dy = t.clientY - from.y;
+    const quick = Math.abs(dy) / (e.timeStamp - from.at) > flick;
     from = null;
-    if (moved < 10) tap?.();
+    if (Math.hypot(dx, dy) < 10) { tap?.(); return; }
+    if (!quick || Math.abs(dy) < 50 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;
+    if (document.documentElement.dataset.layout === "vertical") {
+      const pages = [...section.parentElement.querySelectorAll(":scope > .slide")];
+      pages[pages.indexOf(section) + (dy < 0 ? 1 : -1)]?.scrollIntoView({ behavior: STILL.matches ? "auto" : "smooth" });
+    } else section.scrollBy({ top: -2 * dy, behavior: "smooth" });
   }, { passive: true });
 }
 

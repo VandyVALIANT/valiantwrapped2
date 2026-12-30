@@ -1,9 +1,8 @@
 // Story navigation, like a Wrapped deck: one slide per screen.
 // Two layouts: "horizontal" (slides side by side, for desktops) and "vertical" (slides stacked,
-// moving up, for phones). The layout is picked from the screen size unless the
+// swipe up like Stories, for phones). The layout is picked from the screen size unless the
 // visitor chooses one with the toggle, which is remembered in localStorage.
-// Trackpad scrolling comes from CSS scroll snapping on #story. On touch screens a finger never changes
-// the slide, only the buttons do (see styles.css), so dragging can't turn the page. This module adds
+// Swiping and trackpad scrolling come from CSS scroll snapping on #story; this module adds
 // Previous/Next buttons, a progress bar, arrow keys, and keeps the URL hash on the current slide.
 import { el } from "./util.js";
 
@@ -46,7 +45,7 @@ export function initNav(story, storyline = null) {
     horizontal: el("button", { class: "mode-btn", type: "button", "data-mode": "horizontal",
       title: "Desktop layout: slides move sideways", "aria-label": "Desktop layout, slides move sideways" }, "⇆"),
     vertical: el("button", { class: "mode-btn", type: "button", "data-mode": "vertical",
-      title: "Phone layout: slides move up", "aria-label": "Phone layout, slides move up" }, "⇅"),
+      title: "Phone layout: swipe up for the next slide", "aria-label": "Phone layout, swipe up for the next slide" }, "⇅"),
   };
   const toggle = el("div", { class: "mode-toggle", role: "group", "aria-label": "Layout" },
     modeBtns.horizontal, modeBtns.vertical);
@@ -56,28 +55,12 @@ export function initNav(story, storyline = null) {
     if (storyline) (vertical() ? bar.querySelector(".nav-center") : bar).prepend(storyline.strip);
   };
   placeStrip();
-  // Next would skip whatever is below the fold on a tall slide, so on touch screens say there is more.
-  const more = el("button", { class: "nav-more", type: "button", hidden: "" }, "More below ↓");
-  const touch = window.matchMedia("(pointer: coarse)");
-  const showMore = () => {
-    const s = slides[current];
-    more.hidden = !touch.matches || s.scrollHeight - s.clientHeight - s.scrollTop < 60;
-  };
-  more.addEventListener("click", () => {
-    const s = slides[current];
-    s.scrollBy({ top: s.clientHeight * 0.6, behavior: reduced ? "auto" : "smooth" });
-  });
-  slides.forEach((s) => s.addEventListener("scroll", showMore, { passive: true }));
-  const grown = new ResizeObserver(showMore); // charts and answers can make a slide taller
-  slides.forEach((s) => [s, ...s.children].forEach((c) => grown.observe(c)));
-  bar.append(more);
   document.body.append(progress, bar);
 
   const offset = (s) => (vertical() ? s.offsetTop : s.offsetLeft);
 
   function goTo(i, smooth = !reduced) {
     const target = Math.max(0, Math.min(slides.length - 1, i));
-    if (target !== current) slides[target].scrollTop = 0; // start a tall slide from its top
     const pos = offset(slides[target]);
     story.scrollTo({ [vertical() ? "top" : "left"]: pos, behavior: smooth ? "smooth" : "auto" });
   }
@@ -118,7 +101,6 @@ export function initNav(story, storyline = null) {
       if (hide) s.setAttribute("aria-hidden", "true"); else s.removeAttribute("aria-hidden");
     });
     labels();
-    showMore();
     storyline?.onSlide(i);
     const hash = `#${slides[i].id}`;
     if (slides[i].id && location.hash !== hash) history.replaceState(null, "", hash);
