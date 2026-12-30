@@ -3,6 +3,7 @@
 //   [{ "title": "Porch Song", "file": "02-porch-song.mp3" }]
 // Audio loads only when a visitor presses play, never on page load.
 import { el } from "./util.js";
+import { countEvent } from "./stats.js";
 
 const ICONS = { play: "M8 5v14l11-7z", pause: "M6 5h4v14H6zM14 5h4v14h-4z" };
 
@@ -88,7 +89,11 @@ export async function addPlayButtons(root, rows, tracks, genreId) {
   album.classList.add("has-audio");
   album.before(hint);
 
-  audio.addEventListener("play", () => { root.classList.add("heard"); show(); });
+  audio.addEventListener("play", () => {
+    root.classList.add("heard");
+    countEvent("played-song", "Played a song");
+    show();
+  });
   audio.addEventListener("pause", show);
   audio.addEventListener("timeupdate", () => {
     if (current && audio.duration) {

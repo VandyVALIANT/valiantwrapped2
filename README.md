@@ -25,6 +25,7 @@ site/                the static page (HTML, CSS, ES modules, ECharts from CDN)
   js/story.js        slide order, chapters, the lines and clues that link slides
   js/motion.js       entrance animations that play once per slide (off with reduced motion)
   js/interludes.js   interactive transition pages between slides
+  js/stats.js        anonymous visit counts (GoatCounter)
   js/world.js        world outline for the conference map (generated, Natural Earth data)
 tests/               pytest, synthetic fixtures only
 data/raw/            local, gitignored: Scopus export + roster go here
@@ -72,6 +73,19 @@ other slide shows.
 python -m http.server -d site 8000
 ```
 Then open http://localhost:8000 (opening the file directly won't load the data).
+
+## Visitor counts
+
+`site/js/stats.js` counts visits and a few milestones (started, reached the band, played a song, reached the
+end, downloaded or shared a card) with [GoatCounter](https://www.goatcounter.com). `SITE_CODE` there is the
+first part of the dashboard address; if it is empty, nothing is counted or sent. Local previews are never counted.
+
+- Links with `?utm_campaign=newsletter` show up under Campaigns on the dashboard.
+- To leave out your own visits, open the live site once with `#toggle-goatcounter` at the end of the address,
+  in each browser you use. Doing it again turns counting back on.
+
+`site/js/vendor/count.js` is an unmodified copy of GoatCounter's script (ISC license), so the page loads no
+third-party code for this.
 
 ## Roster format
 
