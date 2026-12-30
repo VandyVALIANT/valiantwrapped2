@@ -7,6 +7,7 @@
 // styles.css) and not by scrolling, which Safari on iPhone refused once swiping was off. This module adds
 // Previous/Next buttons, a progress bar, arrow keys, and keeps the URL hash on the current slide.
 import { el } from "./util.js";
+import { slideShown } from "./stats.js";
 
 const STORAGE_KEY = "valiant-wrapped-layout";
 const PHONE = window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-width: 900px)");
@@ -137,6 +138,7 @@ export function initNav(story, storyline = null) {
     labels();
     if (paged) showMore();
     storyline?.onSlide(i);
+    slideShown(slides[i].id);
     const hash = `#${slides[i].id}`;
     if (slides[i].id && location.hash !== hash) history.replaceState(null, "", hash);
   }

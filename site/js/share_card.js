@@ -1,8 +1,9 @@
 // Shareable "Wrapped" summary cards: three 1080x1920 portrait PNGs (Stories size) about the
 // community as a whole, drawn on a canvas in the visitor's browser from the same JSON the slides
-// use. The visitor picks one; nothing is sent anywhere. The PNG is downloaded, or handed to the
+// use. The visitor picks one; the card itself is not sent anywhere. The PNG is downloaded, or handed to the
 // device's share sheet where the Web Share API accepts files. No individual names on any card.
 import { el, fmt } from "./util.js";
+import { countEvent } from "./stats.js";
 
 const W = 1080;
 const H = 1920;
@@ -313,7 +314,7 @@ export function renderShare(summary, sections) {
   const download = el("a", { class: "button share-download", "aria-disabled": "true" }, "Download PNG");
   const share = el("button", { class: "button share-native", type: "button", hidden: "" }, "Share");
   const status = el("p", { class: "share-status", role: "status" });
-  const ready = new Map(); // card id -> { url, file }
+  const ready = new Map(); // card id -> { url, file, id, name }
   let chosen = cards[0]?.id;
 
   const options = cards.map((card) => {
@@ -338,6 +339,10 @@ export function renderShare(summary, sections) {
     }
   }
 
+  const cardName = () => cards.find((card) => card.id === chosen)?.name;
+  download.addEventListener("click", () => {
+    if (ready.has(chosen)) countEvent(`downloaded-card-${chosen}`, `Downloaded card: ${cardName()}`);
+  });
   share.addEventListener("click", async () => {
     const r = ready.get(chosen);
     if (!r) return;
@@ -346,6 +351,7 @@ export function renderShare(summary, sections) {
         text: `VALIANT Wrapped ${c.year}: ${fmt(c.papers)} papers, played together by all of us. `
           + (c.band ? `Our fictional music persona: ${c.band.artist}. ` : "")
           + `For VALIANT's full year in review, visit https://${SITE_URL}/` });
+      countEvent(`shared-card-${r.id}`, `Shared card: ${r.name}`); // only once the share went through
     } catch (err) {
       // Closing the share sheet is not an error; anything else falls back to the download.
       if (err?.name !== "AbortError") download.click();
@@ -376,7 +382,7 @@ export function renderShare(summary, sections) {
         if (!blob) throw new Error("canvas.toBlob returned nothing");
         const file = new File([blob], `valiant-wrapped-${c.year}-${o.card.id}.png`, { type: "image/png" });
         const url = URL.createObjectURL(blob);
-        ready.set(o.card.id, { url, file });
+        ready.set(o.card.id, { url, file, id: o.card.id, name: o.card.name });
         o.img.src = url;
         if (o.card.id === chosen) choose(chosen);
         if (share.hidden && navigator.canShare?.({ files: [file] })) share.hidden = false;

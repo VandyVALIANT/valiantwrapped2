@@ -1,6 +1,7 @@
 // "About these numbers" (shown collapsible on the thank-you slide): data freshness and how the numbers were counted, including which
 // document types each section counts (summary.counting_rules, written by the pipeline).
 import { el, fmt } from "../util.js";
+import { enabled as countsVisits } from "../stats.js";
 
 export function render(manifest, summary) {
   const exported = manifest.source.export_date || "unknown date";
@@ -29,6 +30,10 @@ export function render(manifest, summary) {
       ? el("p", {}, `Weekly pace: all ${fmt(summary.publications)} items divided by ${pace.weeks} weeks, `,
           pace.weeks < 52 ? `January 1 to the export date, because the year isn't over yet. ` : `the whole year. `,
           `Scopus lists a year but no month for each paper, so this is an average, not a count by week.`)
+      : null,
+    countsVisits
+      ? el("p", {}, `Visits to this site are counted with GoatCounter, along with a few actions such as playing a song `,
+          `or downloading a card. It uses no cookies and does not store IP addresses.`)
       : null,
     el("p", {}, `Dataset version ${manifest.dataset_version}.`),
   ];

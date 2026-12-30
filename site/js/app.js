@@ -11,8 +11,10 @@ import * as thanks from "./sections/thanks.js";
 import * as interludes from "./interludes.js";
 import { orderSlides, tellStory } from "./story.js";
 import { applyInitialLayout, initNav } from "./nav.js";
+import { initStats } from "./stats.js";
 
 applyInitialLayout();
+const statsReady = initStats();
 
 // Slide order is set in story.js. Each feature module exports NAME and render(data, ctx).
 const FEATURES = [topCited, topJournals, topSubjects, topAuthors, musicPersonality];
@@ -59,6 +61,8 @@ async function main() {
   ];
   story.append(...slides.filter(Boolean));
   core.drawCharts(summary);
+  // initNav rewrites the URL hash, which GoatCounter's opt-out link needs to read first.
+  if (location.hash === "#toggle-goatcounter") await statsReady;
   initNav(story, tellStory([...story.querySelectorAll(":scope > .slide")], dataFor(musicPersonality), summary.year));
 }
 
